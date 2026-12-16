@@ -235,8 +235,8 @@ SQL;
 SELECT h.docs_id, h.doc_no, h.doc_type, h.doc_type_name, h.department,
        h.requester_name, CONVERT(varchar(10), h.doc_date, 23) AS doc_date,
        COALESCE(t.f_total_amt, h.amount) amount, h.pdf_doc_id, h.file_path, h.template_name, h.description, h.status,
-       COUNT(d.docs_dtl_id) AS signer_count,
-       SUM(CASE WHEN d.sign_status = 'DONE' THEN 1 ELSE 0 END) AS signed_count,
+       progress.signer_count,
+       progress.signed_count,
        (SELECT TOP (1) f1.signer_name FROM dbo.DOCS_DTL f1 WHERE f1.docs_id=h.docs_id AND f1.wf_order=1 ORDER BY f1.docs_dtl_id) AS wf1_signer_name,
        current_signer.user_id AS current_user_id,
        current_signer.signer_name AS current_signer,
@@ -246,7 +246,15 @@ SELECT h.docs_id, h.doc_no, h.doc_type, h.doc_type_name, h.department,
        current_signer.approve_action AS current_approve_action
 FROM dbo.DOCS_HDR h
 OUTER APPLY (SELECT TOP (1) s.f_total_amt FROM NMU_ERP.dbo.sp_tor s WHERE s.tor_id=h.pr_tor_id OR LTRIM(RTRIM(s.c_code))=LTRIM(RTRIM(h.doc_no)) ORDER BY CASE WHEN s.tor_id=h.pr_tor_id THEN 0 ELSE 1 END) t
-LEFT JOIN dbo.DOCS_DTL d ON d.docs_id = h.docs_id
+OUTER APPLY (
+    SELECT COUNT(*) AS signer_count, COALESCE(SUM(units.is_done), 0) AS signed_count
+    FROM (
+        SELECT MIN(CASE WHEN d.sign_status = 'DONE' AND COALESCE(d.decision, '') <> 'REJECT' THEN 1 ELSE 0 END) AS is_done
+        FROM dbo.DOCS_DTL d
+        WHERE d.docs_id = h.docs_id
+        GROUP BY d.user_id, COALESCE(d.review_action, 0), COALESCE(d.sign_action, 0), COALESCE(d.approve_action, 0)
+    ) units
+) progress
 OUTER APPLY (
     SELECT TOP (1) x.user_id, x.signer_name, x.wf_order, x.review_action, x.sign_action, x.approve_action
     FROM dbo.DOCS_DTL x
@@ -254,9 +262,6 @@ OUTER APPLY (
     ORDER BY x.wf_order, x.docs_dtl_id
 ) current_signer
 WHERE h.is_enabled=1 AND (? = 1 OR EXISTS (SELECT 1 FROM dbo.DOCS_DTL access_dtl WHERE access_dtl.docs_id = h.docs_id AND access_dtl.user_id = ?))
-GROUP BY h.docs_id, h.doc_no, h.doc_type, h.doc_type_name, h.department,
-         h.requester_name, h.doc_date, t.f_total_amt, h.amount, h.pdf_doc_id, h.file_path, h.template_name, h.description,
-         h.status, current_signer.user_id, current_signer.signer_name, current_signer.wf_order, current_signer.review_action, current_signer.sign_action, current_signer.approve_action
 ORDER BY h.doc_date DESC, h.docs_id DESC
 SQL;
     $statement = sqlsrv_query($connection, $sql, [$isAdmin ? 1 : 0, $loginUserId]);

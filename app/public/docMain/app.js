@@ -2778,7 +2778,7 @@
           <td>
             <div class="progress-cell">
               <div class="progress-bar-track"><div class="progress-bar-fill ${pct === 100 ? "full" : ""}" style="width:${pct}%"></div></div>
-              <span class="progress-label">${d.signed}/${d.signers}</span>
+              <span class="progress-label" title="บุคคลต่อหน้าที่ที่ดำเนินการครบ / ทั้งหมด">${d.signed}/${d.signers}</span>
             </div>
           </td>
           <td>฿${d.amount.toLocaleString("th-TH")}</td>
@@ -2872,7 +2872,7 @@
         <td class="doc-no">${escapeHtml(doc.no)}</td><td><span class="doc-type-chip">${escapeHtml(doc.typeName || doc.type)}</span></td>
         <td class="item-name" title="${escapeHtml(doc.itemName)}">${escapeHtml(doc.itemName)}</td><td title="${escapeHtml(doc.requester || '')}">${escapeHtml(doc.requester)}</td><td>${formatThaiDate(doc.date)}</td>
         <td title="${escapeHtml(doc.current || '')}"><div class="signer-cell"><span class="signer-avatar">${initials(doc.current)}</span><span>${escapeHtml(doc.current)}</span></div></td>
-        <td><div class="progress-cell"><div class="progress-bar-track"><div class="progress-bar-fill" style="width:${pct}%"></div></div><span class="progress-label">${doc.signed}/${doc.signers}</span></div></td>
+        <td><div class="progress-cell"><div class="progress-bar-track"><div class="progress-bar-fill" style="width:${pct}%"></div></div><span class="progress-label" title="บุคคลต่อหน้าที่ที่ดำเนินการครบ / ทั้งหมด">${doc.signed}/${doc.signers}</span></div></td>
         <td>฿${doc.amount.toLocaleString("th-TH")}</td><td>${statusHtml}</td>
         <td><div class="doc-row-actions"><button class="row-action js-pending-detail" data-id="${doc.id}">ดูรายละเอียด</button>${canEditBeforeSigning && !isRevision ? `<button class="row-action js-edit-revision" data-id="${doc.id}">แก้ไขรายการลงนาม</button>` : ''}${actionButton}</div></td></tr>`;
     }).join("");
@@ -3012,6 +3012,31 @@
     target?.contentWindow?.postMessage(event.data,location.origin);
   });
 
+  function summarizeDocumentRoute(route) {
+    const signers = new Map();
+    (Array.isArray(route) ? route : []).slice().sort((a,b) => Number(a.wf_order) - Number(b.wf_order)).forEach(item => {
+      const identity = String(item.user_id || '').trim();
+      const person = identity ? `user:${identity}` : `name:${String(item.signer_name || '').replace(/[()\s]/g,'')}:${item.dc_emp_id || ''}`;
+      const key = JSON.stringify([person, Boolean(item.review_action), Boolean(item.sign_action), Boolean(item.approve_action)]);
+      if (!signers.has(key)) signers.set(key, {...item, total_count:0, done_count:0, wf_orders:[], review_marks:[], rejection_reasons:[]});
+      const summary = signers.get(key);
+      summary.total_count++;
+      summary.done_count += item.sign_status === 'DONE' && item.decision !== 'REJECT' ? 1 : 0;
+      summary.wf_orders.push(item.wf_order);
+      for (const action of ['review_action','sign_action','approve_action']) summary[action] = Boolean(summary[action] || item[action]);
+      if (item.signed_at && (!summary.signed_at || String(item.signed_at) > String(summary.signed_at))) summary.signed_at = item.signed_at;
+      if (item.decision === 'REJECT') summary.decision = 'REJECT';
+      if (item.rejection_reason && !summary.rejection_reasons.includes(item.rejection_reason)) summary.rejection_reasons.push(item.rejection_reason);
+      (Array.isArray(item.review_marks) ? item.review_marks : []).forEach(mark => {
+        if (!summary.review_marks.some(existing => JSON.stringify(existing) === JSON.stringify(mark))) summary.review_marks.push(mark);
+      });
+    });
+    return Array.from(signers.values()).map((summary,index) => ({...summary, summary_order:index+1,
+      sign_status:summary.done_count === summary.total_count ? 'DONE' : 'PENDING',
+      rejection_reason:summary.rejection_reasons.join(' / '),
+    }));
+  }
+
   async function openDocumentDetail(id) {
     const dialog = $("#docDetailDialog");
     $("#docDetailTitle").textContent = "รายละเอียดเอกสาร";
@@ -3025,7 +3050,7 @@
       const doc = result.document;
       $("#docDetailTitle").textContent = doc.doc_no;
       $("#docDetailSubtitle").textContent = `${doc.doc_type_name} • ${doc.department}`;
-      const route = Array.isArray(doc.route) ? doc.route : [];
+      const route = summarizeDocumentRoute(doc.route);
       $("#docDetailBody").innerHTML = `
         <div class="doc-summary-grid">
           <div><small>ผู้ขอซื้อ</small><strong>${escapeHtml(doc.requester_name)}</strong></div>
@@ -3033,15 +3058,15 @@
           <div><small>มูลค่า</small><strong>฿${Number(doc.amount || 0).toLocaleString("th-TH")}</strong></div>
           <div><small>รายละเอียด</small><strong>${escapeHtml(doc.description || "—")}</strong></div>
         </div>
-        <h3 class="route-title">เส้นทางการลงนาม</h3>
+        <h3 class="route-title">สรุปบุคคลตามหน้าที่ (${route.length} รายการ)</h3>
         <ol class="doc-route-list">${route.map(item => {
           const actions = [item.review_action && "ตรวจสอบ", item.sign_action && "ลงนาม", item.approve_action && "อนุมัติ"].filter(Boolean).join(" • ");
           const done = item.sign_status === "DONE";
           const rejectReason = item.decision === "REJECT" && item.rejection_reason
             ? `<small class="route-reject-reason">เหตุผลที่ไม่ผ่าน: ${escapeHtml(item.rejection_reason)}</small>` : "";
           const reviewNotes = (Array.isArray(item.review_marks) ? item.review_marks : []).map(mark => `<small class="route-reject-reason">หน้า ${escapeHtml(mark.page)} ${escapeHtml(mark.bookmark || "")} : ${escapeHtml(mark.description)}</small>${typeof mark.image === "string" && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(mark.image) ? `<details><summary>ดูรูปจุดที่ต้องแก้ไข หน้า ${escapeHtml(mark.page)}</summary><img src="${escapeHtml(mark.image)}" alt="จุดที่ต้องแก้ไข" style="width:100%;max-width:800px"></details>` : ""}`).join("");
-          const routeStatus = item.decision === "REJECT" ? "✕ ไม่ผ่าน — ส่งกลับ WF1" : (done ? "✓ ดำเนินการแล้ว" : "รอดำเนินการ");
-          return `<li class="${item.decision === "REJECT" ? "rejected" : (done ? "done" : "pending")}"><span class="route-order">WF ${item.wf_order}</span><div><strong>${escapeHtml(item.signer_name)}</strong><small>user_id: ${escapeHtml(item.user_id)} • ${actions}</small><small>วันที่ทำรายการ: ${formatThaiDateTime(item.signed_at)}</small>${rejectReason}${reviewNotes}</div><span class="route-status">${routeStatus}</span></li>`;
+          const routeStatus = item.decision === "REJECT" ? "✕ ไม่ผ่าน — ส่งกลับ WF1" : (done ? "✓ ดำเนินการแล้ว" : (item.done_count ? `ดำเนินการแล้ว ${item.done_count}/${item.total_count} รายการ` : "รอดำเนินการ"));
+          return `<li class="${item.decision === "REJECT" ? "rejected" : (done ? "done" : "pending")}"><span class="route-order">WF ${item.summary_order}</span><div><strong>${escapeHtml(item.signer_name)}</strong><small>user_id: ${escapeHtml(item.user_id)} • ${actions}</small>${item.total_count > 1 ? `<small>สรุป ${item.total_count} รายการในเส้นทางเดิม</small>` : ''}<small>วันที่ทำรายการล่าสุด: ${formatThaiDateTime(item.signed_at)}</small>${rejectReason}${reviewNotes}</div><span class="route-status">${routeStatus}</span></li>`;
         }).join("")}</ol>`;
     } catch (error) {
       $("#docDetailBody").innerHTML = `<p class="empty-msg">โหลดรายละเอียดไม่สำเร็จ: ${escapeHtml(error.message)}</p>`;
