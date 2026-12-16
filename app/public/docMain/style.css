@@ -546,6 +546,8 @@ body.sidebar-collapsed .user-quick-actions span:last-child { display: none; }
 
 /* Step 2: PDF canvas */
 .pdf-layout { display: grid; grid-template-columns: 1fr 280px; gap: 16px; }
+.pdf-layout-embed.is-fullscreen { position:fixed;inset:0;z-index:1000;width:100vw;height:100dvh;min-height:0;border:0;border-radius:0;background:#fff; }
+body.layout-fullscreen-open { overflow:hidden; }
 .pdf-toolbar { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
 .zoom-ctrl, .page-ctrl { display: flex; gap: 4px; align-items: center; }
 .zoom-ctrl { margin-left: auto; }
@@ -611,10 +613,10 @@ body.sidebar-collapsed .user-quick-actions span:last-child { display: none; }
 #signDateOption .sign-date-choice span { min-width: 0; overflow-wrap: anywhere; }
 #signDateOption .sign-date-choice small { display: block; margin-top: 4px; line-height: 1.5; }
 #signDateValue { width: 100%; max-width: 280px; min-width: 0; font-family: inherit; }
-#previewBoxes .preview-box-row { display: grid; grid-template-columns: 8px minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+#previewBoxes .preview-box-row { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 10px; }
 #previewBoxes .preview-box-row span { min-width: 0; overflow-wrap: anywhere; line-height: 1.5; }
 @media (max-width: 480px) {
-  #previewBoxes .preview-box-row { grid-template-columns: 8px minmax(0, 1fr); }
+  #previewBoxes .preview-box-row { grid-template-columns: 52px minmax(0, 1fr); }
   #previewBoxes .preview-box-row span:last-child { grid-column: 2; }
 }
 .preview-row {
@@ -627,7 +629,9 @@ body.sidebar-collapsed .user-quick-actions span:last-child { display: none; }
 }
 .preview-group-block { margin-bottom: 10px; }
 .preview-group-head { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
-.preview-member-row { display: flex; gap: 6px; align-items: center; font-size: 12px; padding: 3px 0 3px 16px; }
+.preview-member-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 14px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+.preview-member-row > span { min-width: 0; overflow-wrap: anywhere; }
+.preview-member-row .badge { white-space: normal; }
 
 .save-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
 .saved-msg {

@@ -104,6 +104,21 @@ dialog{border:1px solid #e2e6ea;border-radius:16px;box-shadow:0 20px 60px #17243
 @media(max-width:850px){.app{padding:12px}.workspace{gap:14px}.stage{padding:16px;max-height:75dvh}}
 @media(max-width:520px){.app{padding:10px}.workspace{gap:12px}.stage{padding:12px;border-radius:12px}.stage > .coords{margin-top:16px}}
 .stage{max-height:none;min-height:0}.app > .toolbar{margin-top:0}.side{scrollbar-gutter:stable}
+.stage-shell{min-width:0}
+.stage-bookmark-toolbar{display:flex;align-items:end;gap:10px;flex-wrap:wrap;padding:12px;margin:0 0 10px;border:1px solid #cddbea;border-radius:12px;background:#fff;color:#263b55;font-family:var(--docs-ui-font)}
+.stage-bookmark-toolbar label{display:grid;gap:5px;font-size:12px;font-weight:600;margin:0}
+.stage-bookmark-name{flex:1 1 300px;min-width:0}
+.stage-bookmark-name-controls{display:flex;gap:6px;min-width:0}
+.stage-bookmark-name-controls select{width:42px;flex:0 0 42px}
+.stage-bookmark-name-controls input{flex:1;min-width:0;width:100%}
+.stage-bookmark-toolbar input,.stage-bookmark-toolbar select,.stage-bookmark-toolbar button{box-sizing:border-box;min-height:44px;padding:8px 10px;border:1px solid #bdd0e7;border-radius:8px;background:#f9fbff;color:#234c7d;font:inherit;font-size:14px}
+.stage-bookmark-page input{width:82px}
+.stage-bookmark-toolbar button{cursor:pointer;font-weight:600}
+.stage-bookmark-toolbar button[type=submit]{background:#1e6fcc;color:#fff;border-color:#1e6fcc}
+.stage-bookmark-toolbar :disabled{opacity:.55;cursor:default}
+.stage-bookmark-toolbar small{flex-basis:100%;font-size:12px;overflow-wrap:anywhere}
+.stage-bookmark-toolbar small:empty{display:none}
+@media(max-width:600px){.stage-bookmark-name{flex-basis:100%}.stage-bookmark-toolbar input{font-size:16px}.stage-bookmark-toolbar button{flex:1 1 110px}}
 
 .pdf-zoom-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.pdf-zoom-controls span{min-width:46px;text-align:center;color:#536071;font-size:12px}.pdf-zoom-controls button[aria-pressed="true"]{background:#ebf3ff;border-color:#a8c8ef;color:#154e91}
 

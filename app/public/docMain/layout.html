@@ -664,7 +664,7 @@
             }
             [hidden]{display:none!important}
         </style>
-        <link rel="stylesheet" href="layout-theme.css?v=20261105-group-save">
+        <link rel="stylesheet" href="layout-theme.css?v=20261216-bookmark-editor">
     <script src="reload-sync.js?v=20261008-1"></script>
 <script src="signature-defaults.js?v=20261216-1"></script>
 </head>
@@ -692,7 +692,16 @@
                     <div class="participant-editor document-type-panel" hidden><h3>ชนิดเอกสาร (Document Type)</h3><div id="layoutDocumentType">ยังไม่ได้เลือกชนิดเอกสาร</div></div><div class="participant-editor"><h3>Template ผัง (บันทึกไว้ใช้ซ้ำ)</h3><label for="templateName">ชื่อ Template</label><input id="templateName" type="text" placeholder="เช่น สัญญา - คณะ ABC"><button id="templateSaveBtn" type="button">💾 บันทึกเป็น Template</button><label for="templateSelect">Template ที่บันทึกไว้</label><div class="template-select-row"><select id="templateSelect"><option value="">— เลือก Template —</option></select></div><div class="template-actions"><button id="templateLoadBtn" type="button">📂 โหลด</button><button id="templateDeleteBtn" type="button" class="danger">🗑 ลบ</button></div><small id="templateInfo">Template เก็บ WF/role/ผู้เกี่ยวข้อง/bookmark/ตำแหน่งบล็อกทั้งหมดไว้ใน browser นี้ (localStorage) เพื่อโหลดมาใช้กับเอกสารชุดใหม่ได้อีก</small></div><div class="participant-editor" hidden><h3>ค่าเริ่มต้นตอนเพิ่มบล็อก</h3><label for="defaultWorkflowSelect">WF</label><select id="defaultWorkflowSelect"></select><label for="defaultRoleSelect">บทบาท (role)</label><select id="defaultRoleSelect"></select><label for="defaultAssigneeSelect">คนที่ทำหน้าที่</label><select id="defaultAssigneeSelect"></select></div><div class="participant-editor" hidden>       <button id="addBtn" disabled>+ เพิ่มบล็อกผู้เกี่ยวข้อง</button><small>ข้อมูล WF และ role จะถูกเก็บใน JSON โดยไม่แสดงบนหน้าจอ</small><h3>แก้บล็อกที่เลือก</h3><label for="selectedWorkflowSelect" hidden>WF</label><select id="selectedWorkflowSelect" disabled hidden></select><label for="selectedRoleSelect" hidden>บทบาท (role)</label><select id="selectedRoleSelect" disabled hidden></select><label for="selectedAssigneeSelect">คนที่ทำหน้าที่</label><select id="selectedAssigneeSelect" disabled></select><label>Action</label><div class="action-options"><label><input id="actionReview" type="checkbox" disabled>ตรวจสอบ</label><label><input id="actionSign" type="checkbox" disabled>ลงนาม</label><label><input id="actionApprove" type="checkbox" disabled>อนุมัติ</label></div><small id="selectedBlockInfo">ยังไม่ได้เลือกบล็อก</small></div><div class="participant-editor"><h3>คัดลอกกลุ่มบล็อกไปหลายหน้า</h3><label for="groupSourcePage">หน้าเทมเพลตกลุ่ม (เช่น กลุ่ม A)</label><input id="groupSourcePage" type="number" min="1" placeholder="ค่าเริ่มต้น = หน้าปัจจุบัน"><label for="groupTargetPages">หน้าที่ต้องการวาง</label><input id="groupTargetPages" type="text" placeholder="เช่น 5-7,11"><button id="groupCopyBtn" type="button">📋 คัดลอกกลุ่มไปยังหน้าที่ระบุ</button>
                         <small id="groupCopyInfo">พิมพ์ช่วงหน้าคั่นด้วยจุลภาค เช่น "5-7,11" = หน้า 5,6,7 และ 11 — ระบบจะคัดลอกทุกบล็อกจากหน้าเทมเพลตไปวางตำแหน่งเดียวกันในแต่ละหน้าที่ระบุ</small></div>
                 </aside>
-                <div class="stage"><div class="page" id="page"><canvas class="pdf-canvas" id="pdfCanvas"></canvas><span class="page-label" id="pageLabel">ยังไม่ได้อัปโหลด PDF</span></div><div class="page-grid" id="pageGrid" hidden></div><div class="coords" id="coords">กรุณาอัปโหลด PDF ก่อนเริ่มวางบล็อก</div></div>
+                <div class="stage-shell">
+                    <form id="stageBookmarkForm" class="stage-bookmark-toolbar">
+                        <label class="stage-bookmark-name">ข้อความ Bookmark <span class="stage-bookmark-name-controls"><select id="stageBookmarkSelect" aria-label="เลือก Bookmark ที่ต้องการแก้ไข"></select><input id="stageBookmarkText" type="text" placeholder="ข้อความ Bookmark" required></span></label>
+                        <label class="stage-bookmark-page">หน้า <input id="stageBookmarkPage" type="number" min="1" step="1" required inputmode="numeric"></label>
+                        <button id="stageBookmarkUpdate" type="submit" disabled>อัปเดต Bookmark</button>
+                        <button id="layoutExpand" type="button" aria-expanded="false">⛶ เปิดเต็มจอ</button>
+                        <small id="stageBookmarkStatus" role="status" aria-live="polite"></small>
+                    </form>
+                    <div class="stage"><div class="page" id="page"><canvas class="pdf-canvas" id="pdfCanvas"></canvas><span class="page-label" id="pageLabel">ยังไม่ได้อัปโหลด PDF</span></div><div class="page-grid" id="pageGrid" hidden></div><div class="coords" id="coords">กรุณาอัปโหลด PDF ก่อนเริ่มวางบล็อก</div></div>
+                </div>
             </section>
         </main>
         <dialog id="jsonDialog"><h2>JSON สำหรับ Java / PDFBox</h2><textarea id="jsonOutput" readonly></textarea><div class="actions"><button id="downloadBtn">ดาวน์โหลด JSON</button> <button id="closeBtn">ปิด</button></div></dialog>
@@ -1260,7 +1269,73 @@
                         frame = requestAnimationFrame(scroll);
                     });
                 }
+                const stageBookmarkSelect = document.getElementById('stageBookmarkSelect');
+                const stageBookmarkText = document.getElementById('stageBookmarkText');
+                const stageBookmarkPage = document.getElementById('stageBookmarkPage');
+                const stageBookmarkUpdate = document.getElementById('stageBookmarkUpdate');
+                const stageBookmarkStatus = document.getElementById('stageBookmarkStatus');
+                let stageBookmarkId = '';
+                function syncStageBookmarkEditor(followPage = false) {
+                    let active = bookmarks.find(item => item.id === stageBookmarkId);
+                    if (followPage || !active) {
+                        const candidates = bookmarks.filter(item => Number(item.page) <= currentPage).sort((a,b) => Number(b.page) - Number(a.page));
+                        const nearest = candidates[0];
+                        if (!active || !nearest || Number(active.page) !== Number(nearest.page)) active = nearest || bookmarks[0];
+                    }
+                    stageBookmarkId = active?.id || '';
+                    stageBookmarkSelect.replaceChildren(new Option(bookmarks.length ? 'เลือก Bookmark' : 'ยังไม่มี Bookmark', ''));
+                    bookmarks.forEach(item => stageBookmarkSelect.add(new Option(`${item.name} · หน้า ${item.page}`, item.id)));
+                    stageBookmarkSelect.value = stageBookmarkId;
+                    stageBookmarkSelect.disabled = !bookmarks.length;
+                    stageBookmarkText.value = active?.name || '';
+                    stageBookmarkPage.value = active?.page || currentPage;
+                    stageBookmarkPage.max = totalPages || '';
+                    stageBookmarkText.disabled = stageBookmarkPage.disabled = !active;
+                    stageBookmarkUpdate.disabled = !active;
+                }
+                stageBookmarkSelect.addEventListener('change', async () => {
+                    stageBookmarkId = stageBookmarkSelect.value;
+                    const selected = bookmarks.find(item => item.id === stageBookmarkId);
+                    syncStageBookmarkEditor();
+                    if (selected && documentPdf) await showPage(Number(selected.page));
+                });
+                document.getElementById('stageBookmarkForm').addEventListener('submit', async event => {
+                    event.preventDefault();
+                    const selected = bookmarks.find(item => item.id === stageBookmarkId);
+                    const name = stageBookmarkText.value.trim();
+                    const target = Number(stageBookmarkPage.value);
+                    if (!selected) return;
+                    if (!name) { stageBookmarkText.focus(); return; }
+                    if (!Number.isInteger(target) || target < 1 || (documentPdf && target > totalPages)) {
+                        stageBookmarkStatus.textContent = 'กรุณาระบุเลขหน้าที่อยู่ใน PDF';
+                        stageBookmarkPage.focus();
+                        return;
+                    }
+                    selected.name = name;
+                    selected.page = target;
+                    layoutIsAuthoritative = true;
+                    renderBookmarkList();
+                    stageBookmarkStatus.textContent = `อัปเดต Bookmark “${name}” หน้า ${target} แล้ว`;
+                    window.parent.postMessage({type:'EIS_DOCS_LAYOUT_STATE', data:buildPayload()}, location.origin);
+                    if (documentPdf) await showPage(target);
+                });
+                const layoutExpand = document.getElementById('layoutExpand');
+                layoutExpand.hidden = window.parent === window;
+                layoutExpand.addEventListener('click', () => window.parent.postMessage({type:'EIS_DOCS_TOGGLE_LAYOUT_FULLSCREEN'}, location.origin));
+                window.addEventListener('message', event => {
+                    if (event.origin !== location.origin || event.source !== window.parent || event.data?.type !== 'EIS_DOCS_LAYOUT_FULLSCREEN_STATE') return;
+                    layoutExpand.setAttribute('aria-expanded', String(event.data.expanded === true));
+                    layoutExpand.textContent = event.data.expanded ? '↙ ย่อกลับ' : '⛶ เปิดเต็มจอ';
+                    requestAnimationFrame(fitPdfToStage);
+                });
+                document.addEventListener('keydown', event => {
+                    if (event.key === 'Escape' && !document.querySelector('dialog[open]') && layoutExpand.getAttribute('aria-expanded') === 'true') {
+                        window.parent.postMessage({type:'EIS_DOCS_CLOSE_LAYOUT_FULLSCREEN'}, location.origin);
+                    }
+                });
+
                 function renderBookmarkList() {
+                    syncStageBookmarkEditor();
                     bookmarkList.innerHTML = '';
                     bookmarkCount.textContent = bookmarks.length;
                     bookmarkUpdateBtn.disabled = true;
@@ -1298,6 +1373,7 @@
                                const target = Number(bookmark.page);
                                if (!documentPdf) { coords.textContent = 'กรุณาอัปโหลด PDF ก่อนดู Bookmark'; return; }
                                if (!Number.isInteger(target) || target < 1 || target > totalPages) { coords.textContent = `Bookmark นี้ระบุหน้า ${bookmark.page} ซึ่งอยู่นอกเอกสาร`; return; }
+                               stageBookmarkId = bookmark.id;
                                await showPage(target);
                                stage.scrollTop = 0;
                                stage.scrollLeft = 0;
@@ -2548,6 +2624,7 @@
                     coords.textContent = `กำลังดูหน้า ${currentPage} — สามารถเพิ่มหรือลากบล็อกบนหน้านี้ได้`;
                     bookmarkPage.value = currentPage;
                     bookmarkPage.max = totalPages || '';
+                    syncStageBookmarkEditor(true);
                 }
 
                 document.getElementById('pdfInput').addEventListener('change', async event => {
@@ -2788,6 +2865,8 @@
                             return;
                         }
                         await showPage(target);
+                        stageBookmarkId = bookmark.id;
+                        syncStageBookmarkEditor();
                         stage.scrollTop = 0;
                         stage.scrollLeft = 0;
                         bookmarkPanel.querySelector(':scope > details')?.setAttribute('open', '');

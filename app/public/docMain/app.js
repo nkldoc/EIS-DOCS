@@ -741,7 +741,7 @@
       fallbackPayload: {signatureFields:saved.signatureBoxes || []}
     };
     state.selectedGroupId = state.groups[0]?.id || null;
-    $('#layoutFrame').src = 'layout.html?v=20261216-wf-stages';
+    $('#layoutFrame').src = 'layout.html?v=20261216-bookmark-editor';
     $("#docType").value = state.config.docType;
     $("#prId").value = state.config.prId;
     $("#prSearch").value = state.config.prCode;
@@ -771,7 +771,7 @@
   function resetDocumentForm() {
     state.layoutPayload = null;
     state.restoreLayout = null;
-    $('#layoutFrame').src = 'layout.html?v=20261216-wf-stages';
+    $('#layoutFrame').src = 'layout.html?v=20261216-bookmark-editor';
     document.getElementById('revisionFeedback')?.remove();
     state.config = {docsId:null, docType:"PR - ใบขอซื้อ/ขอจ้าง", prId:"", prCode:"", prName:"", templateName:"", description:"", status:"Draft", amount:0, department:"", docDate:"", filePath:"", pdfDocId:"", signDateMode:"none", signDateFixed:""};
     $("#savedDocumentSelect").value = ""; $("#docType").value = state.config.docType; $("#prId").value = "";
@@ -1675,7 +1675,7 @@
   function workflowRouteForSave() {
     if (!validateWfStages()) throw new Error('กรุณากำหนดเจ้าหน้าที่และหน้าที่ให้ครบทุก WF');
     const group = state.groups.find(item => item.id === state.selectedGroupId) || state.groups[0];
-    return (group?.members || []).slice()
+    return summarizeWfMembers(group?.members || [])
       .sort((a, b) => Number(a.wfOrder || a.order) - Number(b.wfOrder || b.order))
       .map((member, index) => ({
         wf_order: index + 1,
@@ -1714,15 +1714,15 @@
       return;
     }
     const groupId='layout-current';
-    const ordered=fields.map((field,index)=>{
+    const ordered=summarizeWfMembers(fields.map((field,index)=>{
       const review=Boolean(field.reviewAction??field.actions?.review);
       const sign=Boolean(field.signAction??field.actions?.sign);
       const approve=Boolean(field.approveAction??field.actions?.approve);
       return {id:`layout-${field.id || index}`,userId:String(field.user_id||field.assigneeId||''),dcEmpId:'',
         empName:field.assigneeName||field.signerName||'ยังไม่เลือกผู้ลงนาม',reviewAction:review,signAction:sign,approveAction:approve,
-        wfOrder:Number(field.wfOrder)||index+1,roleColor:ROLES[0].color,
+        wfOrder:Number(field.wfOrder)||0,roleColor:ROLES[0].color,
         roleName:[review&&'ตรวจสอบ',sign&&'ลงนาม',approve&&'อนุมัติ'].filter(Boolean).join(' / ')||'ไม่ระบุ Action'};
-    }).sort((a,b)=>a.wfOrder-b.wfOrder);
+    })).map((member,index)=>({...member,wfOrder:member.wfOrder || index+1}));
     state.groups=[{id:groupId,name:event.data.name||fields[0]?.wfGroupName||'กลุ่มจากผังปัจจุบัน',fromLayout:true,members:ordered}];
     state.selectedGroupId=groupId;
     state.signatureBoxes=fields.map(f=>({...f,id:f.id,groupId,page:f.page,x:Math.round(f.xRatio*(data.pageSize?.width||595)),y:Math.round(f.yRatio*(data.pageSize?.height||842)),w:Math.round(f.widthRatio*(data.pageSize?.width||595)),h:Math.round(f.heightRatio*(data.pageSize?.height||842))}));
@@ -2092,6 +2092,25 @@
     });
   }
 
+  function wfMemberKey(member) {
+    const identity = String(member.userId || member.user_id || member.assigneeId || '').trim()
+      || String(member.empName || member.assigneeName || member.signerName || '').replace(/[()\s]/g, '');
+    return JSON.stringify([Number(member.wfOrder || member.order) || 0, identity]);
+  }
+
+  function summarizeWfMembers(members) {
+    const unique = new Map();
+    (members || []).forEach(member => {
+      const key = wfMemberKey(member);
+      if (!unique.has(key)) unique.set(key, {...member});
+      else {
+        const previous = unique.get(key);
+        for (const action of ['reviewAction','signAction','approveAction']) previous[action] = Boolean(previous[action] || member[action]);
+      }
+    });
+    return Array.from(unique.values()).sort((a,b) => Number(a.wfOrder || a.order || 0) - Number(b.wfOrder || b.order || 0));
+  }
+
   function renderPreview() {
     const c = state.config;
     updateDocumentEditMode();
@@ -2106,15 +2125,10 @@
     $("#previewBoxCount").textContent = state.signatureBoxes.length;
     $("#previewBoxes").innerHTML = state.signatureBoxes.length === 0
       ? `<p class="empty-msg" style="padding:0">ยังไม่มีกล่อง</p>`
-      : state.signatureBoxes.map(box => {
-          const g = state.groups.find(gr => gr.id === box.groupId);
-          const color = g ? roleColorForGroup(g) : "#ccc";
-          return `<div class="preview-box-row">
-            <div class="group-dot" style="width:8px;height:8px;background:${color};margin-top:3px"></div>
-            <span style="flex:1">${g ? escapeHtml(g.name) : "?"}</span>
-            <span style="color:var(--text-muted)">หน้า ${box.page}, (${box.x},${box.y}) ${box.w}×${box.h}px</span>
-          </div>`;
-        }).join("");
+      : state.groups.map(g => `<div class="preview-group-block"><div class="preview-group-head"><strong>${escapeHtml(g.name)}</strong></div>${summarizeWfMembers(g.members).map(member => {
+          const count = state.signatureBoxes.filter(box => box.groupId === g.id && wfMemberKey(box) === wfMemberKey(member)).length;
+          return `<div class="preview-box-row"><span class="member-order">WF ${member.wfOrder || member.order}</span><span>${escapeHtml(member.empName)}</span><span>${count} บล็อกลงนาม</span></div>`;
+        }).join('')}</div>`).join('');
 
     $("#previewGroupCount").textContent = state.groups.length;
     $("#previewGroups").innerHTML = state.groups.map(g => `
@@ -2123,10 +2137,11 @@
           <div class="group-dot" style="background:${roleColorForGroup(g)}"></div>
           <span style="font-weight:700;font-size:13px">${escapeHtml(g.name)}</span>
         </div>
-        ${g.members.map(m => `
+        ${summarizeWfMembers(g.members).map(m => `
           <div class="preview-member-row">
+            <span class="member-order">WF ${m.wfOrder || m.order}</span>
             <span style="flex:1;color:var(--text)">${escapeHtml(m.empName)}</span>
-            <span class="badge" style="background:${m.roleColor}22;color:${m.roleColor};border:1px solid ${m.roleColor}44">${escapeHtml(m.roleName)}</span>
+            <span class="badge" style="background:${m.roleColor}22;color:${m.roleColor};border:1px solid ${m.roleColor}44">${escapeHtml(memberActionLabel(m))}</span>
           </div>`).join("")}
       </div>
     `).join("");

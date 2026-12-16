@@ -10,7 +10,7 @@
   <base href="/eis-docs/docMain/" />
   <title>EIS-DOCS — ระบบสนับสนุนเอกสารและลงนาม</title>
   <link rel="icon" type="image/svg+xml" href="eis-docs-logo.svg" />
-  <link rel="stylesheet" href="style.css?v=20261216-wf-stages" />
+  <link rel="stylesheet" href="style.css?v=20261216-bookmark-editor" />
   <link rel="stylesheet" href="mobile-account-menu.css?v=20261007-header-menu" />
   <link rel="stylesheet" href="brand.css?v=20261216-home" />
   <style>
@@ -318,7 +318,7 @@
               <div class="pdf-layout-embed">
                 <iframe
                   id="layoutFrame"
-                  src="layout.html?v=20261216-wf-stages"
+                  src="layout.html?v=20261216-bookmark-editor"
                   title="จัดวางบล็อกผู้เกี่ยวข้องในเอกสาร"
                   loading="lazy"
                 ></iframe>
@@ -334,7 +334,7 @@
                     <div id="previewConfig"></div>
                   </div>
                   <div class="card preview-card signature-preview-card">
-                    <h3>📦 กล่องลายเซ็น (<span id="previewBoxCount">0</span>)</h3>
+                    <h3>📦 สรุปบล็อกลงนามตาม WF (<span id="previewBoxCount">0</span> บล็อก)</h3>
 
                     <div id="signDateOption" style="border:1px solid var(--border,#e2e2e2);border-radius:8px;padding:10px 12px;margin-bottom:12px">
                       <div style="font-weight:700;font-size:13px;margin-bottom:8px">🗓️ วันที่ของการลงนาม</div>
@@ -652,8 +652,9 @@
 
   <script src="ap-select.js?v=20260910-1"></script>
   <script src="signature-defaults.js?v=20261216-1"></script>
-  <script src="app.js?v=20261216-self-wf1"></script>
+  <script src="app.js?v=20261216-bookmark-editor"></script>
   <script src="procurement-fullscreen.js?v=20261216-1"></script>
+  <script src="layout-fullscreen.js?v=20261216-1"></script>
   <script src="profile-email.js?v=20261006-edit"></script>
   <script src="profile-pin.js?v=20261006-confirm-fix"></script>
   {{PRESENCE_TRACKING_SCRIPT}}
