@@ -937,12 +937,6 @@ body.sidebar-collapsed .user-quick-actions span:last-child { display: none; }
    RESPONSIVE
 ═══════════════════════════════════════════════════════════ */
 @media (max-width: 900px) {
-  .app-shell { flex-direction: column; }
-  .main-menu { width: 100%; height: auto; position: static; flex-direction: row; align-items: center; }
-  .main-menu-nav { display: flex; flex: 1; padding: 8px; }
-  .main-menu-group-label { display: none; }
-  .main-menu-footer { display: none; }
-  .menu-item-desc { display: none; }
   .grid-2, .pdf-layout { grid-template-columns: 1fr; }
 }
 
@@ -1014,8 +1008,8 @@ body.sidebar-collapsed .user-quick-actions span:last-child { display: none; }
 .step-item:focus-visible,.list-tab:focus-visible{outline:3px solid #d97706;outline-offset:2px}
 .card h2,.card h3{color:#173e6c}
 
-/* On phones each document is a readable card, retaining the same controls. */
-@media (max-width: 760px) {
+/* Compact screens use readable cards, retaining the same document controls. */
+@media (max-width: 1366px) {
   .main-content { min-width: 0; }
   .list-tab-bar { flex-wrap: wrap; padding: 10px; gap: 8px; }
   .list-tab { flex: 1 1 140px; margin: 0; min-height: 48px; font-size: 14px; line-height: 1.5; }
@@ -1045,4 +1039,25 @@ body.sidebar-collapsed .user-quick-actions span:last-child { display: none; }
   .doc-table .row-action { min-height: 44px; padding: 10px 12px; font-size: 14px; white-space: normal; }
   .doc-table input[type=checkbox] { width: 22px; height: 22px; margin: 0; }
   .doc-table .doc-type-chip,.doc-table .status-chip { white-space: normal; width: fit-content; }
+}
+
+@media (min-width: 761px) and (max-width: 1366px) {
+  /* Fit cards to the available space, including an expanded desktop sidebar. */
+  .doc-table tbody { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; align-items: start; }
+  .doc-table tbody tr { min-width: 0; margin-top: 16px; }
+  .list-filter-row .list-search { flex: 2 1 280px; width: auto; }
+  .list-filter-row .list-select { flex: 1 1 180px; }
+  .document-page-controls { width: auto; }
+  #docPageNumber { flex: 0 0 auto; order: 0; }
+  .document-page-controls .btn { flex: 0 1 auto; }
+  .step-bar { padding-inline: 16px; }
+  .step-item { padding: 10px 12px; min-height: 44px; }
+  .pending-bulk-toolbar,.sign-frame-head { flex-wrap: wrap; }
+  .pending-bulk-toolbar .btn,.sign-frame-head .btn,.list-filter-row .btn { min-height: 44px; }
+  .record-toolbar { grid-template-columns: minmax(0, 1fr) auto; }
+  .record-toolbar select { grid-column: 1 / -1; }
+  .add-group-row { flex-wrap: wrap; }
+  .add-group-row input,.add-group-row select { min-width: 180px; min-height: 44px; }
+  .wf-member-editor { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wf-selected-user { min-width: 0; }
 }
