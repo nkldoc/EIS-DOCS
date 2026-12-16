@@ -10,7 +10,7 @@
   <base href="/eis-docs/docMain/" />
   <title>EIS-DOCS — ระบบสนับสนุนเอกสารและลงนาม</title>
   <link rel="icon" type="image/svg+xml" href="eis-docs-logo.svg" />
-  <link rel="stylesheet" href="style.css?v=20261216-tablet-cards" />
+  <link rel="stylesheet" href="style.css?v=20261216-fullscreen" />
   <link rel="stylesheet" href="mobile-account-menu.css?v=20261007-header-menu" />
   <link rel="stylesheet" href="brand.css?v=20261216-home" />
   <style>
@@ -268,7 +268,8 @@
               </div>
               <section class="procurement-picker is-disabled" id="procurementPicker" aria-disabled="true">
                 <div class="procurement-heading">
-                  <div><h3>การทำเอกสารจัดซื้อ</h3><p>เลือกเอกสารที่ต้องจัดทำสำหรับ PR นี้</p></div>
+                  <div><h3 id="procurementHeading">การทำเอกสารจัดซื้อ</h3><p>เลือกเอกสารที่ต้องจัดทำสำหรับ PR นี้</p></div>
+                  <button type="button" id="procurementExpand" class="btn btn-subtle procurement-expand" aria-expanded="false" aria-controls="procurementPicker" title="เปิดเต็มจอ">⛶ เปิดเต็มจอ</button>
                 </div>
                 <div class="procurement-template-library">
                   <div class="procurement-template-field"><label for="procurementTemplateSelect">ชุด Template ของฉัน / หน่วยงาน</label><select id="procurementTemplateSelect"><option value="">— รายการเริ่มต้น / ชุดใหม่ —</option></select></div>
@@ -650,6 +651,7 @@
 
   <script src="ap-select.js?v=20260910-1"></script>
   <script src="app.js?v=20261216-mobile-cards"></script>
+  <script src="procurement-fullscreen.js?v=20261216-1"></script>
   <script src="profile-email.js?v=20261006-edit"></script>
   <script src="profile-pin.js?v=20261006-confirm-fix"></script>
   {{PRESENCE_TRACKING_SCRIPT}}

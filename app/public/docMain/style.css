@@ -792,6 +792,14 @@ body.sidebar-collapsed .user-quick-actions span:last-child { display: none; }
 .procurement-template-library small { flex-basis: 100%; color: var(--text-muted); font-size: 11px; }
 .procurement-heading h3 { margin: 0; font-size: 14px; color: var(--text); }
 .procurement-heading p { margin: 3px 0 0; color: var(--text-muted); font-size: 11px; }
+.procurement-heading .procurement-expand { flex-shrink: 0; min-height: 44px; white-space: nowrap; margin-left: auto; }
+body.procurement-fullscreen-open { overflow: hidden; }
+dialog.procurement-fullscreen { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: var(--surface); color: var(--text); }
+.procurement-fullscreen::backdrop { background: #172b4599; }
+.procurement-fullscreen .procurement-picker { display: flex; flex-direction: column; height: 100%; min-height: 0; margin: 0; border: 0; border-radius: 0; overflow: auto; opacity: 1; }
+.procurement-fullscreen .procurement-heading { flex-direction: row; align-items: center; position: sticky; top: 0; z-index: 2; flex-shrink: 0; }
+.procurement-fullscreen .procurement-template-library,.procurement-fullscreen .procurement-table-head,.procurement-fullscreen .procurement-summary { flex-shrink: 0; }
+.procurement-fullscreen .procurement-list { flex: 1 0 160px; max-height: none; overflow-y: auto; }
 .procurement-select-all { display: flex; align-items: center; gap: 7px; white-space: nowrap; font-size: 12px; font-weight: 700; }
 .procurement-select-all input, .procurement-row input { width: 15px; height: 15px; accent-color: var(--primary); }
 .procurement-table-head, .procurement-row { display: grid; grid-template-columns: 28px minmax(0, 1fr) 54px 54px 84px; align-items: center; }
