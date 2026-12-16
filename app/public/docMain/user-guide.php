@@ -12,7 +12,7 @@ Auth::requireLogin();
 <style>
 body{font-family:Tahoma,Arial,sans-serif;color:#203047;background:#f4f7fb;margin:0;line-height:1.75}header{background:#1766bd;color:white;padding:22px max(20px,calc((100vw - 960px)/2))}header h1{margin:0}main{max-width:960px;margin:24px auto;padding:0 18px 48px}nav,.card{background:white;border:1px solid #dce5ef;border-radius:12px;padding:20px;margin-bottom:18px}nav a{display:inline-block;margin:4px 18px 4px 0;color:#1260ad}h2{color:#145b9e;margin-top:0}a{color:#1260ad}li{margin:5px 0}.note{background:#eef5ff;padding:12px;border-radius:8px}.guide-image{display:block;width:100%;max-width:760px;height:auto;border:1px solid #dce5ef;border-radius:8px;margin:16px 0}.guide-caption{font-size:13px;color:#52657a}button{background:#1766bd;color:white;border:0;border-radius:7px;padding:9px 15px;cursor:pointer}@media print{header{background:white;color:#203047}nav,button{display:none}body{background:white}.card{border:0;break-inside:avoid}}
 </style>
-</head>
+<link rel="stylesheet" href="ui-typography.css?v=20261216-1"></head>
 <body>
 <header><h1>คู่มือ EIS-DOCS</h1><div>ระบบสนับสนุนเอกสารและลงนาม</div></header>
 <main>

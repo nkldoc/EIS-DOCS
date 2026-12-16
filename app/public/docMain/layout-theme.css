@@ -1,3 +1,4 @@
+@import url("ui-typography.css?v=20261216-1");
 :root{--paper:#fff;--panel:#f7f8fa;--edge:#e2e6ea;--gold:#1e6fcc;--danger:#b72f2f}
 body{background:#f7f8fa;color:#1a1d23;font-family:'Segoe UI','Noto Sans Thai','Leelawadee UI',Tahoma,sans-serif}
 .app{max-width:1280px;padding:20px}

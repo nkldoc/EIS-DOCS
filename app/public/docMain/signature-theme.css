@@ -1,3 +1,4 @@
+@import url("ui-typography.css?v=20261216-1");
 :root{--paper:#f7f8fa;--paper-2:#fff;--ink:#1a1d23;--ink-soft:#536071;--rule:#e2e6ea;--seal:#1e6fcc;--seal-dark:#154e91;--stamp-green:#22875a;--muted:#6b7280}
 body{background:#f7f8fa;font-family:'Segoe UI','Noto Sans Thai',sans-serif;padding:24px 20px 40px;color:var(--ink)}
 .sheet{border:1px solid #e2e6ea;border-radius:18px;background:#fff;box-shadow:0 8px 30px #17243c08;overflow:hidden}.sheet::before{display:none}

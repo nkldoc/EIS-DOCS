@@ -10,9 +10,9 @@
   <base href="/eis-docs/docMain/" />
   <title>EIS-DOCS — ระบบสนับสนุนเอกสารและลงนาม</title>
   <link rel="icon" type="image/svg+xml" href="eis-docs-logo.svg" />
-  <link rel="stylesheet" href="style.css?v=20261106-procurement-header" />
+  <link rel="stylesheet" href="style.css?v=20261216-contrast" />
   <link rel="stylesheet" href="mobile-account-menu.css?v=20261007-header-menu" />
-  <link rel="stylesheet" href="brand.css?v=20261007-1" />
+  <link rel="stylesheet" href="brand.css?v=20261216-home" />
   <style>
     /* Embedded PDF layout tool (step: วางตำแหน่ง) */
     .pdf-layout-embed {
@@ -72,11 +72,13 @@
     <!-- ══════════ MAIN MENU (SIDEBAR) ══════════ -->
     <aside class="main-menu" id="mainMenu">
       <div class="main-menu-brand">
+        <a class="brand-home" href="{{PORTAL_HOME_URL}}" title="กลับหน้าเลือกระบบ" aria-label="กลับหน้าเลือกระบบ">
         <span class="brand-icon" aria-hidden="true"><img src="eis-docs-logo.svg" alt="" /></span>
         <div class="brand-text">
           <div class="brand-title">ระบบสนับสนุนเอกสารและลงนาม</div>
           <div class="brand-sub">EIS-DOCS</div>
         </div>
+        </a>
         <button class="sidebar-collapse-toggle" id="sidebarCollapseToggle" type="button" aria-label="ย่อเมนู" aria-expanded="true">‹</button>
       </div>
 

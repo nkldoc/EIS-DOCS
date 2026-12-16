@@ -63,7 +63,8 @@ if (Auth::impersonating()) {
 $template = str_replace('{{DEPARTMENT_CONFIG_MENU}}', $impersonationMenu . '{{DEPARTMENT_CONFIG_MENU}}', $template);
 
 echo strtr($template, [
-    '{{PORTAL_NAVIGATION}}' => $portalNavigation,
+    '{{PORTAL_NAVIGATION}}' => '',
+    '{{PORTAL_HOME_URL}}' => htmlspecialchars($portalNavigationBase . '/NMU_permission/entrance', ENT_QUOTES, 'UTF-8'),
     '{{PRESENCE_TRACKING_SCRIPT}}' => Presence::script(),
     '{{ADMIN_USER_ONLINE_MENU}}' => Presence::enabled() && DocumentAccess::isAdministrator() && !Auth::impersonating()
         ? '<a class="menu-item" href="user-online.php" target="_blank" rel="noopener" title="ตรวจสอบผู้ใช้ออนไลน์ EIS-DOCS และ Supplies"><span class="menu-item-icon" aria-hidden="true">🟢</span><span class="menu-item-text"><span class="menu-item-title">ผู้ใช้งานออนไลน์ (Admin)</span><span class="menu-item-desc">EIS-DOCS / Supplies · เวลาเข้า–ออก ↗</span></span></a>'

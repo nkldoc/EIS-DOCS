@@ -1,0 +1,5 @@
+/* Shared interface typography; document and signature fonts stay independent. */
+:root { --docs-ui-font: "Leelawadee UI", "Noto Sans Thai", Tahoma, "Segoe UI", sans-serif; }
+html body, .pin-card, .pin-dialog { font-family: var(--docs-ui-font); -webkit-font-smoothing: antialiased; }
+button, input, select, textarea { font-family: inherit; }
+.menu-item { text-decoration: none; }

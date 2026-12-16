@@ -1,3 +1,4 @@
+@import url("ui-typography.css?v=20261216-1");
 /* ═══════════════════════════════════════════════════════════
    TOKENS
 ═══════════════════════════════════════════════════════════ */
@@ -992,3 +993,23 @@ body.sidebar-collapsed .user-quick-actions span:last-child { display: none; }
 @media (max-width: 520px) { .procurement-topic-form { padding: 18px; } .procurement-topic-number-fields { grid-template-columns: 1fr; } }
 
 .document-pagination{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0;color:var(--text-muted,#64748b);font-size:13px}.document-pagination[hidden]{display:none}.document-page-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.document-pagination button:disabled{opacity:.45;cursor:default}
+
+/* Clear navigation and content groups across create, list and signing views. */
+:root{--text-muted:#526176;--text-light:#617086;--border:#cdd8e5}
+.step-bar{background:#edf3fc;gap:6px;overflow-x:auto}
+.step-item{flex-shrink:0;margin:7px 0;padding:10px 14px;border:1px solid #bbcee6;border-radius:8px;background:#fff;color:#304e72;font-weight:600}
+.step-item.active{background:#185eb5;border-color:#185eb5;color:#fff;box-shadow:0 2px 5px #154e9126}
+.step-item .step-num{background:#dce8f7;color:#294e7b}
+.step-item.active .step-num{background:#fff;color:#185eb5}
+.step-item.done{background:#e4f4ed;border-color:#9ccbb5;color:#17603e}
+.step-item.active.done{background:#185eb5;border-color:#185eb5;color:#fff}
+.step-item:hover:not(.active){background:#dceaff;border-color:#7ba4d6}
+.step-arrow{color:#617b9b}
+.list-tab-bar{gap:8px;background:#edf3fc}
+.list-tab{margin:8px 0;padding:10px 14px;border:1px solid #bbcee6;border-radius:8px;background:#fff;color:#304e72;font-weight:600}
+.list-tab.active{background:#185eb5;border-color:#185eb5;color:#fff}
+.list-tab:hover:not(.active):not(:disabled){background:#dceaff;border-color:#7ba4d6}
+.list-tab:disabled{background:#e6ebf2;color:#637184;border-color:#cdd5df;cursor:not-allowed}
+.list-tab.active .tab-count{background:#fff;color:#154e91}
+.step-item:focus-visible,.list-tab:focus-visible{outline:3px solid #d97706;outline-offset:2px}
+.card h2,.card h3{color:#173e6c}

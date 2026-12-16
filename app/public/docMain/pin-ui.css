@@ -1,3 +1,4 @@
+@import url("ui-typography.css?v=20261216-1");
 .pin-card,.pin-dialog{font-family:'Segoe UI','Noto Sans Thai',sans-serif;color:#1a1d23}
 .pin-card{margin-top:20px;padding:20px;border:1px solid #dbe7f7;border-radius:16px;background:linear-gradient(145deg,#f6f9ff,#fff)}
 .pin-card-heading{display:flex;align-items:center;gap:12px;margin-bottom:14px}
