@@ -22,18 +22,19 @@ const context=vm.createContext({
   window:{parent,addEventListener(){}},location:{origin:'https://example.test'},
   Option:class{constructor(text,value){this.text=text;this.value=value;}},
   bookmarks:[{id:'a',name:'First',page:1,source:'procurement',documentId:'keep-me',level:1},{id:'b',name:'Second',page:5}],
-  documentPdf:{}, totalPages:10,layoutIsAuthoritative:false,
+  documentPdf:{}, totalPages:24,layoutIsAuthoritative:false,
   renderBookmarkList(){},buildPayload:()=>({}),showPage:async page=>pages.push(page),
   fitPdfToStage(){},requestAnimationFrame:fn=>fn(),
 });
-vm.runInContext('let currentPage=1;',context);
+vm.runInContext('let currentPage=1;let bookmarkSequence=100;',context);
 const start=html.indexOf("                const stageBookmarkSelect =");
 vm.runInContext(html.slice(start,html.indexOf('                function renderBookmarkList()',start)),context);
 (async()=>{
   context.syncStageBookmarkEditor();
   assert.equal(get('stageBookmarkText').value,'First');
   vm.runInContext('currentPage=6;',context);context.syncStageBookmarkEditor(true);
-  assert.equal(get('stageBookmarkText').value,'Second');
+  assert.equal(get('stageBookmarkText').value,'');
+  assert.equal(get('stageBookmarkPage').value,6);
   get('stageBookmarkSelect').value='a';await get('stageBookmarkSelect').handlers.change();
   assert.equal(pages.at(-1),1);
   get('stageBookmarkText').value='Updated';get('stageBookmarkPage').value='3';
@@ -41,11 +42,22 @@ vm.runInContext(html.slice(start,html.indexOf('                function renderBo
   assert.equal(context.bookmarks[0].name,'Updated');assert.equal(context.bookmarks[0].page,3);
   assert.equal(context.bookmarks[0].documentId,'keep-me');assert.equal(context.bookmarks[0].level,1);
   assert.equal(context.layoutIsAuthoritative,true);assert.equal(messages.at(-1).type,'EIS_DOCS_LAYOUT_STATE');
-  get('stageBookmarkPage').value='11';await get('stageBookmarkForm').handlers.submit({preventDefault(){}});
+  get('stageBookmarkPage').value='25';await get('stageBookmarkForm').handlers.submit({preventDefault(){}});
   assert.equal(context.bookmarks[0].page,3);assert.equal(get('stageBookmarkPage').focused,true);
   get('stageBookmarkPage').value='2.5';await get('stageBookmarkForm').handlers.submit({preventDefault(){}});
   assert.equal(context.bookmarks[0].page,3);
-  context.bookmarks.splice(0);context.syncStageBookmarkEditor();assert.equal(get('stageBookmarkUpdate').disabled,true);
+  vm.runInContext('currentPage=18;',context);context.syncStageBookmarkEditor(true);
+  assert.equal(get('stageBookmarkText').value,'');assert.equal(get('stageBookmarkPage').value,18);
+  assert.equal(get('stageBookmarkUpdate').disabled,false);
+  get('stageBookmarkText').value='Page 18 bookmark';
+  await get('stageBookmarkForm').handlers.submit({preventDefault(){}});
+  assert.equal(context.bookmarks.length,3);assert.equal(context.bookmarks[2].page,18);
+  assert.equal(context.bookmarks[2].source,'manual');
+  await get('stageBookmarkForm').handlers.submit({preventDefault(){}});
+  assert.equal(context.bookmarks.length,3,'Update must not duplicate newly created bookmark');
+  context.syncStageBookmarkEditor(true);assert.equal(get('stageBookmarkText').value,'Page 18 bookmark');
+  context.bookmarks.splice(0);context.syncStageBookmarkEditor();assert.equal(get('stageBookmarkUpdate').disabled,false);
+  context.documentPdf=null;context.syncStageBookmarkEditor();assert.equal(get('stageBookmarkUpdate').disabled,true);
 
   const classes=new Set();const embed={classList:{toggle:(name,value)=>value?classes.add(name):classes.delete(name)}};
   const frame={contentWindow:{postMessage:message=>messages.push(message)},closest:()=>embed,focus(){}};

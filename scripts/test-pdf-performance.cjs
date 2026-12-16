@@ -75,13 +75,16 @@ class Element {
   assert.ok(get('pages').children.filter(sheet=>sheet.querySelector('canvas')).length<=36);
   get('singleView').onclick();get('gridView').onclick();await delay(150);
   assert.ok(peak<=2);assert.ok(allCanvases.every(canvas=>canvas.width*canvas.height<=2006000),'Canvas pixel budget exceeded');
+  await until(()=>concurrent===0);
+  peak=0;
   const layoutHtml=fs.readFileSync(`${root}/layout.html`,'utf8');
-  let observer;
+  let observer,selectedPage,editorPage;
   const grid=new Element(),layoutQueue=api.createQueue(2);
   const layoutContext=vm.createContext({
     document,documentPdf:pdf,pageGrid:grid,page:new Element(),stage:new Element(),
     pageSizes:{},fields:[],totalPages:500,currentPage:1,coords:{},singleViewBtn:new Element(),gridViewBtn:new Element(),
-    thumbnailQueue:layoutQueue,EisPdf:api,window:{devicePixelRatio:3},fitPdfToStage(){},showPage(){},
+    thumbnailQueue:layoutQueue,EisPdf:api,window:{devicePixelRatio:3},fitPdfToStage(){},showPage:page=>selectedPage=page,
+    bookmarkPage:new Element(),updatePageNavigation(){},syncStageBookmarkEditor:()=>editorPage=layoutContext.currentPage,
     IntersectionObserver:class{constructor(callback){this.callback=callback;this.cards=[];observer=this;}observe(card){this.cards.push(card);}disconnect(){}},
   });
   const gridStart=layoutHtml.indexOf('                let gridObserver = null;');
@@ -92,6 +95,8 @@ class Element {
   assert.ok(observer.cards.slice(0,12).every(card=>card.dataset.rendered==='1'));
   observer.callback(observer.cards.slice(0,12).map(target=>({target,isIntersecting:false})));
   assert.ok(observer.cards.slice(0,12).every(card=>card.querySelector('canvas').width===0));
+  observer.cards[17].events.click();
+  assert.equal(selectedPage,18);assert.equal(editorPage,18);assert.equal(layoutContext.bookmarkPage.value,18);
   layoutContext.showSingleView();await layoutQueue.idle();
   console.log('PASS: bounded queues/cancellation, pixel budgets, streamed progress, 500-page first paint, review/layout grid eviction and rapid switches');
 })().catch(error=>{console.error(error);process.exitCode=1;});

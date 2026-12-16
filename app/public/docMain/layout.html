@@ -762,7 +762,13 @@
                 const thumbnailQueue = EisPdf.createQueue(2);
                 let layoutLoadingTask = null;
                 let pdfObjectUrl = '';
+                let pdfOpenGeneration = 0;
                 async function openLayoutPdf(file) {
+                    const generation = ++pdfOpenGeneration;
+                    const previousLoadingTask = layoutLoadingTask;
+                    const previousObjectUrl = pdfObjectUrl;
+                    layoutLoadingTask = null;
+                    pdfObjectUrl = '';
                     if (!pageGrid.hidden) showSingleView();
                     thumbnailQueue.clear();
                     if (activeRenderTask) {
@@ -770,13 +776,20 @@
                         try { await activeRenderTask.promise; } catch (error) { if (error.name !== 'RenderingCancelledException') throw error; }
                     }
                     await thumbnailQueue.idle();
-                    if (layoutLoadingTask) await layoutLoadingTask.destroy();
-                    if (pdfObjectUrl) URL.revokeObjectURL(pdfObjectUrl);
+                    if (previousLoadingTask) await previousLoadingTask.destroy();
+                    if (previousObjectUrl) URL.revokeObjectURL(previousObjectUrl);
+                    if (generation !== pdfOpenGeneration) throw new Error('ยกเลิกการโหลด PDF เดิมแล้ว');
+                    documentPdf = null;
                     pdfObjectUrl = URL.createObjectURL(file);
                     layoutLoadingTask = pdfjsLib.getDocument({url:pdfObjectUrl,rangeChunkSize:262144});
+                    const task = layoutLoadingTask;
                     let reading = true;
-                    layoutLoadingTask.onProgress = ({loaded,total}) => { if (reading) pdfLoading.show('กำลังอ่าน PDF...',loaded,total); };
-                    try { return await layoutLoadingTask.promise; } finally { reading = false; }
+                    task.onProgress = ({loaded,total}) => { if (reading && generation === pdfOpenGeneration) pdfLoading.show('กำลังอ่าน PDF...',loaded,total); };
+                    try {
+                        const loaded = await task.promise;
+                        if (generation !== pdfOpenGeneration) { await task.destroy(); throw new Error('ยกเลิกการโหลด PDF เดิมแล้ว'); }
+                        return loaded;
+                    } finally { reading = false; }
                 }
                 window.addEventListener('pagehide', () => {
                     thumbnailQueue.clear();
@@ -1323,22 +1336,21 @@
                 const stageBookmarkStatus = document.getElementById('stageBookmarkStatus');
                 let stageBookmarkId = '';
                 function syncStageBookmarkEditor(followPage = false) {
+                    if (followPage && Number(stageBookmarkPage.value) !== currentPage) stageBookmarkStatus.textContent = '';
                     let active = bookmarks.find(item => item.id === stageBookmarkId);
                     if (followPage || !active) {
-                        const candidates = bookmarks.filter(item => Number(item.page) <= currentPage).sort((a,b) => Number(b.page) - Number(a.page));
-                        const nearest = candidates[0];
-                        if (!active || !nearest || Number(active.page) !== Number(nearest.page)) active = nearest || bookmarks[0];
+                        if (!active || Number(active.page) !== currentPage) active = bookmarks.find(item => Number(item.page) === currentPage);
                     }
                     stageBookmarkId = active?.id || '';
-                    stageBookmarkSelect.replaceChildren(new Option(bookmarks.length ? 'เลือก Bookmark' : 'ยังไม่มี Bookmark', ''));
+                    stageBookmarkSelect.replaceChildren(new Option('ยังไม่มี Bookmark ในหน้านี้', ''));
                     bookmarks.forEach(item => stageBookmarkSelect.add(new Option(`${item.name} · หน้า ${item.page}`, item.id)));
                     stageBookmarkSelect.value = stageBookmarkId;
                     stageBookmarkSelect.disabled = !bookmarks.length;
                     stageBookmarkText.value = active?.name || '';
                     stageBookmarkPage.value = active?.page || currentPage;
                     stageBookmarkPage.max = totalPages || '';
-                    stageBookmarkText.disabled = stageBookmarkPage.disabled = !active;
-                    stageBookmarkUpdate.disabled = !active;
+                    stageBookmarkText.disabled = stageBookmarkPage.disabled = !documentPdf;
+                    stageBookmarkUpdate.disabled = !documentPdf;
                 }
                 stageBookmarkSelect.addEventListener('change', async () => {
                     stageBookmarkId = stageBookmarkSelect.value;
@@ -1348,18 +1360,29 @@
                 });
                 document.getElementById('stageBookmarkForm').addEventListener('submit', async event => {
                     event.preventDefault();
-                    const selected = bookmarks.find(item => item.id === stageBookmarkId);
+                    let selected = bookmarks.find(item => item.id === stageBookmarkId);
                     const name = stageBookmarkText.value.trim();
                     const target = Number(stageBookmarkPage.value);
-                    if (!selected) return;
+                    if (!documentPdf) return;
                     if (!name) { stageBookmarkText.focus(); return; }
                     if (!Number.isInteger(target) || target < 1 || (documentPdf && target > totalPages)) {
                         stageBookmarkStatus.textContent = 'กรุณาระบุเลขหน้าที่อยู่ใน PDF';
                         stageBookmarkPage.focus();
                         return;
                     }
-                    selected.name = name;
-                    selected.page = target;
+                    if (selected) {
+                        selected.name = name;
+                        selected.page = target;
+                    } else {
+                        // Recheck the target page so repeated submissions update the same bookmark.
+                        selected = bookmarks.find(item => Number(item.page) === target);
+                        if (selected) selected.name = name;
+                        else {
+                            selected = {id:`bookmark-${bookmarkSequence++}`,name,page:target,level:0,source:'manual'};
+                            bookmarks.push(selected);
+                        }
+                    }
+                    stageBookmarkId = selected.id;
                     layoutIsAuthoritative = true;
                     renderBookmarkList();
                     stageBookmarkStatus.textContent = `อัปเดต Bookmark “${name}” หน้า ${target} แล้ว`;
@@ -2662,7 +2685,13 @@
                         const label = document.createElement('span'); label.textContent = `หน้า ${number}`;
                         const count = document.createElement('small'); count.textContent = pageFields.length ? `${pageFields.length} กล่อง` : 'ไม่มีกล่อง';
                         caption.append(label, count); card.append(sheet, caption);
-                        card.addEventListener('click', () => { showSingleView(); showPage(number); stage.scrollTop = 0; });
+                        card.addEventListener('click', () => {
+                            currentPage = number;
+                            syncStageBookmarkEditor(true);
+                            bookmarkPage.value = number;
+                            updatePageNavigation();
+                            showSingleView(); showPage(number); stage.scrollTop = 0;
+                        });
                         pageGrid.appendChild(card); gridObserver.observe(card);
                     }
                     stage.scrollTop = 0;
@@ -2695,8 +2724,8 @@
                     await cancelLayoutRender();
                     if (requestId !== renderRequestId) return;
                     const ratio = EisPdf.canvasRatio(viewport.width,viewport.height,window.devicePixelRatio || 1,4000000);
-                    pdfCanvas.width = Math.floor(viewport.width * ratio);
-                    pdfCanvas.height = Math.floor(viewport.height * ratio);
+                    pdfCanvas.width = Math.max(1, Math.floor(viewport.width * ratio));
+                    pdfCanvas.height = Math.max(1, Math.floor(viewport.height * ratio));
                     if (!await renderPdfToCanvas(pdfPage, viewport, ratio, requestId) || requestId !== renderRequestId)
                         return;
                     updatePageNavigation();
@@ -2766,8 +2795,8 @@
                         await cancelLayoutRender();
                         if (requestId !== renderRequestId) return;
                         const ratio = EisPdf.canvasRatio(viewport.width,viewport.height,window.devicePixelRatio || 1,4000000);
-                        pdfCanvas.width = Math.floor(viewport.width * ratio);
-                        pdfCanvas.height = Math.floor(viewport.height * ratio);
+                        pdfCanvas.width = Math.max(1, Math.floor(viewport.width * ratio));
+                        pdfCanvas.height = Math.max(1, Math.floor(viewport.height * ratio));
                         if (!await renderPdfToCanvas(pdfPage, viewport, ratio, requestId) || requestId !== renderRequestId)
                             return;
                         render();
