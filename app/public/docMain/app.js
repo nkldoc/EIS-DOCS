@@ -1300,7 +1300,7 @@
             ${state.editingGroupId === g.id ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"><input class="js-group-name list-search" aria-label="ชื่อกลุ่มผู้ลงนาม" maxlength="255" value="${escapeHtml(g.draftName ?? g.name)}"><button class="btn btn-primary btn-sm js-rename-group">Save Update - บันทึกทับกลุ่มเดิม</button><button class="btn btn-subtle btn-sm js-copy-group">Save As - บันทึกเป็นกลุ่มใหม่</button><button class="btn btn-subtle btn-sm js-set-login-wf1">👤 ตั้งผู้ใช้ปัจจุบันเป็น WF1</button></div>` : ''}
             ${g.members.length === 0 && !g.stageCount ? `<p class="empty-msg" style="padding:0;font-style:italic">ยังไม่มีสมาชิก</p>` : ""}
             ${g.members.concat(emptyWfOrders(g).map(order => ({id:`empty-${order}`, empty:true, wfOrder:order}))).sort((a,b) => a.wfOrder - b.wfOrder).map((m, memberIndex) => m.empty ? `
-              <details class="wf-stage wf-empty-stage" open><summary class="wf-stage-summary"><span class="member-order">WF ${m.wfOrder}</span><span>ยังไม่ได้เลือกเจ้าหน้าที่</span><span>ยังไม่ได้กำหนดหน้าที่</span></summary><div class="member-row">${g.canEdit !== false ? `<button type="button" class="btn btn-subtle js-fill-wf-stage" data-order="${m.wfOrder}">ค้นหาเจ้าหน้าที่ / กำหนดหน้าที่ WF ${m.wfOrder}</button>` : 'รอผู้ดูแลกลุ่มกำหนดเจ้าหน้าที่และหน้าที่'}</div></details>` : `
+              <details class="wf-stage wf-empty-stage" open><summary class="wf-stage-summary"><span class="member-order">WF ${m.wfOrder}</span><span>ยังไม่ได้เลือกเจ้าหน้าที่</span><span>ยังไม่ได้กำหนดหน้าที่</span></summary><div class="member-row">${g.canEdit !== false ? `<button type="button" class="btn btn-subtle js-fill-wf-stage" data-order="${m.wfOrder}">ค้นหาเจ้าหน้าที่ / กำหนดหน้าที่ WF ${m.wfOrder}</button>${m.wfOrder === 1 ? `<button type="button" class="btn btn-primary js-select-self-wf1">👤 เลือกตัวเองเป็น WF1</button>` : ''}` : 'รอผู้ดูแลกลุ่มกำหนดเจ้าหน้าที่และหน้าที่'}</div></details>` : `
               <details class="wf-stage" open data-wf-order="${g.memberReplacements?.[m.id]?.wf_order ?? m.wfOrder ?? m.order}">
                 <summary class="wf-stage-summary"><span class="member-order">WF ${g.memberReplacements?.[m.id]?.wf_order ?? m.wfOrder ?? m.order}</span><span>${escapeHtml(g.memberReplacements?.[m.id]?.name || m.empName)}</span><span class="wf-stage-action">${escapeHtml(memberActionLabel(g.memberReplacements?.[m.id] ? {reviewAction:g.memberReplacements[m.id].review_action,signAction:g.memberReplacements[m.id].sign_action,approveAction:g.memberReplacements[m.id].approve_action} : m))}</span></summary>
               <div class="member-row" data-mid="${escapeHtml(m.id)}">
@@ -1354,7 +1354,7 @@
         if (!card.dataset.editMemberId) $$('.wf-action-options input', card).forEach(input => input.checked = false);
       }
       if (Object.keys(group.memberReplacements || {}).length) {
-        $$(".js-set-login-wf1, .js-remove-db-member, .js-save-order, .js-add-db-member", card).forEach(button => button.disabled = true);
+        $$(".js-set-login-wf1, .js-select-self-wf1, .js-remove-db-member, .js-save-order, .js-add-db-member", card).forEach(button => button.disabled = true);
       }
     });
     $$('.js-fill-wf-stage', listEl).forEach(button => button.addEventListener('click', () => {
@@ -1505,10 +1505,10 @@
       } catch (error) { setWfGroupHint(error.message, true); }
       finally { controls.forEach(([control, disabled]) => control.disabled = disabled); }
     }));
-    $$('.js-set-login-wf1', listEl).forEach(button => button.addEventListener('click', async () => {
+    $$('.js-set-login-wf1, .js-select-self-wf1', listEl).forEach(button => button.addEventListener('click', async () => {
       const card = button.closest('.group-card');
       const group = state.groups.find(item => item.id === card.dataset.gid);
-      if (!group || !confirm('ตั้งผู้ใช้ที่ล็อกอินอยู่เป็น WF1 ของกลุ่มนี้หรือไม่?')) return;
+      if (!group || (!button.classList.contains('js-select-self-wf1') && !confirm('ตั้งผู้ใช้ที่ล็อกอินอยู่เป็น WF1 ของกลุ่มนี้หรือไม่?'))) return;
       button.disabled = true;
       try {
         await wfApiPost({ action: 'set_current_user_wf1', group_name: group.name });

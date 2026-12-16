@@ -254,13 +254,28 @@ SQL, [$currentUserId, $groupName, $currentEmployeeId]);
         }
 
         if ($action === 'set_current_user_wf1') {
-            if ($stageCountFor($groupName)) throw new RuntimeException('กลุ่มนี้กำหนดช่อง WF ไว้แล้ว กรุณาค้นหาและเพิ่มผู้ใช้ในช่อง WF1');
             $currentUser = Auth::user() ?? [];
             $currentUserId = (string) ($currentUser['user_id'] ?? '');
             $currentEmployeeId = filter_var($currentUser['employee_id'] ?? null, FILTER_VALIDATE_INT);
             if ($currentUserId === '' || !$currentEmployeeId) throw new RuntimeException('ไม่พบข้อมูลผู้ใช้ที่ล็อกอินสำหรับกำหนด WF1');
             if (!sqlsrv_begin_transaction($connection)) throw new RuntimeException('เริ่มตั้งค่า WF1 ไม่สำเร็จ');
             try {
+                if ($stageCountFor($groupName)) {
+                    $stmt = sqlsrv_query($connection, 'SELECT user_id,wf_order FROM dbo.WF_USER_DTL WITH (UPDLOCK,HOLDLOCK) WHERE c_name=? AND (wf_order=1 OR user_id=?)', [$groupName, $currentUserId]);
+                    if (!$stmt) throw new RuntimeException('ตรวจสอบช่อง WF1 ไม่สำเร็จ');
+                    $alreadyWf1 = false;
+                    while ($row = sqlsrv_fetch_array($stmt, SQLSRV_FETCH_ASSOC)) {
+                        if ((int) $row['wf_order'] === 1 && (string) $row['user_id'] !== $currentUserId) throw new RuntimeException('WF1 มีเจ้าหน้าที่แล้ว กรุณาใช้ปุ่มแก้ไขสมาชิก');
+                        if ((string) $row['user_id'] === $currentUserId && (int) $row['wf_order'] !== 1) throw new RuntimeException('คุณอยู่ใน WF อื่นของกลุ่มนี้แล้ว กรุณาแก้ไขสมาชิกก่อน');
+                        $alreadyWf1 = true;
+                    }
+                    sqlsrv_free_stmt($stmt);
+                    if (!$alreadyWf1 && !sqlsrv_query($connection, 'INSERT INTO dbo.WF_USER_DTL (user_id,c_name,dc_emp_id,wf_order,review_action,sign_action,approve_action) VALUES (?,?,?,1,1,1,0)', [$currentUserId,$groupName,$currentEmployeeId])) throw new RuntimeException('เลือกตัวเองเป็น WF1 ไม่สำเร็จ');
+                    if (!sqlsrv_commit($connection)) throw new RuntimeException('ยืนยันการตั้งค่า WF1 ไม่สำเร็จ');
+                    sqlsrv_close($connection);
+                    echo json_encode(['success'=>true,'message'=>'เลือกตัวเองเป็น WF1 แล้ว'], JSON_UNESCAPED_UNICODE);
+                    exit;
+                }
                 $existsStmt = sqlsrv_query($connection, 'SELECT COUNT(*) AS member_count FROM dbo.WF_USER_DTL WITH (UPDLOCK, HOLDLOCK) WHERE c_name = ? AND user_id = ?', [$groupName, $currentUserId]);
                 if ($existsStmt === false) throw new RuntimeException('ตรวจสอบสมาชิกกลุ่มไม่สำเร็จ');
                 $exists = (int) (sqlsrv_fetch_array($existsStmt, SQLSRV_FETCH_ASSOC)['member_count'] ?? 0) > 0;
