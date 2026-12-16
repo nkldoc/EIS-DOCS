@@ -177,6 +177,7 @@ public class PdfManagerServlet extends HttpServlet {
             return;
         }
 
+        JsonArray workflowDutyFields = assignedFields.deepCopy();
         boolean reviewOnly = true;
         for (JsonElement element : assignedFields) {
             JsonObject field = element.getAsJsonObject();
@@ -197,7 +198,7 @@ public class PdfManagerServlet extends HttpServlet {
         }
         if (reviewOnly && !forceSignature && "PASS".equals(reviewDecision)) {
             try {
-                recordReviewDecision(docId, userId, reviewDecision);
+                recordReviewDecision(docId, userId, reviewDecision, workflowDutyFields);
             } catch (IOException e) {
                 writeJsonError(resp, 500, "บันทึกผลตรวจสอบไม่สำเร็จ: " + e.getMessage());
                 return;
@@ -215,7 +216,7 @@ public class PdfManagerServlet extends HttpServlet {
         }
         if (!forceSignature && "REJECT".equals(reviewDecision)) {
             try {
-                recordReviewDecision(docId, userId, reviewDecision);
+                recordReviewDecision(docId, userId, reviewDecision, workflowDutyFields);
             } catch (IOException e) {
                 writeJsonError(resp, 500, "บันทึกผลตรวจสอบไม่สำเร็จ: " + e.getMessage());
                 return;
@@ -345,7 +346,7 @@ public class PdfManagerServlet extends HttpServlet {
 
         if ("PASS".equals(reviewDecision)) {
             try {
-                recordReviewDecision(docId, userId, reviewDecision);
+                recordReviewDecision(docId, userId, reviewDecision, workflowDutyFields);
             } catch (IOException e) {
                 writeJsonError(resp, 500, "ลงนามแล้ว แต่บันทึกผลตรวจสอบไม่สำเร็จ: " + e.getMessage());
                 return;
@@ -364,7 +365,24 @@ public class PdfManagerServlet extends HttpServlet {
         writeJson(resp, 200, result);
     }
 
-    private synchronized void recordReviewDecision(String docId, String userId, String decision) throws IOException {
+    boolean matchesWorkflowDuty(JsonObject field, JsonArray assignedFields) {
+        for (JsonElement element : assignedFields) {
+            if (!element.isJsonObject()) continue;
+            JsonObject assigned = element.getAsJsonObject();
+            boolean same = true;
+            for (String action : new String[]{"review", "sign", "approve"}) {
+                JsonObject originalActions = field.has("actions") && field.get("actions").isJsonObject() ? field.getAsJsonObject("actions") : null;
+                JsonObject assignedActions = assigned.has("actions") && assigned.get("actions").isJsonObject() ? assigned.getAsJsonObject("actions") : null;
+                boolean original = jsonBoolean(field, action + "Action", originalActions == null || jsonBoolean(originalActions, action, true));
+                boolean expected = jsonBoolean(assigned, action + "Action", assignedActions == null || jsonBoolean(assignedActions, action, true));
+                same &= original == expected;
+            }
+            if (same) return true;
+        }
+        return false;
+    }
+
+    private synchronized void recordReviewDecision(String docId, String userId, String decision, JsonArray assignedFields) throws IOException {
         File jsonFile = resolveJsonFile(docId);
         if (!jsonFile.isFile()) {
             throw new IOException("ไม่พบข้อมูล workflow สำหรับเอกสาร " + docId);
@@ -381,7 +399,7 @@ public class PdfManagerServlet extends HttpServlet {
             for (JsonElement element : storedFields) {
                 if (element != null && element.isJsonObject()) {
                     JsonObject field = element.getAsJsonObject();
-                    if (userId.equals(jsonString(field, "user_id", "assigneeId").trim())) {
+                    if (userId.equals(jsonString(field, "user_id", "assigneeId").trim()) && matchesWorkflowDuty(field, assignedFields)) {
                         field.addProperty("reviewStatus", decision);
                         field.addProperty("reviewedAt", reviewedAt);
                     }

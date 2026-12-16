@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . '/src/bootstrap.php';
+require_once dirname(__DIR__, 2) . '/src/DocumentWorkflow.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, private');
@@ -195,6 +196,7 @@ SQL;
     if ($stmt === false) throw new RuntimeException('ปรับปรุงเส้นทาง Workflow ไม่สำเร็จ');
     sqlsrv_free_stmt($stmt);
 
+    $route = DocumentWorkflow::uniqueRoute($route);
     $pending = 0;
     foreach ($route as $index => $member) {
         $userId = trim((string) ($member['user_id'] ?? ''));

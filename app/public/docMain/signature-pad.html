@@ -1014,11 +1014,30 @@
                 reviewRejectBtn.disabled = bulkBusy || !isWorkflowUser || !hasTemplateFields || (isBulkSigning && !selectedBulkDocuments().length);
             }
 
+            function fieldsForCurrentDuty(fields, userId, docId = docIdInput.value.trim()) {
+                const context = new URLSearchParams(location.search);
+                new URLSearchParams(location.hash.slice(1)).forEach((value,key) => context.set(key,value));
+                let item;
+                try { item = JSON.parse(context.get('bulk_docs') || '[]').find(item => String(item.docId) === String(docId)); } catch (_) {}
+                const actions = ['review','sign','approve'];
+                const expected = actions.map(action => typeof item?.[action+'Action'] === 'boolean' ? item[action+'Action'] : context.get(action+'_action'));
+                return fields.filter(field => {
+                    if (String(field.user_id || field.assigneeId || '').trim() !== String(userId).trim()) return false;
+                    if (expected.some(value => value === null || value === undefined)) return true;
+                    return actions.every((action,index) => {
+                        const value = field[action+'Action'] ?? field.actions?.[action] ?? true;
+                        const enabled = value !== false && value !== 'false' && value !== 0 && value !== '0';
+                        return enabled === (expected[index] === true || expected[index] === '1');
+                    });
+                });
+            }
+            window.fieldsForCurrentDuty = fieldsForCurrentDuty;
+
             function selectedUserFields() {
                 const uid = userIdInput.value.trim();
                 const fields = currentTemplateData && Array.isArray(currentTemplateData.signatureFields)
                    ? currentTemplateData.signatureFields : [];
-                return fields.filter(field => String(field.user_id || field.assigneeId || '') === uid);
+                return fieldsForCurrentDuty(fields, uid);
             }
 
             function isSelectedUserReviewOnly() {
@@ -1205,6 +1224,12 @@
             // รูปแบบเดียวกับ thaiDate() ใน layout.html
             const thaiDate = () => new Intl.DateTimeFormat('th-TH', {dateStyle: 'long'}).format(new Date());
 
+            function appendWorkflowOrder(formData, docsId) {
+                const item = bulkDocuments.find(item => String(item.docsId) === String(docsId));
+                const order = Number(item?.wfOrder || urlParams.get('wf_order'));
+                if (Number.isInteger(order) && order > 0) formData.append('wf_order', String(order));
+            }
+
             async function updateWorkflowStatus(userId, decision, rejectionReason = '', docsId = workflowDocsId) {
                 if (!docsId) return;
                 const response = await fetch('documents.php', {
@@ -1261,6 +1286,7 @@
                             const data = new FormData();
                             data.append('pin', pin); data.append('csrf', workflowCsrf);
                             data.append('docs_id', item.docsId); data.append('docId', item.docId);
+                            appendWorkflowOrder(data, item.docsId);
                             data.append('user_id', userId); data.append('reviewDecision', 'REJECT');
                             data.append('rejectionReason', reason); data.append('signatureFields', JSON.stringify(fields));
                             const response = await fetch(SIGN_ENDPOINT, {method:'POST', body:data});
@@ -1317,6 +1343,7 @@
                     formData.append('pin', pin);
                     formData.append('csrf', workflowCsrf);
                     formData.append('docs_id', workflowDocsId);
+                    appendWorkflowOrder(formData, workflowDocsId);
                     formData.append('docId', docId);
                     formData.append('user_id', userId);
                     formData.append('reviewDecision', decision);
@@ -1378,6 +1405,7 @@
                 formData.append('pin', pin);
                 formData.append('csrf', workflowCsrf);
                 formData.append('docs_id', docsId);
+                appendWorkflowOrder(formData, docsId);
                 formData.append('docId', docId);
                 formData.append('user_id', userId);
                 formData.append('signerName', document.getElementById('fName').value.trim());
@@ -1400,9 +1428,9 @@
                 const response = await fetch(`${FIELDS_ENDPOINT}?docId=${encodeURIComponent(docId)}`);
                 const data = await response.json().catch(() => ({}));
                 const fields = Array.isArray(data.signatureFields) ? data.signatureFields : [];
-                const isCurrentSigner = fields.some(field => String(field.user_id || field.assigneeId || '') === userId);
-                if (!isCurrentSigner) throw new Error('ไม่พบผู้ลงนามปัจจุบันในเอกสารนี้');
-                return fields;
+                const selected = fieldsForCurrentDuty(fields, userId, docId);
+                if (!selected.length) throw new Error('ไม่พบหน้าที่ผู้ลงนามปัจจุบันในเอกสารนี้');
+                return selected;
             }
 
             submitBtn.addEventListener('click', async () => {
@@ -1490,6 +1518,7 @@
                     formData.append('pin', pin);
                     formData.append('csrf', workflowCsrf);
                     formData.append('docs_id', workflowDocsId);
+                    appendWorkflowOrder(formData, workflowDocsId);
                     formData.append('docId', docId);
                     formData.append('user_id', userId);
                     formData.append('signerName', document.getElementById('fName').value.trim());

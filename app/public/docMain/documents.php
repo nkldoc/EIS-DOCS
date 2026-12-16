@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . '/src/bootstrap.php';
 require_once __DIR__ . '/notification-service.php';
+require_once dirname(__DIR__, 2) . '/src/DocumentWorkflow.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, private');
@@ -74,7 +75,10 @@ try {
             http_response_code(403);
             throw new RuntimeException('กรุณายืนยัน PIN ก่อนลงนามหรือบันทึกผลตรวจสอบ');
         }
-        unset($_SESSION['pin_sign_grants'][$docsId]);
+        if (($pinGrant['decision'] ?? '') !== $decision) {
+            http_response_code(403);
+            throw new RuntimeException('ผลดำเนินการไม่ตรงกับรายการที่ยืนยัน PIN กรุณายืนยันใหม่');
+        }
 
         if (!sqlsrv_begin_transaction($connection)) {
             throw new RuntimeException('ไม่สามารถเริ่มบันทึกสถานะได้');
@@ -90,37 +94,48 @@ try {
             $enabled = sqlsrv_fetch_array($active, SQLSRV_FETCH_ASSOC);
             sqlsrv_free_stmt($active);
             if (!$enabled) { http_response_code(403); throw new RuntimeException('เอกสารนี้ถูกยกเลิกการใช้งานหรือถูกลบแล้ว'); }
+            $unit = DocumentWorkflow::current($connection, (int) $docsId);
+            if ((string) $unit['user_id'] !== $loginUserId) {
+                http_response_code(403); throw new RuntimeException('บัญชีนี้ไม่ใช่ผู้ดำเนินการ WF ปัจจุบัน');
+            }
+            if (($pinGrant['workflow_key'] ?? '') !== DocumentWorkflow::key($unit) || (int) ($pinGrant['workflow_row_id'] ?? 0) !== (int) $unit['docs_dtl_id']) {
+                http_response_code(409); throw new RuntimeException('หน้าที่ WF เปลี่ยนแล้ว กรุณาโหลดข้อมูลและยืนยัน PIN ใหม่');
+            }
             $updateSql = <<<'SQL'
 UPDATE dbo.DOCS_DTL
 SET sign_status = 'DONE', decision = ?, rejection_reason = ?, review_marks_json = ?, signed_at = SYSDATETIME()
 WHERE docs_id = ? AND user_id = ? AND sign_status = 'PENDING'
-  AND wf_order = (
-      SELECT MIN(p.wf_order) FROM dbo.DOCS_DTL p
-      WHERE p.docs_id = ? AND p.sign_status = 'PENDING'
-  )
+  AND COALESCE(review_action,0) = ? AND COALESCE(sign_action,0) = ? AND COALESCE(approve_action,0) = ?
 SQL;
-            $statement = sqlsrv_query($connection, $updateSql, [$decision, $decision === 'REJECT' ? $rejectionReason : null, $reviewMarksJson, $docsId, $userId, $docsId]);
+            $statement = sqlsrv_query($connection, $updateSql, [$decision, $decision === 'REJECT' ? $rejectionReason : null, $reviewMarksJson, $docsId, ...DocumentWorkflow::dutyParams($unit)]);
             if ($statement === false) throw new RuntimeException('อัปเดตลำดับผู้ลงนามไม่สำเร็จ');
             $changed = sqlsrv_rows_affected($statement);
             sqlsrv_free_stmt($statement);
-            if ($changed !== 1) {
+            if ($changed < 1) {
                 throw new RuntimeException('ไม่พบสิทธิ์ดำเนินการในลำดับปัจจุบัน หรือรายการนี้ดำเนินการแล้ว');
             }
 
             $headerStatus = $decision === 'REJECT' ? 'REJECTED' : 'PENDING';
             if ($decision === 'REJECT') {
+                $firstStmt = sqlsrv_query($connection, 'SELECT TOP (1) user_id,review_action,sign_action,approve_action FROM dbo.DOCS_DTL WHERE docs_id=? ORDER BY wf_order,docs_dtl_id', [$docsId]);
+                if (!$firstStmt) throw new RuntimeException('อ่านหน้าที่ WF1 ไม่สำเร็จ');
+                $firstUnit = sqlsrv_fetch_array($firstStmt, SQLSRV_FETCH_ASSOC);
+                sqlsrv_free_stmt($firstStmt);
+                if (!$firstUnit) throw new RuntimeException('ไม่พบ WF1 ของเอกสาร');
                 // เปิด WF1 ให้แก้ไขเอกสาร แต่รักษาผู้ที่ผ่านแล้วและผู้ทักท้วงไว้
                 // เมื่อ WF1 ส่งคืน ลำดับ PENDING ถัดไปจึงเป็นผู้ทักท้วงโดยตรง
                 $resetSql = <<<'SQL'
 UPDATE dbo.DOCS_DTL
-SET sign_status = CASE WHEN wf_order = 1 OR decision = 'REJECT' THEN 'PENDING' ELSE sign_status END,
-    decision = CASE WHEN wf_order = 1 AND decision <> 'REJECT' THEN NULL ELSE decision END,
-    rejection_reason = CASE WHEN wf_order = 1 AND decision <> 'REJECT' THEN NULL ELSE rejection_reason END,
-    review_marks_json = CASE WHEN wf_order = 1 AND decision <> 'REJECT' THEN NULL ELSE review_marks_json END,
-    signed_at = CASE WHEN wf_order = 1 AND decision <> 'REJECT' THEN NULL ELSE signed_at END
-WHERE docs_id = ?
+SET sign_status = 'PENDING',
+    decision = CASE WHEN decision = 'REJECT' THEN decision ELSE NULL END,
+    rejection_reason = CASE WHEN decision = 'REJECT' THEN rejection_reason ELSE NULL END,
+    review_marks_json = CASE WHEN decision = 'REJECT' THEN review_marks_json ELSE NULL END,
+    signed_at = CASE WHEN decision = 'REJECT' THEN signed_at ELSE NULL END
+WHERE docs_id = ? AND (
+    (user_id = ? AND COALESCE(review_action,0) = ? AND COALESCE(sign_action,0) = ? AND COALESCE(approve_action,0) = ?)
+    OR decision = 'REJECT')
 SQL;
-                $statement = sqlsrv_query($connection, $resetSql, [$docsId]);
+                $statement = sqlsrv_query($connection, $resetSql, [$docsId, ...DocumentWorkflow::dutyParams($firstUnit)]);
                 if ($statement === false) throw new RuntimeException('ส่งรายการกลับไป WF1 ไม่สำเร็จ');
                 sqlsrv_free_stmt($statement);
             } else {
@@ -148,7 +163,7 @@ SQL;
             if ($next) {
                 $returned = $decision === 'REJECT';
                 try {
-                    $notification = createWorkflowNotification($connection, (string) $next['user_id'], $docsId, (int) $next['wf_order'], $returned ? 'RETURNED_TO_WF1' : 'WORKFLOW_ASSIGNED', $docNo, $returned ? "เอกสาร {$docNo} ไม่ผ่านการตรวจสอบ กรุณาแก้ไขและส่งกลับเข้ากระบวนการ" : "เอกสาร {$docNo} มาถึง WF {$next['wf_order']} กรุณาดำเนินการ");
+                    $notification = createWorkflowNotification($connection, (string) $next['user_id'], $docsId, (int) $next['wf_order'], $returned ? 'RETURNED_TO_WF1' : 'WORKFLOW_ASSIGNED', $docNo, $returned ? "เอกสาร {$docNo} ไม่ผ่านการตรวจสอบ กรุณาแก้ไขและส่งกลับเข้ากระบวนการ" : "เอกสาร {$docNo} มาถึงหน้าที่ของคุณ กรุณาดำเนินการครั้งเดียวสำหรับเอกสารทั้งชุด");
                     if ($notification) $notificationsToPublish[] = $notification;
                 } catch (Throwable $notificationError) {
                     // การแจ้งเตือนต้องไม่ทำให้ผลตรวจสอบหรือการลงนามของเอกสารล้มเหลว
@@ -156,6 +171,7 @@ SQL;
                 }
             }
             if (!sqlsrv_commit($connection)) throw new RuntimeException('ยืนยันการบันทึกสถานะไม่สำเร็จ');
+            unset($_SESSION['pin_sign_grants'][$docsId]);
         } catch (Throwable $transactionError) {
             sqlsrv_rollback($connection);
             throw $transactionError;
@@ -171,7 +187,7 @@ SQL;
             'returned_to_wf' => $decision === 'REJECT' ? 1 : null,
             'message' => $decision === 'REJECT'
                 ? 'ตรวจสอบไม่ผ่านและส่งรายการกลับไป WF1 แล้ว'
-                : 'อัปเดตสถานะลำดับงานแล้ว',
+                : ($headerStatus === 'COMPLETED' ? 'ดำเนินการครบทุก WF ของเอกสารชุดนี้แล้ว' : 'บันทึกผลทั้งชุดและส่งต่อ WF ถัดไปแล้ว'),
         ], JSON_UNESCAPED_UNICODE);
         exit;
     }
