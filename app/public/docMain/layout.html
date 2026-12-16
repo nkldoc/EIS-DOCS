@@ -667,6 +667,8 @@
         <link rel="stylesheet" href="layout-theme.css?v=20261216-bookmark-editor">
     <script src="reload-sync.js?v=20261008-1"></script>
 <script src="signature-defaults.js?v=20261216-1"></script>
+<link rel="stylesheet" href="pdf-performance.css?v=20261216-1">
+<script src="pdf-performance.js?v=20261216-1"></script>
 </head>
     <!-- test -->
     
@@ -756,6 +758,44 @@
                 document.getElementById('pdfFitPage').onclick = () => {pdfZoomMode = 'page'; fitPdfToStage(); stage.scrollTop = 0; stage.scrollLeft = 0;};
                 document.getElementById('pdfFitWidth').onclick = () => {pdfZoomMode = 'width'; fitPdfToStage(); stage.scrollLeft = 0;};
                 const coords = document.getElementById('coords');
+                const pdfLoading = EisPdf.loading();
+                const thumbnailQueue = EisPdf.createQueue(2);
+                let layoutLoadingTask = null;
+                let pdfObjectUrl = '';
+                async function openLayoutPdf(file) {
+                    if (!pageGrid.hidden) showSingleView();
+                    thumbnailQueue.clear();
+                    if (activeRenderTask) {
+                        activeRenderTask.cancel();
+                        try { await activeRenderTask.promise; } catch (error) { if (error.name !== 'RenderingCancelledException') throw error; }
+                    }
+                    await thumbnailQueue.idle();
+                    if (layoutLoadingTask) await layoutLoadingTask.destroy();
+                    if (pdfObjectUrl) URL.revokeObjectURL(pdfObjectUrl);
+                    pdfObjectUrl = URL.createObjectURL(file);
+                    layoutLoadingTask = pdfjsLib.getDocument({url:pdfObjectUrl,rangeChunkSize:262144});
+                    let reading = true;
+                    layoutLoadingTask.onProgress = ({loaded,total}) => { if (reading) pdfLoading.show('กำลังอ่าน PDF...',loaded,total); };
+                    try { return await layoutLoadingTask.promise; } finally { reading = false; }
+                }
+                window.addEventListener('pagehide', () => {
+                    thumbnailQueue.clear();
+                    layoutLoadingTask?.destroy();
+                    if (pdfObjectUrl) URL.revokeObjectURL(pdfObjectUrl);
+                });
+                async function cachePdfPageSizes(pdf, isCurrent = () => true) {
+                    for (let number = 1; number <= pdf.numPages; number++) {
+                        if (!isCurrent()) return false;
+                        const loadedPage = await pdf.getPage(number);
+                        const size = loadedPage.getViewport({scale:1});
+                        pageSizes[number] = {displayWidth:size.width,displayHeight:size.height};
+                        if (number === 1 || number % 20 === 0) {
+                            pdfLoading.show(`กำลังเตรียมขนาดหน้า ${number} / ${pdf.numPages}`);
+                            await EisPdf.nextFrame();
+                        }
+                    }
+                    return true;
+                }
                 const dialog = document.getElementById('jsonDialog');
                 const output = document.getElementById('jsonOutput');
                 const pdfCanvas = document.getElementById('pdfCanvas');
@@ -922,6 +962,13 @@
                         if (activeRenderTask === task)
                             activeRenderTask = null;
                     }
+                }
+
+                async function cancelLayoutRender() {
+                    const task = activeRenderTask;
+                    if (!task) return;
+                    task.cancel();
+                    try { await task.promise; } catch (error) { if (error.name !== 'RenderingCancelledException') throw error; }
                 }
 
                 function activeRoles() {
@@ -2525,8 +2572,10 @@
 
                 function showSingleView() {
                     gridGeneration++;
+                    thumbnailQueue.clear();
                     if (gridObserver) gridObserver.disconnect();
                     gridObserver = null;
+                    pageGrid.querySelectorAll('canvas').forEach(canvas => {canvas.width=0;canvas.height=0;});
                     pageGrid.hidden = true;
                     page.hidden = false;
                     singleViewBtn.setAttribute('aria-pressed', 'true');
@@ -2538,6 +2587,7 @@
                     if (!documentPdf) { coords.textContent = 'กรุณาอัปโหลด PDF ก่อนดูหลายหน้า'; return; }
                     const pdf = documentPdf;
                     const generation = ++gridGeneration;
+                    thumbnailQueue.clear();
                     if (gridObserver) gridObserver.disconnect();
                     page.hidden = true;
                     pageGrid.hidden = false;
@@ -2548,24 +2598,50 @@
                     help.className = 'page-grid-help';
                     help.textContent = 'เลือกหน้าเพื่อเปิดและแก้ไขตำแหน่งลายเซ็น กรอบสีน้ำเงินแสดงตำแหน่งกล่อง';
                     pageGrid.appendChild(help);
-                    const drawThumbnail = async card => {
+                    const drawThumbnail = card => {
                         if (card.dataset.rendered) return;
-                        card.dataset.rendered = '1';
-                        try {
+                        return thumbnailQueue.run(card.dataset.page, async job => {
+                            if (!job.isCurrent() || generation !== gridGeneration || pdf !== documentPdf) return;
                             const pdfPage = await pdf.getPage(Number(card.dataset.page));
-                            if (generation !== gridGeneration || pdf !== documentPdf) return;
+                            if (!job.isCurrent() || generation !== gridGeneration || pdf !== documentPdf) return;
                             const base = pdfPage.getViewport({scale:1});
-                            const viewport = pdfPage.getViewport({scale:Math.min(2, (card.clientWidth - 20) / base.width * Math.min(window.devicePixelRatio || 1, 2))});
+                            const scale = Math.min(1, (card.clientWidth - 20) / base.width);
+                            const ratio = EisPdf.canvasRatio(base.width * scale,base.height * scale,Math.min(window.devicePixelRatio || 1,2),250000);
+                            const viewport = pdfPage.getViewport({scale:scale * ratio});
                             const canvas = card.querySelector('canvas');
                             canvas.width = Math.ceil(viewport.width); canvas.height = Math.ceil(viewport.height);
-                            await pdfPage.render({canvasContext:canvas.getContext('2d'), viewport}).promise;
-                        } catch (error) {
-                            if (generation === gridGeneration) card.querySelector('small').textContent = 'โหลดหน้าไม่สำเร็จ';
-                        }
+                            const task = pdfPage.render({canvasContext:canvas.getContext('2d'),viewport});
+                            job.setCancel(() => task.cancel());
+                            try {
+                                await task.promise;
+                                if (job.isCurrent() && generation === gridGeneration) {
+                                    card.dataset.rendered = '1';
+                                    card.querySelector('.pdf-page-placeholder')?.remove();
+                                }
+                            } finally { pdfPage.cleanup?.(); }
+                        }).catch(error => {
+                            if (generation === gridGeneration && error.name !== 'RenderingCancelledException') card.querySelector('small').textContent = 'โหลดหน้าไม่สำเร็จ คลิกเพื่อลองใหม่';
+                        });
                     };
                     gridObserver = new IntersectionObserver(entries => entries.forEach(entry => {
-                        if (entry.isIntersecting) { gridObserver?.unobserve(entry.target); drawThumbnail(entry.target); }
-                    }), {root:stage, rootMargin:'300px'});
+                        const card = entry.target;
+                        if (entry.isIntersecting) drawThumbnail(card);
+                        else {
+                            thumbnailQueue.cancel(card.dataset.page);
+                            delete card.dataset.rendered;
+                            const canvas = card.querySelector('canvas');canvas.width=0;canvas.height=0;
+                            if (!card.querySelector('.pdf-page-placeholder')) {
+                                const label=document.createElement('span');label.className='pdf-page-placeholder';label.textContent='หน้า '+card.dataset.page;
+                                card.querySelector('.page-grid-sheet').appendChild(label);
+                            }
+                        }
+                    }), {root:stage, rootMargin:'200px'});
+                    const fieldsByPage = new Map();
+                    fields.forEach(field => {
+                        const number = Number(field.page);
+                        if (!fieldsByPage.has(number)) fieldsByPage.set(number, []);
+                        fieldsByPage.get(number).push(field);
+                    });
                     for (let number = 1; number <= totalPages; number++) {
                         const card = document.createElement('button');
                         card.type = 'button'; card.className = 'page-grid-card'; card.dataset.page = String(number);
@@ -2575,7 +2651,8 @@
                         const size = pageSizes[number] || {displayWidth:595, displayHeight:842};
                         sheet.style.aspectRatio = `${size.displayWidth} / ${size.displayHeight}`;
                         sheet.appendChild(document.createElement('canvas'));
-                        const pageFields = fields.filter(field => Number(field.page) === number);
+                        const placeholder=document.createElement('span');placeholder.className='pdf-page-placeholder';placeholder.textContent='กำลังเตรียมหน้า '+number;sheet.appendChild(placeholder);
+                        const pageFields = fieldsByPage.get(number) || [];
                         pageFields.forEach(field => {
                             const marker = document.createElement('span'); marker.className = 'page-grid-marker';
                             marker.style.cssText = `left:${100*field.x/size.displayWidth}%;top:${100*field.y/size.displayHeight}%;width:${100*field.w/size.displayWidth}%;height:${100*field.h/size.displayHeight}%`;
@@ -2599,6 +2676,10 @@
                         return;
                     if (!pageGrid.hidden) showSingleView();
                     const requestId = ++renderRequestId;
+                    pdfLoading.show(`กำลังแสดงหน้า ${pageNumber} / ${totalPages}`);
+                    await EisPdf.nextFrame();
+                    let pageReady = false;
+                    try {
                     currentPage = pageNumber;
                     const pdfPage = await documentPdf.getPage(currentPage);
                     if (requestId !== renderRequestId)
@@ -2611,7 +2692,9 @@
                     page.style.height = `${viewport.height}px`;
                     fitPdfToStage();
                     pageSizes[currentPage] = {displayWidth: viewport.width, displayHeight: viewport.height};
-                    const ratio = window.devicePixelRatio || 1;
+                    await cancelLayoutRender();
+                    if (requestId !== renderRequestId) return;
+                    const ratio = EisPdf.canvasRatio(viewport.width,viewport.height,window.devicePixelRatio || 1,4000000);
                     pdfCanvas.width = Math.floor(viewport.width * ratio);
                     pdfCanvas.height = Math.floor(viewport.height * ratio);
                     if (!await renderPdfToCanvas(pdfPage, viewport, ratio, requestId) || requestId !== renderRequestId)
@@ -2625,6 +2708,16 @@
                     bookmarkPage.value = currentPage;
                     bookmarkPage.max = totalPages || '';
                     syncStageBookmarkEditor(true);
+                    pageReady = true;
+                    } catch (error) {
+                        if (restoringDocument) throw error;
+                        if (requestId === renderRequestId) {
+                            coords.textContent = `แสดงหน้าไม่สำเร็จ: ${error.message}`;
+                            pdfLoading.fail(coords.textContent, () => showPage(pageNumber));
+                        }
+                    } finally {
+                        if (pageReady && requestId === renderRequestId && !restoringDocument) pdfLoading.hide();
+                    }
                 }
 
                 document.getElementById('pdfInput').addEventListener('change', async event => {
@@ -2643,17 +2736,13 @@
                     Object.keys(pageSizes).forEach(key => delete pageSizes[key]);
                     try {
                         coords.textContent = 'กำลังเปิดไฟล์ PDF...';
-                        const data = await file.arrayBuffer();
-                        documentPdf = await pdfjsLib.getDocument({data}).promise;
+                        pdfLoading.show('กำลังเปิดไฟล์ PDF...');
+                        await EisPdf.nextFrame();
+                        documentPdf = await openLayoutPdf(file);
                         if (requestId !== renderRequestId)
                             return;
                         totalPages = documentPdf.numPages;
-                        for (let number = 1; number <= totalPages; number++) {
-                            const loadedPage = await documentPdf.getPage(number);
-                            if (requestId !== renderRequestId) return;
-                            const size = loadedPage.getViewport({scale:1});
-                            pageSizes[number] = {displayWidth:size.width, displayHeight:size.height};
-                        }
+                        if (!await cachePdfPageSizes(documentPdf, () => requestId === renderRequestId)) return;
                         currentPage = 1;
                         const loadedBookmarkCount = await loadPdfBookmarks(documentPdf);
                         if (requestId !== renderRequestId)
@@ -2674,7 +2763,9 @@
                         page.style.width = `${viewport.width}px`;
                         page.style.height = `${viewport.height}px`;
                     fitPdfToStage();
-                        const ratio = window.devicePixelRatio || 1;
+                        await cancelLayoutRender();
+                        if (requestId !== renderRequestId) return;
+                        const ratio = EisPdf.canvasRatio(viewport.width,viewport.height,window.devicePixelRatio || 1,4000000);
                         pdfCanvas.width = Math.floor(viewport.width * ratio);
                         pdfCanvas.height = Math.floor(viewport.height * ratio);
                         if (!await renderPdfToCanvas(pdfPage, viewport, ratio, requestId) || requestId !== renderRequestId)
@@ -2691,10 +2782,14 @@
                         bookmarkPage.max = totalPages || '';
                         bookmarkPage.value = currentPage;
                         if (parentDocsId) coords.textContent += ' · ตรวจสอบตำแหน่งแล้วกดสร้าง PDF (ยืนยันแก้ไข) เพื่อเริ่ม WF1 ใหม่ตาม WF เดิม';
+                        syncStageBookmarkEditor(true);
+                        pdfLoading.hide();
                     } catch (error) {
+                        if (requestId !== renderRequestId) return;
                         addButton.disabled = true;
                         selectedPdfFile = null;
                         coords.textContent = `เปิด PDF ไม่สำเร็จ: ${error.message}`;
+                        pdfLoading.fail(coords.textContent);
                     }
                 });
 
@@ -2911,6 +3006,7 @@
                     if (message.type === 'EIS_DOCS_RESTORE_DOCUMENT') {
                         if (event.source !== window.parent || restoringDocument) return;
                         restoringDocument = true;
+                        pdfLoading.show('กำลังดาวน์โหลด PDF และโหลดตำแหน่งลายเซ็น...');
                         try {
                             parentDocsId = message.docsId || null;
                             docIdInput.value = String(message.docId || '');
@@ -2928,15 +3024,11 @@
                                 if (response.status === 404) response = await fetch('../api/pdf/view' + query, {credentials:'same-origin'});
                                 if (!response.ok) throw new Error(`โหลด PDF ไม่สำเร็จ (HTTP ${response.status})`);
                                 payload = payload || message.fallbackPayload;
-                                const blob = await response.blob();
+                                const blob = await EisPdf.readBlob(response,(loaded,total) => pdfLoading.show('กำลังดาวน์โหลด PDF...',loaded,total));
                                 selectedPdfFile = hasOriginal ? new File([blob], payload?.samplePdf?.fileName || 'document.pdf', {type:'application/pdf'}) : null;
-                                documentPdf = await pdfjsLib.getDocument({data:await blob.arrayBuffer()}).promise;
+                                documentPdf = await openLayoutPdf(blob);
                                 Object.keys(pageSizes).forEach(key => delete pageSizes[key]);
-                                for (let number = 1; number <= documentPdf.numPages; number++) {
-                                    const pdfPage = await documentPdf.getPage(number);
-                                    const viewport = pdfPage.getViewport({scale:1});
-                                    pageSizes[number] = {displayWidth:viewport.width, displayHeight:viewport.height};
-                                }
+                                await cachePdfPageSizes(documentPdf);
                                 pdfFileName = payload?.samplePdf?.fileName || 'document.pdf';
                                 totalPages = documentPdf.numPages;
                                 await showPage(1);
@@ -2951,9 +3043,11 @@
                                 : 'แสดง PDF ที่สร้างไว้และตำแหน่งเดิม — ยังไม่มีต้นฉบับ กรุณาอัปโหลด PDF ต้นฉบับก่อนสร้าง PDF ใหม่เพื่อป้องกันข้อความซ้อน';
                             window.parent.postMessage({type:'EIS_DOCS_LAYOUT_STATE', data:buildPayload()}, location.origin);
                             window.parent.postMessage({type:'EIS_DOCS_DOCUMENT_RESTORED', success:true}, location.origin);
+                            pdfLoading.hide();
                         } catch (error) {
                             coords.textContent = `เปิดเอกสารเดิมไม่สำเร็จ: ${error.message}`;
                             window.parent.postMessage({type:'EIS_DOCS_DOCUMENT_RESTORED', success:false, message:error.message}, location.origin);
+                            pdfLoading.fail(coords.textContent);
                         } finally {
                             restoringDocument = false;
                         }

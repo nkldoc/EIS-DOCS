@@ -15,7 +15,9 @@ try {
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         if (!is_file($path)) { http_response_code(404); throw new RuntimeException('ยังไม่มี PDF ต้นฉบับ'); }
         header('Content-Type: application/pdf');
+        header('Content-Length: ' . filesize($path));
         header('X-Content-Type-Options: nosniff');
+        if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
         readfile($path);
         exit;
     }

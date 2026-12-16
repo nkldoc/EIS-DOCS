@@ -16,19 +16,26 @@ async function run({original = true, saved = true, fail = false} = {}) {
     File:class {constructor(_, name) {this.name = name;}},
     fetch:async url => {
       requests.push(url);
-      if (url.startsWith('../pdf/fields')) return {ok:true,json:async()=>payload};
+      if (url.startsWith('../api/pdf/fields')) return {ok:true,json:async()=>payload};
       const status = fail ? 500 : url.startsWith('document-source') && !original ? 404 : 200;
       return {ok:status === 200,status,blob:async()=>({arrayBuffer:async()=>new ArrayBuffer(2)})};
     },
     pdfjsLib:{getDocument:()=>({promise:Promise.resolve({numPages:2,getPage:async()=>({getViewport:()=>({width:595,height:842})})})})},
     showPage:async()=>{},
     restoreFromPayload:async data => {context.restored = data; context.fields = data.signatureFields;},
-    buildPayload:()=>context.restored
+    buildPayload:()=>context.restored,
+    pdfLoading:{show(){},hide(){},fail(){}},
+    EisPdf:{readBlob:response=>response.blob(),nextFrame:async()=>{}},
+    openLayoutPdf:async()=>context.pdfjsLib.getDocument().promise,
   };
-  vm.createContext(context); vm.runInContext(html.slice(start,end),context);
+  vm.createContext(context);
+  const sizeStart=html.indexOf('                async function cachePdfPageSizes(');
+  vm.runInContext(html.slice(sizeStart,html.indexOf("                const dialog = document.getElementById('jsonDialog');",sizeStart)),context);
+  vm.runInContext(html.slice(start,end),context);
   await handler({origin:'http://localhost',source:parent,data:{type:'EIS_DOCS_RESTORE_DOCUMENT',docsId:3,docId:'PR/test',payload:saved ? payload : null}});
   if (fail) {
-    assert.equal(messages.length,0);
+    assert.equal(messages.at(-1).type,'EIS_DOCS_DOCUMENT_RESTORED');
+    assert.equal(messages.at(-1).success,false);
     assert.match(context.coords.textContent,/HTTP 500/);
   } else {
     assert.equal(context.restored.signatureFields[0].fontSize,18);
@@ -36,7 +43,7 @@ async function run({original = true, saved = true, fail = false} = {}) {
     assert.equal(context.totalPages,2);
     assert.equal(Boolean(context.selectedPdfFile),original);
     assert.equal(messages.at(-1).type,'EIS_DOCS_DOCUMENT_RESTORED');
-    assert.equal(requests.some(url=>url.startsWith('../pdf/fields')),!saved);
+    assert.equal(requests.some(url=>url.startsWith('../api/pdf/fields')),!saved);
     if (!original) assert.match(context.coords.textContent,/ต้นฉบับ/);
   }
 }

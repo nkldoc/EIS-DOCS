@@ -741,7 +741,7 @@
       fallbackPayload: {signatureFields:saved.signatureBoxes || []}
     };
     state.selectedGroupId = state.groups[0]?.id || null;
-    $('#layoutFrame').src = 'layout.html?v=20261216-bookmark-editor';
+    $('#layoutFrame').src = 'layout.html?v=20261216-large-pdf';
     $("#docType").value = state.config.docType;
     $("#prId").value = state.config.prId;
     $("#prSearch").value = state.config.prCode;
@@ -771,7 +771,7 @@
   function resetDocumentForm() {
     state.layoutPayload = null;
     state.restoreLayout = null;
-    $('#layoutFrame').src = 'layout.html?v=20261216-bookmark-editor';
+    $('#layoutFrame').src = 'layout.html?v=20261216-large-pdf';
     document.getElementById('revisionFeedback')?.remove();
     state.config = {docsId:null, docType:"PR - ใบขอซื้อ/ขอจ้าง", prId:"", prCode:"", prName:"", templateName:"", description:"", status:"Draft", amount:0, department:"", docDate:"", filePath:"", pdfDocId:"", signDateMode:"none", signDateFixed:""};
     $("#savedDocumentSelect").value = ""; $("#docType").value = state.config.docType; $("#prId").value = "";
@@ -2922,7 +2922,7 @@
       docId: String(documents[0].pdfDocId), user_id: currentLoginUserId, name: documents[0].current,
       csrf: wfCsrf, view: 'sign', v: '20261006-signature-theme',
     });
-    $('#signaturePadFrame').src = `signature-pad.html?v=20261105-review-grid#${params}`;
+    $('#signaturePadFrame').src = `signature-pad.html?v=20261216-large-pdf#${params}`;
     $('#activeSigningTitle').textContent = `ลงนาม ${documents.length} รายการด้วยลายเซ็นเดียว`;
     $('#reviewPadFrame').src = 'about:blank';
     $('#pendingReviewTab').disabled = true;
@@ -2994,8 +2994,8 @@
     const baseParams = {docs_id:String(doc.id), docId:doc.pdfDocId, user_id:currentLoginUserId, name:doc.current, csrf:wfCsrf, v:'20261006-signature-theme'};
     const reviewParams = new URLSearchParams({...baseParams, view:'review'});
     const signParams = new URLSearchParams({...baseParams, view:'sign'});
-    $("#reviewPadFrame").src = `signature-pad.html?v=20261105-review-grid&${reviewParams}`;
-    $("#signaturePadFrame").src = `signature-pad.html?v=20261105-review-grid&${signParams}`;
+    $("#reviewPadFrame").src = `signature-pad.html?v=20261216-large-pdf&${reviewParams}`;
+    $("#signaturePadFrame").src = `signature-pad.html?v=20261216-large-pdf&${signParams}`;
     $("#activeReviewTitle").textContent = `${doc.no} — ${doc.current}`;
     $("#activeSigningTitle").textContent = `${doc.no} — ${doc.current}`;
     $("#pendingSignTab").disabled = false;
