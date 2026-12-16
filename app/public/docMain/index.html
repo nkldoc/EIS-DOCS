@@ -10,7 +10,7 @@
   <base href="/eis-docs/docMain/" />
   <title>EIS-DOCS — ระบบสนับสนุนเอกสารและลงนาม</title>
   <link rel="icon" type="image/svg+xml" href="eis-docs-logo.svg" />
-  <link rel="stylesheet" href="style.css?v=20261216-fullscreen" />
+  <link rel="stylesheet" href="style.css?v=20261216-wf-stages" />
   <link rel="stylesheet" href="mobile-account-menu.css?v=20261007-header-menu" />
   <link rel="stylesheet" href="brand.css?v=20261216-home" />
   <style>
@@ -289,7 +289,7 @@
 
             <!-- STEP 1: Signature Groups -->
             <div id="step-1" class="step-panel">
-              <label style="display:flex;align-items:center;gap:10px;padding:12px 14px;margin-bottom:16px;background:#f3f7fc;border:1px solid #dce4ef;border-radius:8px"><input type="checkbox" id="useWorkflowSignatureDefaults">ใช้ข้อมูลเริ่มต้น WF1 / WF2 และตำแหน่งตามชื่อหัวหน้าเจ้าหน้าที่ รองคณบดี และคณบดี</label>
+              <div class="wf-defaults-toolbar"><label><input type="checkbox" id="useWorkflowSignatureDefaults">ใช้ข้อมูลเริ่มต้น WF1 / WF2 และตำแหน่งตามชื่อหัวหน้าเจ้าหน้าที่ รองคณบดี และคณบดี</label><button type="button" class="btn btn-subtle" id="previewWfDefaults">ดูชื่อ / ตำแหน่งในบล็อกลงนาม</button></div>
               <div class="add-group-row">
                 <input type="search" id="wfGroupSearch" placeholder="ค้นหาชื่อกลุ่มผู้ลงนามจากฐานข้อมูล" autocomplete="off" />
                 <select id="wfGroupSelect" aria-label="เลือกกลุ่มผู้ลงนาม">
@@ -299,6 +299,7 @@
               </div>
               <div class="add-group-row wf-create-row">
                 <input type="text" id="newWfGroupName" maxlength="255" placeholder="สร้างชื่อกลุ่มผู้ลงนามใหม่" />
+                <label class="wf-count-label" for="newWfStageCount">จำนวน WF <input type="number" id="newWfStageCount" min="1" max="999" step="1" value="5" inputmode="numeric" required></label>
                 <select id="newWfGroupVisibility" aria-label="การมองเห็นกลุ่มใหม่">
                   <option value="private">เห็นเฉพาะตัว</option>
                   <option value="department">เห็นทั้งหน่วยงาน</option>
@@ -317,7 +318,7 @@
               <div class="pdf-layout-embed">
                 <iframe
                   id="layoutFrame"
-                  src="layout.html?v=20261106-bookmark-focus"
+                  src="layout.html?v=20261216-wf-stages"
                   title="จัดวางบล็อกผู้เกี่ยวข้องในเอกสาร"
                   loading="lazy"
                 ></iframe>
@@ -650,7 +651,8 @@
   </div>
 
   <script src="ap-select.js?v=20260910-1"></script>
-  <script src="app.js?v=20261216-mobile-cards"></script>
+  <script src="signature-defaults.js?v=20261216-1"></script>
+  <script src="app.js?v=20261216-wf-stages"></script>
   <script src="procurement-fullscreen.js?v=20261216-1"></script>
   <script src="profile-email.js?v=20261006-edit"></script>
   <script src="profile-pin.js?v=20261006-confirm-fix"></script>

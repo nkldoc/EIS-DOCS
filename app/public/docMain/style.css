@@ -449,6 +449,24 @@ body.sidebar-collapsed .user-quick-actions span:last-child { display: none; }
   font-size: 13px; font-family: inherit;
 }
 .wf-create-row { margin-top: -8px; }
+.wf-defaults-toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 14px; margin-bottom: 16px; background: #f3f7fc; border: 1px solid #dce4ef; border-radius: 8px; }
+.wf-defaults-toolbar label { display: flex; align-items: center; gap: 10px; flex: 1 1 320px; }
+.wf-defaults-toolbar .btn { min-height: 44px; }
+.wf-count-label { display: flex; align-items: center; gap: 8px; white-space: nowrap; font-size: 13px; }
+.add-group-row .wf-count-label input { width: 84px; min-width: 0; min-height: 44px; flex: none; }
+.wf-create-row { flex-wrap: wrap; }
+.wf-empty-stage { border: 1px dashed #a7bfdc; background: #f8fbff; }
+.wf-empty-stage .btn { min-height: 44px; white-space: normal; text-align: left; }
+.wf-default-preview { width: min(1000px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 20px; border: 1px solid var(--border); border-radius: 14px; color: var(--text); overflow: auto; }
+.wf-default-preview::backdrop { background: #172b4599; }
+.wf-default-preview-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.wf-default-preview-head h2 { margin: 0; font-size: 20px; }
+.wf-default-preview-head button { min-height: 44px; }
+.wf-default-preview-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 12px; }
+.wf-default-preview-card { padding: 14px; border: 1px solid var(--border); border-radius: 10px; background: #f8fbff; overflow-wrap: anywhere; }
+.wf-default-preview-card h3 { margin: 0 0 12px; font-size: 14px; }
+.wf-default-preview-card p { display: grid; gap: 3px; margin: 8px 0; }
+.wf-default-preview-card strong { font-size: 12px; color: var(--text-muted); }
 .wf-member-editor {
   display: grid; grid-template-columns: minmax(220px, 1.2fr) minmax(210px, 1fr) auto auto auto;
   gap: 8px; align-items: center; margin-top: 12px; padding: 12px;

@@ -359,6 +359,7 @@
   }
   function goToStep(i) {
     if (i > 0 && !validateDocumentName()) return;
+    if (i > 1 && !validateWfStages()) return;
     state.step = i;
     $$(".tab-btn").forEach((b, idx) => b.classList.toggle("active", idx === i));
     $$(".step-item").forEach((el, idx) => {
@@ -740,7 +741,7 @@
       fallbackPayload: {signatureFields:saved.signatureBoxes || []}
     };
     state.selectedGroupId = state.groups[0]?.id || null;
-    $('#layoutFrame').src = 'layout.html?v=20261105-group-save';
+    $('#layoutFrame').src = 'layout.html?v=20261216-wf-stages';
     $("#docType").value = state.config.docType;
     $("#prId").value = state.config.prId;
     $("#prSearch").value = state.config.prCode;
@@ -770,7 +771,7 @@
   function resetDocumentForm() {
     state.layoutPayload = null;
     state.restoreLayout = null;
-    $('#layoutFrame').src = 'layout.html?v=20261105-group-save';
+    $('#layoutFrame').src = 'layout.html?v=20261216-wf-stages';
     document.getElementById('revisionFeedback')?.remove();
     state.config = {docsId:null, docType:"PR - ใบขอซื้อ/ขอจ้าง", prId:"", prCode:"", prName:"", templateName:"", description:"", status:"Draft", amount:0, department:"", docDate:"", filePath:"", pdfDocId:"", signDateMode:"none", signDateFixed:""};
     $("#savedDocumentSelect").value = ""; $("#docType").value = state.config.docType; $("#prId").value = "";
@@ -1259,6 +1260,17 @@
   }
 
   const wfVisibilityLabels = {private: 'เห็นเฉพาะตัว', department: 'เห็นทั้งหน่วยงาน', all: 'เห็นทั้งหมด'};
+  function emptyWfOrders(group) {
+    return Array.from({length: group.stageCount || 0}, (_, index) => index + 1)
+      .filter(order => !group.members.some(member => Number(member.wfOrder || member.order) === order));
+  }
+  function validateWfStages() {
+    const group = state.groups.find(item => item.id === state.selectedGroupId) || state.groups[0];
+    const empty = group ? emptyWfOrders(group) : [];
+    if (!empty.length) return true;
+    setWfGroupHint(`กรุณาเลือกเจ้าหน้าที่และหน้าที่ให้ครบก่อนวางบล็อกลงนาม: WF ${empty.join(', ')}`, true);
+    return false;
+  }
   function wfVisibilityOptions(value = 'private') {
     return Object.entries(wfVisibilityLabels).map(([key, label]) => `<option value="${key}" ${key === value ? 'selected' : ''}>${label}</option>`).join('');
   }
@@ -1274,7 +1286,7 @@
             <div class="group-header-left">
               <span class="group-idx">${gi + 1}</span>
               <span class="group-name">${escapeHtml(g.name)}</span>
-              <span class="group-count">${g.members.length} คน</span>
+              <span class="group-count">${g.members.length} คน${g.stageCount ? ` / ${g.stageCount} WF` : ''}</span>
               <span class="badge">${wfVisibilityLabels[g.visibility] || 'เห็นทั้งหมด'}</span>
             </div>
             <div style="display:flex;gap:6px">
@@ -1286,13 +1298,14 @@
           <div class="group-body">
             ${state.editingGroupId === g.id ? `<label style="display:block;margin-bottom:12px">ขอบเขตกลุ่มใหม่เมื่อ Save As <select class="js-copy-visibility" aria-label="ขอบเขตกลุ่มใหม่เมื่อ Save As">${wfVisibilityOptions(g.saveAsVisibility)}</select><small> Administrator จัดการได้ทุกกลุ่ม • ผู้ใช้ทั่วไปดูและคัดลอกกลุ่ม “เห็นทั้งหมด” ได้ แต่แก้ไขหรือลบได้เฉพาะกลุ่มของตนเอง</small></label>` : ''}
             ${state.editingGroupId === g.id ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"><input class="js-group-name list-search" aria-label="ชื่อกลุ่มผู้ลงนาม" maxlength="255" value="${escapeHtml(g.draftName ?? g.name)}"><button class="btn btn-primary btn-sm js-rename-group">Save Update - บันทึกทับกลุ่มเดิม</button><button class="btn btn-subtle btn-sm js-copy-group">Save As - บันทึกเป็นกลุ่มใหม่</button><button class="btn btn-subtle btn-sm js-set-login-wf1">👤 ตั้งผู้ใช้ปัจจุบันเป็น WF1</button></div>` : ''}
-            ${g.members.length === 0 ? `<p class="empty-msg" style="padding:0;font-style:italic">ยังไม่มีสมาชิก</p>` : ""}
-            ${g.members.map((m, memberIndex) => `
+            ${g.members.length === 0 && !g.stageCount ? `<p class="empty-msg" style="padding:0;font-style:italic">ยังไม่มีสมาชิก</p>` : ""}
+            ${g.members.concat(emptyWfOrders(g).map(order => ({id:`empty-${order}`, empty:true, wfOrder:order}))).sort((a,b) => a.wfOrder - b.wfOrder).map((m, memberIndex) => m.empty ? `
+              <details class="wf-stage wf-empty-stage" open><summary class="wf-stage-summary"><span class="member-order">WF ${m.wfOrder}</span><span>ยังไม่ได้เลือกเจ้าหน้าที่</span><span>ยังไม่ได้กำหนดหน้าที่</span></summary><div class="member-row">${g.canEdit !== false ? `<button type="button" class="btn btn-subtle js-fill-wf-stage" data-order="${m.wfOrder}">ค้นหาเจ้าหน้าที่ / กำหนดหน้าที่ WF ${m.wfOrder}</button>` : 'รอผู้ดูแลกลุ่มกำหนดเจ้าหน้าที่และหน้าที่'}</div></details>` : `
               <details class="wf-stage" open data-wf-order="${g.memberReplacements?.[m.id]?.wf_order ?? m.wfOrder ?? m.order}">
                 <summary class="wf-stage-summary"><span class="member-order">WF ${g.memberReplacements?.[m.id]?.wf_order ?? m.wfOrder ?? m.order}</span><span>${escapeHtml(g.memberReplacements?.[m.id]?.name || m.empName)}</span><span class="wf-stage-action">${escapeHtml(memberActionLabel(g.memberReplacements?.[m.id] ? {reviewAction:g.memberReplacements[m.id].review_action,signAction:g.memberReplacements[m.id].sign_action,approveAction:g.memberReplacements[m.id].approve_action} : m))}</span></summary>
               <div class="member-row" data-mid="${escapeHtml(m.id)}">
                 <span class="member-order" title="ลำดับเส้นทาง Workflow" style="background:${m.roleColor}22;color:${m.roleColor}">WF ${g.memberReplacements?.[m.id]?.wf_order ?? m.wfOrder ?? m.order}</span>
-                <span class="member-name">${escapeHtml(g.memberReplacements?.[m.id]?.name || m.empName)}${g.memberReplacements?.[m.id] ? ' <small>(รอบันทึก)</small>' : ''}${memberIndex === 0 ? ' <small>(เจ้าหน้าที่ผู้จัดทำ)</small>' : ''}</span>
+                <span class="member-name">${escapeHtml(g.memberReplacements?.[m.id]?.name || m.empName)}${g.memberReplacements?.[m.id] ? ' <small>(รอบันทึก)</small>' : ''}${Number(m.wfOrder || m.order) === 1 ? ' <small>(เจ้าหน้าที่ผู้จัดทำ)</small>' : ''}</span>
                 ${state.editingGroupId === g.id ? '<button class="btn btn-subtle btn-sm js-review-member">รีวิว</button><button class="btn btn-subtle btn-sm js-edit-member">แก้ไข</button>' : ''}
                 <span class="badge" style="background:${m.roleColor}22;color:${m.roleColor};border:1px solid ${m.roleColor}44">${escapeHtml(memberActionLabel(g.memberReplacements?.[m.id] ? {reviewAction:g.memberReplacements[m.id].review_action,signAction:g.memberReplacements[m.id].sign_action,approveAction:g.memberReplacements[m.id].approve_action} : m))}</span>
                 ${state.editingGroupId === g.id ? '<button class="remove-x js-remove-db-member" title="ลบผู้ใช้ออกจากกลุ่ม">✕</button>' : ''}
@@ -1315,7 +1328,7 @@
                   <label><input type="checkbox" class="js-action-sign" /> ลงนาม</label>
                   <label><input type="checkbox" class="js-action-approve" /> อนุมัติ</label>
                 </div>
-                <label class="wf-order-field">ลำดับ WF <input type="number" class="js-new-wf-order" min="1" max="999" value="${g.members.length + 1}" /> <small>เมื่อบันทึก ระบบจะเลื่อนสมาชิกและเรียง WF1, WF2, WF3 ต่อเนื่องกัน</small></label>
+                <label class="wf-order-field">ลำดับ WF <input type="number" class="js-new-wf-order" min="1" max="${g.stageCount || 999}" value="${emptyWfOrders(g)[0] || g.members.length + 1}" /> <small>${g.stageCount ? 'เลือกช่อง WF ที่ยังว่างเพื่อกำหนดเจ้าหน้าที่และหน้าที่' : 'เมื่อบันทึก ระบบจะเลื่อนสมาชิกและเรียง WF1, WF2, WF3 ต่อเนื่องกัน'}</small></label>
                 <button class="btn btn-primary btn-sm js-add-db-member" disabled>+ เพิ่มผู้ใช้</button>
               </div>
             ` : ""}
@@ -1336,10 +1349,23 @@
           if ('disabled' in control) control.disabled = true;
         });
       }
+      if (group.stageCount) {
+        $('.js-set-login-wf1', card)?.remove();
+        if (!card.dataset.editMemberId) $$('.wf-action-options input', card).forEach(input => input.checked = false);
+      }
       if (Object.keys(group.memberReplacements || {}).length) {
         $$(".js-set-login-wf1, .js-remove-db-member, .js-save-order, .js-add-db-member", card).forEach(button => button.disabled = true);
       }
     });
+    $$('.js-fill-wf-stage', listEl).forEach(button => button.addEventListener('click', () => {
+      const group = state.groups.find(item => String(item.id) === button.closest('.group-card').dataset.gid);
+      state.editingGroupId = group.id;
+      renderGroups();
+      const card = $$('.group-card', listEl).find(item => item.dataset.gid === String(group.id));
+      $('.js-new-wf-order', card).value = button.dataset.order;
+      $('.js-wf-user-search', card).focus();
+      $('.wf-member-editor', card).scrollIntoView({block:'center', behavior:'smooth'});
+    }));
     $$(".js-discard-member-changes", listEl).forEach(button => button.addEventListener("click", () => {
       const group = state.groups.find(g => String(g.id) === button.closest(".group-card").dataset.gid);
       group.memberReplacements = {};
@@ -1627,6 +1653,7 @@
     group.members = wfMembers(result.group?.members || [], group.sourceId || group.name);
     group.visibility = result.group?.visibility || 'all';
     group.canEdit = result.group?.can_edit === true;
+    group.stageCount = Number(result.group?.stage_count || 0);
     renderGroups();
   }
 
@@ -1646,6 +1673,7 @@
   }
 
   function workflowRouteForSave() {
+    if (!validateWfStages()) throw new Error('กรุณากำหนดเจ้าหน้าที่และหน้าที่ให้ครบทุก WF');
     const group = state.groups.find(item => item.id === state.selectedGroupId) || state.groups[0];
     return (group?.members || []).slice()
       .sort((a, b) => Number(a.wfOrder || a.order) - Number(b.wfOrder || b.order))
@@ -1724,7 +1752,7 @@
       if (!response.ok || !result.success) throw new Error(result.message || `HTTP ${response.status}`);
       const groups = Array.isArray(result.groups) ? result.groups : [];
       select.replaceChildren(new Option(groups.length ? "— เลือกกลุ่มผู้ลงนาม —" : "— ไม่พบกลุ่มผู้ลงนาม —", ""));
-      groups.forEach(group => select.add(new Option(`${group.name} (${group.member_count} คน) • ${wfVisibilityLabels[group.visibility] || 'เห็นทั้งหมด'}`, group.id)));
+      groups.forEach(group => select.add(new Option(`${group.name} (${group.member_count} คน${group.stage_count ? ` / ${group.stage_count} WF` : ''}) • ${wfVisibilityLabels[group.visibility] || 'เห็นทั้งหมด'}`, group.id)));
       select.disabled = groups.length === 0;
       setWfGroupHint(groups.length ? `พบ ${groups.length} กลุ่มจากฐาน EIS_DOCS` : "ไม่พบกลุ่มที่ค้นหา");
     } catch (error) {
@@ -1750,7 +1778,7 @@
       if (!response.ok || !result.success) throw new Error(result.message || `HTTP ${response.status}`);
       const source = result.group || {};
       const members = wfMembers(Array.isArray(source.members) ? source.members : [], groupId);
-      const group = { id: `wf-${groupId}`, sourceId: groupId, name: source.name || select.selectedOptions[0].text, visibility:source.visibility || 'all', canEdit:source.can_edit === true, members };
+      const group = { id: `wf-${groupId}`, sourceId: groupId, name: source.name || select.selectedOptions[0].text, visibility:source.visibility || 'all', canEdit:source.can_edit === true, stageCount:Number(source.stage_count || 0), members };
       state.groups.push(group);
       state.selectedGroupId = group.id;
       state.editingGroupId = group.id;
@@ -1764,6 +1792,7 @@
   }
 
   function initStep1() {
+    $('#previewWfDefaults').addEventListener('click', showWfDefaultsPreview);
     $("#wfGroupSelect").addEventListener("change", event => {
       $("#addWfGroupBtn").disabled = !event.target.value;
     });
@@ -1773,13 +1802,17 @@
       const name = input.value.trim();
       if (!name) return;
       try {
-        await wfApiPost({ action: "create_group", group_name: name, visibility: $('#newWfGroupVisibility').value });
+        const countInput = $('#newWfStageCount');
+        if (!countInput.reportValidity()) return;
+        const stageCount = Number(countInput.value);
+        await wfApiPost({ action: "create_group", group_name: name, visibility: $('#newWfGroupVisibility').value, stage_count: stageCount });
         input.value = "";
         $("#wfGroupSearch").value = name;
         await searchWfGroups();
         $("#wfGroupSelect").value = name;
         $("#addWfGroupBtn").disabled = false;
-        setWfGroupHint(`สร้างกลุ่ม “${name}” แล้ว — เพิ่มผู้ใช้ที่ล็อกอินเป็น WF1 ให้อัตโนมัติ`);
+        await addSelectedWfGroup();
+        setWfGroupHint(`สร้างกลุ่ม “${name}” แล้ว ${stageCount} WF — ค้นหาเจ้าหน้าที่และกำหนดหน้าที่ในแต่ละช่องได้ภายหลัง`);
       } catch (error) {
         setWfGroupHint(`สร้างกลุ่มไม่สำเร็จ: ${error.message}`, true);
       }
@@ -1790,6 +1823,40 @@
     });
     searchWfGroups();
     $("#layoutFrame")?.addEventListener("load", syncSelectedGroupToLayout);
+  }
+
+  function showWfDefaultsPreview() {
+    const defaults = window.EisSignatureDefaults;
+    const group = state.groups.find(item => item.id === state.selectedGroupId) || state.groups[0];
+    const useDefaults = $('#useWorkflowSignatureDefaults').checked;
+    const examples = [
+      {wfOrder:1, empName:'ชื่อเจ้าหน้าที่ WF1'},
+      {wfOrder:2, empName:'ชื่อเจ้าหน้าที่ WF2'},
+      {wfOrder:4, empName:'นายภูริวัชร์ เชาว์โรจนนนท์'},
+      {wfOrder:6, empName:'ผู้ช่วยศาสตราจารย์เกียรติดำรงค์ จันทร์พิพัฒน์กุล'},
+      {wfOrder:8, empName:'ผู้ช่วยศาสตราจารย์จักราวุธ มณีฤทธิ์'},
+    ];
+    const labels = {approval:'ข้อความอนุมัติ',signText:'ข้อความลงชื่อ',committee:'หน้าที่',signerName:'ชื่อผู้ลงนาม',position:'ตำแหน่ง',faculty:'คณะ',actingForPresident:'ปฏิบัติการแทน',organization:'หน่วยงาน',signedDate:'วันที่ลงนาม'};
+    const render = (member, enabled, example = false) => {
+      const role = defaults.roles.find(item => item.order === member.wfOrder) || defaults.roles[0];
+      const draft = group?.memberReplacements?.[member.id];
+      const name = draft?.name || member.empName;
+      const field = {wfOrder:draft?.wf_order || member.wfOrder, assigneeName:name, signerName:`(${name})`, approval:'อนุมัติ'};
+      defaults.apply(field, role, enabled);
+      if (!example && member.signatureText) {
+        Object.assign(field, member.signatureText.values || {});
+        field.hiddenRows = member.signatureText.hiddenRows || field.hiddenRows;
+      }
+      return `<section class="wf-default-preview-card"><h3>WF ${field.wfOrder} — ${escapeHtml(name)}</h3>${Object.entries(labels).filter(([key]) => !field.hiddenRows.includes(key) && field[key]).map(([key,label]) => `<p><strong>${label}</strong><span>${escapeHtml(field[key])}</span></p>`).join('')}</section>`;
+    };
+    const dialog = document.createElement('dialog');
+    dialog.className = 'wf-default-preview';
+    dialog.setAttribute('aria-labelledby','wfDefaultsPreviewTitle');
+    dialog.innerHTML = `<div class="wf-default-preview-head"><h2 id="wfDefaultsPreviewTitle">ชื่อและตำแหน่งในบล็อกลงนาม</h2><button type="button" class="btn btn-subtle" autofocus>ปิด</button></div><p>ข้อมูลเริ่มต้นก่อนแก้ไขในหน้าวางตำแหน่ง · การใช้ข้อมูลเริ่มต้น: ${useDefaults ? 'เปิด' : 'ปิด'}</p>${group ? `<h3>กลุ่ม ${escapeHtml(group.name)}</h3><div class="wf-default-preview-grid">${group.members.map(member => render(member,useDefaults)).join('')}</div>${emptyWfOrders(group).length ? `<p>WF ${emptyWfOrders(group).join(', ')} ยังไม่ได้เลือกเจ้าหน้าที่และหน้าที่</p>` : ''}` : '<p>ยังไม่ได้เลือกกลุ่มผู้ลงนาม</p>'}<h3>กติกาเมื่อเปิดใช้ข้อมูลเริ่มต้น</h3><div class="wf-default-preview-grid">${examples.map(member => render(member,true,true)).join('')}</div>`;
+    dialog.querySelector('button').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => { dialog.remove(); $('#previewWfDefaults').focus(); });
+    document.body.append(dialog);
+    dialog.showModal();
   }
 
   // ═══════════════════════════════════════════════════════════

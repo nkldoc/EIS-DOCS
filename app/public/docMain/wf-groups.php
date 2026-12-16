@@ -16,8 +16,33 @@ if (!Auth::check()) {
 try {
     $connection = Database::connect('docs');
     $memberTransaction = false;
+    $columnStmt = sqlsrv_query($connection, "SELECT COL_LENGTH('dbo.WF_USER_HDR','stage_count') AS column_size");
+    if (!$columnStmt) throw new RuntimeException('ตรวจสอบโครงสร้างกลุ่มไม่สำเร็จ');
+    $hasStageCount = (sqlsrv_fetch_array($columnStmt, SQLSRV_FETCH_ASSOC)['column_size'] ?? null) !== null;
+    sqlsrv_free_stmt($columnStmt);
+    $stageCountFor = static function (string $name) use ($connection, $hasStageCount): int {
+        if (!$hasStageCount) return 0;
+        $stmt = sqlsrv_query($connection, 'SELECT stage_count FROM dbo.WF_USER_HDR WITH (UPDLOCK,HOLDLOCK) WHERE c_name=?', [$name]);
+        if (!$stmt) throw new RuntimeException('อ่านจำนวน WF ไม่สำเร็จ');
+        $count = (int) (sqlsrv_fetch_array($stmt, SQLSRV_FETCH_ASSOC)['stage_count'] ?? 0);
+        sqlsrv_free_stmt($stmt);
+        return $count;
+    };
     // Keep persisted positions contiguous; moving one signer shifts the others.
-    $reorderMembers = static function (string $name, ?string $moveUser = null, ?int $position = null) use ($connection): void {
+    $reorderMembers = static function (string $name, ?string $moveUser = null, ?int $position = null) use ($connection, $stageCountFor): void {
+        $stageCount = $stageCountFor($name);
+        if ($stageCount > 0) {
+            $stmt = sqlsrv_query($connection, 'SELECT wf_order FROM dbo.WF_USER_DTL WHERE c_name=?', [$name]);
+            if (!$stmt) throw new RuntimeException('อ่านลำดับ WF ไม่สำเร็จ');
+            $seen = [];
+            while ($row = sqlsrv_fetch_array($stmt, SQLSRV_FETCH_ASSOC)) {
+                $order = (int) $row['wf_order'];
+                if ($order < 1 || $order > $stageCount || isset($seen[$order])) throw new RuntimeException('ลำดับ WF ซ้ำหรือเกินจำนวนที่กำหนด กรุณาเลือกช่องว่าง');
+                $seen[$order] = true;
+            }
+            sqlsrv_free_stmt($stmt);
+            return; // Keep unassigned slots in place instead of compacting the route.
+        }
         $stmt = sqlsrv_query($connection, 'SELECT user_id,dc_emp_id FROM dbo.WF_USER_DTL WITH (UPDLOCK,HOLDLOCK) WHERE c_name=? ORDER BY wf_order,dc_emp_id,user_id', [$name]);
         if (!$stmt) throw new RuntimeException('อ่านลำดับผู้ลงนามไม่สำเร็จ');
         $members = [];
@@ -120,6 +145,7 @@ try {
             $requireVisibleGroup($source, $action === 'rename_group');
             if (!sqlsrv_begin_transaction($connection)) throw new RuntimeException('เริ่มบันทึกไม่สำเร็จ');
             try {
+                $sourceStageCount = $stageCountFor($source);
                 $stmt=sqlsrv_query($connection,'SELECT c_name FROM dbo.WF_USER_HDR WITH (UPDLOCK,HOLDLOCK) WHERE c_name=?',[$source]);
                 if (!$stmt || !sqlsrv_fetch_array($stmt,SQLSRV_FETCH_ASSOC)) throw new RuntimeException('ไม่พบกลุ่มต้นฉบับ กรุณาโหลดกลุ่มใหม่');
                 if ($source !== $groupName || $action === 'copy_group') {
@@ -134,6 +160,9 @@ try {
                         if (!sqlsrv_query($connection,'UPDATE dbo.WF_USER_DTL SET c_name=? WHERE c_name=?',[$groupName,$source])) throw new RuntimeException('แก้ไขกลุ่มสมาชิกไม่สำเร็จ');
                         if (!sqlsrv_query($connection,'DELETE FROM dbo.WF_USER_HDR WHERE c_name=?',[$source])) throw new RuntimeException('แก้ไขชื่อกลุ่มไม่สำเร็จ');
                     }
+                }
+                if ($sourceStageCount && $groupName !== $source) {
+                    if (!sqlsrv_query($connection, 'UPDATE dbo.WF_USER_HDR SET stage_count=? WHERE c_name=?', [$sourceStageCount, $groupName])) throw new RuntimeException('คัดลอกจำนวน WF ไม่สำเร็จ');
                 }
                 $replacements = $payload['replacements'] ?? [];
                 if (!is_array($replacements) || count($replacements) > 999) throw new RuntimeException('ข้อมูลผู้ใช้ที่แก้ไขไม่ถูกต้อง');
@@ -189,10 +218,13 @@ try {
         }
 
         if ($action === 'create_group') {
+            $stageCount = array_key_exists('stage_count', $payload) ? filter_var($payload['stage_count'], FILTER_VALIDATE_INT) : 0;
+            if ($stageCount === false || $stageCount < 0 || $stageCount > 999 || (array_key_exists('stage_count', $payload) && $stageCount === 0)) throw new RuntimeException('จำนวน WF ต้องเป็นจำนวนเต็ม 1–999');
+            if ($stageCount && !$hasStageCount) throw new RuntimeException('กรุณารัน database/EIS_DOCS/021_20261216_wf_stage_count.sql ก่อนสร้างกลุ่มแบบระบุจำนวน WF');
             $currentUser = Auth::user() ?? [];
             $currentUserId = (string) ($currentUser['user_id'] ?? '');
             $currentEmployeeId = filter_var($currentUser['employee_id'] ?? null, FILTER_VALIDATE_INT);
-            if ($currentUserId === '' || !$currentEmployeeId) throw new RuntimeException('ไม่พบข้อมูลผู้ใช้ที่ล็อกอินสำหรับกำหนด WF1');
+            if (!$stageCount && ($currentUserId === '' || !$currentEmployeeId)) throw new RuntimeException('ไม่พบข้อมูลผู้ใช้ที่ล็อกอินสำหรับกำหนด WF1');
             if (!sqlsrv_begin_transaction($connection)) throw new RuntimeException('เริ่มสร้างกลุ่มไม่สำเร็จ');
             try {
                 $statement = sqlsrv_query($connection, 'INSERT INTO dbo.WF_USER_HDR (c_name,visibility,owner_user_id,owner_cost_id) VALUES (?,?,?,?)', [$groupName,$newVisibility,$loginUserId,$loginCostId ?: null]);
@@ -201,23 +233,28 @@ try {
                     if (isset($errors[0]['code']) && in_array((int) $errors[0]['code'], [2601, 2627], true)) throw new RuntimeException('มีชื่อกลุ่มนี้อยู่แล้ว');
                     throw new RuntimeException('สร้างกลุ่มผู้ลงนามไม่สำเร็จ');
                 }
+                if ($stageCount) {
+                    if (!sqlsrv_query($connection, 'UPDATE dbo.WF_USER_HDR SET stage_count=? WHERE c_name=?', [$stageCount, $groupName])) throw new RuntimeException('บันทึกจำนวน WF ไม่สำเร็จ');
+                } else {
                 $statement = sqlsrv_query($connection, <<<'SQL'
 INSERT INTO dbo.WF_USER_DTL
     (user_id, c_name, dc_emp_id, wf_order, review_action, sign_action, approve_action)
 VALUES (?, ?, ?, 1, 1, 1, 0)
 SQL, [$currentUserId, $groupName, $currentEmployeeId]);
                 if ($statement === false) throw new RuntimeException('เพิ่มผู้ใช้ที่ล็อกอินเป็น WF1 ไม่สำเร็จ');
+                }
                 if (!sqlsrv_commit($connection)) throw new RuntimeException('ยืนยันการสร้างกลุ่มไม่สำเร็จ');
             } catch (Throwable $error) {
                 sqlsrv_rollback($connection);
                 throw $error;
             }
             sqlsrv_close($connection);
-            echo json_encode(['success' => true, 'message' => 'สร้างกลุ่มและกำหนดผู้ใช้ปัจจุบันเป็น WF1 แล้ว'], JSON_UNESCAPED_UNICODE);
+            echo json_encode(['success' => true, 'message' => $stageCount ? "สร้างกลุ่มพร้อมช่องว่าง {$stageCount} WF แล้ว" : 'สร้างกลุ่มและกำหนดผู้ใช้ปัจจุบันเป็น WF1 แล้ว'], JSON_UNESCAPED_UNICODE);
             exit;
         }
 
         if ($action === 'set_current_user_wf1') {
+            if ($stageCountFor($groupName)) throw new RuntimeException('กลุ่มนี้กำหนดช่อง WF ไว้แล้ว กรุณาค้นหาและเพิ่มผู้ใช้ในช่อง WF1');
             $currentUser = Auth::user() ?? [];
             $currentUserId = (string) ($currentUser['user_id'] ?? '');
             $currentEmployeeId = filter_var($currentUser['employee_id'] ?? null, FILTER_VALIDATE_INT);
@@ -266,7 +303,7 @@ SQL, [$currentUserId, $groupName, $currentEmployeeId]);
             $memberCount = (int) (sqlsrv_fetch_array($countStmt, SQLSRV_FETCH_ASSOC)['member_count'] ?? 0);
             sqlsrv_free_stmt($countStmt);
             // สมาชิกคนแรกคือเจ้าหน้าที่ผู้จัดทำและต้องเป็น WF1; สมาชิกถัดไปเริ่ม WF2
-            $wfOrder = $memberCount === 0 ? 1 : max(2, $wfOrder);
+            if (!$stageCountFor($groupName)) $wfOrder = $memberCount === 0 ? 1 : max(2, $wfOrder);
             $params = [
                 $userId, $groupName, (int) $employeeId,
                 $wfOrder,
@@ -380,6 +417,7 @@ SQL, [$employeeQuery, $like, $like]);
 
     if ($groupId !== '') {
         $groupAccess = $requireVisibleGroup($groupId);
+        $stageCount = $stageCountFor($groupId);
         $sql = <<<'SQL'
 SELECT
     h.c_name AS group_id,
@@ -461,6 +499,7 @@ SQL;
             'name' => $groupName,
             'visibility' => $groupAccess['visibility'],
             'can_edit' => $groupAccess['can_edit'],
+            'stage_count' => $stageCount,
             'members' => $members,
         ]], JSON_UNESCAPED_UNICODE);
         exit;
@@ -473,6 +512,7 @@ SELECT TOP (100)
     h.c_name AS id,
     h.c_name AS name,
     h.visibility,
+    __STAGE_COUNT__ AS stage_count,
     COUNT(d.dc_emp_id) AS member_count
 FROM dbo.WF_USER_HDR AS h
 LEFT JOIN dbo.WF_USER_DTL AS d ON d.c_name = h.c_name
@@ -481,7 +521,7 @@ WHERE (? = N'' OR h.c_name LIKE ?)
 GROUP BY h.c_name,h.visibility
 ORDER BY h.c_name
 SQL;
-    $sql = str_replace('__VISIBILITY_FILTER__', $visibilitySql, $sql);
+    $sql = str_replace(['__VISIBILITY_FILTER__', '__STAGE_COUNT__'], [$visibilitySql, $hasStageCount ? 'MAX(h.stage_count)' : '0'], $sql);
     $statement = sqlsrv_query($connection, $sql, [$search, $like, ...$visibilityParams]);
     if ($statement === false) {
         throw new RuntimeException('ไม่สามารถค้นหากลุ่มผู้ลงนามได้');
@@ -493,6 +533,7 @@ SQL;
             'name' => (string) $row['name'],
             'visibility' => (string) $row['visibility'],
             'member_count' => (int) $row['member_count'],
+            'stage_count' => (int) ($row['stage_count'] ?? 0),
         ];
     }
     sqlsrv_free_stmt($statement);
