@@ -2550,6 +2550,15 @@
       button.disabled = docsLoading || !total || (atStart ? page === 1 : page === pageCount);
     });
   }
+  function labelDocumentCells(tbody) {
+    const headers = Array.from(tbody.closest('table').querySelectorAll('thead th'));
+    Array.from(tbody.rows).forEach(row => {
+      Array.from(row.cells).forEach((cell, index) => {
+        cell.dataset.label = index === 0 ? 'เลือกเอกสาร' : (headers[index]?.textContent.trim() || 'ดำเนินการ');
+      });
+    });
+  }
+
   function initDocList() {
     const head = document.querySelector('#view-list .doc-table thead tr');
     const cell = document.createElement('th'); cell.innerHTML='<input type="checkbox" id="selectAllDocuments" aria-label="เลือกเอกสารทั้งหมดในหน้านี้" title="เลือกเอกสารทั้งหมดในหน้านี้">'; head.prepend(cell);
@@ -2704,6 +2713,7 @@
       const doc=rows[index]; const cell=row.insertCell(0);const input=document.createElement('input');input.type='checkbox';input.checked=selectedDocuments.has(String(doc.id));input.setAttribute('aria-label',`เลือก ${doc.no} ${doc.itemName}`);
       input.onchange=()=>{input.checked?selectedDocuments.add(String(doc.id)):selectedDocuments.delete(String(doc.id));renderDocList();};cell.append(input);
     });
+    labelDocumentCells(tbody);
     const all=$('#selectAllDocuments');if(all){const n=rows.filter(doc=>selectedDocuments.has(String(doc.id))).length;all.checked=rows.length>0&&n===rows.length;all.indeterminate=n>0&&n<rows.length;all.disabled=docsLoading||!rows.length;}
   }
 
@@ -2784,6 +2794,7 @@
         <td>฿${doc.amount.toLocaleString("th-TH")}</td><td>${statusHtml}</td>
         <td><div class="doc-row-actions"><button class="row-action js-pending-detail" data-id="${doc.id}">ดูรายละเอียด</button>${canEditBeforeSigning && !isRevision ? `<button class="row-action js-edit-revision" data-id="${doc.id}">แก้ไขรายการลงนาม</button>` : ''}${actionButton}</div></td></tr>`;
     }).join("");
+    labelDocumentCells(tbody);
     $$(".js-edit-revision", tbody).forEach(button => { button.textContent = "แก้ไขบันทึก"; });
     $$(".js-edit-revision", tbody).forEach(button => {
       const rowDoc = DOCS.find(item => String(item.id) === String(button.dataset.id));

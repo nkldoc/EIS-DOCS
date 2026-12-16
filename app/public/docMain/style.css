@@ -1013,3 +1013,36 @@ body.sidebar-collapsed .user-quick-actions span:last-child { display: none; }
 .list-tab.active .tab-count{background:#fff;color:#154e91}
 .step-item:focus-visible,.list-tab:focus-visible{outline:3px solid #d97706;outline-offset:2px}
 .card h2,.card h3{color:#173e6c}
+
+/* On phones each document is a readable card, retaining the same controls. */
+@media (max-width: 760px) {
+  .main-content { min-width: 0; }
+  .list-tab-bar { flex-wrap: wrap; padding: 10px; gap: 8px; }
+  .list-tab { flex: 1 1 140px; margin: 0; min-height: 48px; font-size: 14px; line-height: 1.5; }
+  .signed-pdf-tab { flex: 1 1 160px; min-width: 0; }
+  .signed-pdf-tab .list-tab { width: 100%; }
+  .list-filter-row { flex-wrap: wrap; }
+  .list-filter-row .list-search { flex: 1 1 100%; width: 100%; min-width: 0; }
+  .list-filter-row .list-select { flex: 1 1 180px; min-width: 0; }
+  .list-filter-row input,.list-filter-row select { font-size: 16px; min-height: 44px; }
+  .document-page-controls { width: 100%; gap: 6px; }
+  .document-page-controls .btn { flex: 1 1 90px; min-height: 44px; }
+  #docPageNumber { flex: 1 0 100%; order: -1; text-align: center; }
+  #view-list .doc-table-wrap,#view-pending .doc-table-wrap { overflow: visible; border: 0; }
+  #view-list .doc-table,#view-pending .doc-table { display: block; min-width: 0; width: 100%; font-size: 14px; }
+  .doc-table thead,.doc-table thead tr,.doc-table tbody { display: block; }
+  .doc-table thead th:not(:first-child) { position: absolute; width: 1px !important; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  #view-list .doc-table thead th:first-child,#view-pending .doc-table thead th:first-child { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px; background: #edf3fc; border-radius: 8px; }
+  .doc-table thead th:first-child::after { content: 'เลือกทั้งหมดในหน้านี้'; font-size: 14px; }
+  .doc-table tbody tr { display: block; margin-top: 14px; padding: 12px; border: 1px solid #cdd8e5; border-radius: 12px; background: #fff; box-shadow: 0 2px 6px #173e6c0a; }
+  #view-list .doc-table tbody td,#view-pending .doc-table tbody td { display: grid; grid-template-columns: minmax(0, 105px) minmax(0, 1fr); align-items: start; gap: 10px; width: 100%; max-width: none; padding: 9px 0; white-space: normal; overflow: visible; overflow-wrap: anywhere; border-bottom: 1px solid #edf1f5; }
+  .doc-table tbody td::before { content: attr(data-label); color: #526176; font-weight: 600; }
+  .doc-table tbody td:last-child { border-bottom: 0 !important; }
+  .doc-table .item-name:hover { position: static; box-shadow: none; background: transparent; }
+  .doc-table td > * { min-width: 0; max-width: 100%; }
+  .doc-table .signer-cell,.doc-table .doc-row-actions { flex-wrap: wrap; }
+  .doc-table .progress-cell { min-width: 0; }
+  .doc-table .row-action { min-height: 44px; padding: 10px 12px; font-size: 14px; white-space: normal; }
+  .doc-table input[type=checkbox] { width: 22px; height: 22px; margin: 0; }
+  .doc-table .doc-type-chip,.doc-table .status-chip { white-space: normal; width: fit-content; }
+}
