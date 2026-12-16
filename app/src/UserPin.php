@@ -3,6 +3,11 @@ declare(strict_types=1);
 final class UserPin
 {
     public static function valid(string $pin): bool { return preg_match('/^[0-9]{6}$/D',$pin)===1; }
+    private static function canSetPin(): bool {
+        if(!Auth::impersonating()) return true;
+        $admin=$_SESSION['impersonation_admin']??[];
+        return (int)($admin['user_type']??0)===2 && trim((string)($admin['user_id']??''))!=='';
+    }
     private static function query($db,string $sql,array $params=[]) {
         $s=sqlsrv_query($db,$sql,$params);
         if(!$s) {
@@ -23,7 +28,7 @@ final class UserPin
     public static function profile($db): array {
         $s=self::query($db,"SELECT p.reset_allowed,(SELECT TOP 1 r.status FROM dbo.DOCS_PIN_RESET_REQUEST r WHERE r.user_id=p.user_id ORDER BY request_id DESC) request_status FROM dbo.DOCS_USER_PIN p WHERE p.user_id=?",[DocumentAccess::userId()]);
         $row=sqlsrv_fetch_array($s,SQLSRV_FETCH_ASSOC); sqlsrv_free_stmt($s);
-        return ['has_pin'=>(bool)$row,'can_edit'=>!Auth::impersonating() && (!$row || (bool)$row['reset_allowed']), 'can_request'=>!Auth::impersonating() && (bool)$row && !$row['reset_allowed'] && ($row['request_status']??'')!=='PENDING', 'request_status'=>$row['request_status']??null];
+        return ['has_pin'=>(bool)$row,'can_edit'=>self::canSetPin() && (!$row || (bool)$row['reset_allowed']), 'can_request'=>!Auth::impersonating() && (bool)$row && !$row['reset_allowed'] && ($row['request_status']??'')!=='PENDING', 'request_status'=>$row['request_status']??null,'setting_as_admin'=>Auth::impersonating() && self::canSetPin()];
     }
     public static function requestReset($db): void {
         if(Auth::impersonating()) {http_response_code(403); throw new RuntimeException('ไม่สามารถแจ้งลืม PIN ขณะสวมสิทธิ์');}
@@ -64,7 +69,7 @@ final class UserPin
         } catch(Throwable $e) {sqlsrv_rollback($db); throw $e;}
     }
     public static function verify($db,string $pin,?string $replacement=null): int {
-        if($replacement!==null && Auth::impersonating()) { http_response_code(403); throw new RuntimeException('กรุณากลับสู่บัญชีของตนเองก่อนแก้ไข PIN'); }
+        if($replacement!==null && !self::canSetPin()) { http_response_code(403); throw new RuntimeException('เฉพาะ admin ที่สวมสิทธิ์เท่านั้นที่ตั้ง PIN ให้ผู้ใช้นี้ได้'); }
         if($replacement!==null && !self::valid($replacement)) throw new InvalidArgumentException('PIN ต้องเป็นตัวเลข 6 หลัก');
         if(!sqlsrv_begin_transaction($db)) throw new RuntimeException('เริ่มตรวจสอบ PIN ไม่สำเร็จ');
         $error='';
@@ -79,7 +84,6 @@ final class UserPin
                 else {
                     $s=self::query($db,'UPDATE dbo.DOCS_USER_PIN SET pin_hash=?,reset_allowed=0,pin_version=pin_version+1,failed_attempts=0,locked_until=NULL,updated_at=SYSDATETIME() WHERE user_id=?',[password_hash($replacement,PASSWORD_DEFAULT),DocumentAccess::userId()]); sqlsrv_free_stmt($s);
                     $s=self::query($db,"UPDATE dbo.DOCS_PIN_RESET_REQUEST SET status='CONSUMED',consumed_at=SYSDATETIME() WHERE user_id=? AND status='APPROVED'",[DocumentAccess::userId()]); sqlsrv_free_stmt($s);
-                    unset($_SESSION['pin_sign_grants']);
                 }
             } elseif($row['reset_allowed']) $error='admin ปลดล็อกแล้ว กรุณาตั้ง PIN ใหม่ในโปรไฟล์ก่อนลงนาม';
             elseif($row['locked']) $error='กรอก PIN ไม่ถูกต้องหลายครั้ง กรุณารอ 5 นาที';
@@ -91,6 +95,10 @@ final class UserPin
             if(!sqlsrv_commit($db)) throw new RuntimeException('บันทึก PIN ไม่สำเร็จ');
         } catch(Throwable $e) { sqlsrv_rollback($db); throw $e; }
         if($error!=='') { http_response_code(403); throw new RuntimeException($error); }
+        if($replacement!==null) {
+            unset($_SESSION['pin_sign_grants']);
+            if(Auth::impersonating()) error_log('PIN '.($row?'reset':'created').' while impersonating: admin='.(string)$_SESSION['impersonation_admin']['user_id'].' user='.DocumentAccess::userId());
+        }
         return $row ? (int)$row['pin_version']+($replacement!==null?1:0) : 1;
     }
 }

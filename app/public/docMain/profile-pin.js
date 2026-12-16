@@ -6,7 +6,7 @@
   const forgot = document.getElementById('profilePinForgot');
   const next = document.getElementById('profileNewPin');
   const confirmPinInput = document.getElementById('profileConfirmPin');
-  let hasPin = false;
+  let hasPin = false, settingAsAdmin = false;
   async function request(body) {
     const response = await fetch('profile-pin.php', {method:body ? 'POST' : 'GET', credentials:'same-origin', cache:'no-store', headers:{'Content-Type':'application/json','X-CSRF-Token':document.querySelector('meta[name="app-csrf"]').content}, ...(body ? {body:JSON.stringify(body)} : {})});
     const result = await response.json();
@@ -14,8 +14,9 @@
     return result;
   }
   function render(result) {
-    hasPin = result.has_pin; form.reset();
+    hasPin = result.has_pin; settingAsAdmin = result.setting_as_admin === true; form.reset();
     status.textContent = !hasPin ? 'ยังไม่ได้ตั้ง PIN' : result.can_edit ? 'admin ปลดล็อกแล้ว สามารถตั้ง PIN ใหม่ได้หนึ่งครั้ง' : result.request_status === 'PENDING' ? 'ส่งคำขอแล้ว รอ admin ปลดล็อก' : 'ตั้ง PIN แล้ว •••••• (ล็อกการแก้ไข)';
+    if(settingAsAdmin && result.can_edit) status.textContent += ' — admin ตั้งให้บัญชีที่กำลังสวมสิทธิ์ได้';
     edit.hidden = !result.can_edit; edit.textContent = hasPin ? 'ตั้ง PIN ใหม่' : 'ตั้ง PIN';
     forgot.hidden = !result.can_request;
     form.hidden = true;
@@ -37,7 +38,7 @@
     event.preventDefault();
     if(next.value !== confirmPinInput.value) {message.textContent = 'รหัส PIN ยืนยันไม่ตรงกัน'; return;}
     const button = form.querySelector('button'); button.disabled = true;
-    try {render(await request({pin:next.value, confirm_pin:confirmPinInput.value})); message.textContent = 'บันทึก PIN แล้ว ล็อกการแก้ไขเรียบร้อย';}
+    try {render(await request({pin:next.value, confirm_pin:confirmPinInput.value})); message.textContent = settingAsAdmin ? 'บันทึก PIN ให้บัญชีที่กำลังสวมสิทธิ์แล้ว ล็อกการแก้ไขเรียบร้อย' : 'บันทึก PIN แล้ว ล็อกการแก้ไขเรียบร้อย';}
     catch(error) {message.textContent = error.message; next.value = ''; confirmPinInput.value = '';}
     finally {button.disabled = false;}
   });
