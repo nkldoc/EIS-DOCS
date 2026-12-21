@@ -4,11 +4,140 @@ require_once dirname(__DIR__, 2) . '/src/bootstrap.php';
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 if (!Auth::check()) {http_response_code(401);echo json_encode(['success'=>false,'message'=>'กรุณาเข้าสู่ระบบ']);exit;}
+
+function deleteDocumentSetMergedPdf(string $mergeId): void
+{
+    if (!preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $mergeId)) {
+        throw new RuntimeException('รหัส PDF ที่รวมไว้ไม่ถูกต้อง');
+    }
+    if (!function_exists('curl_init')) {
+        throw new RuntimeException('PHP server ยังไม่เปิด cURL');
+    }
+    $token = (string) (getenv('EIS_DOCS_PDF_MERGE_TOKEN') ?: '');
+    if (strlen($token) < 32) {
+        throw new RuntimeException('ยังไม่ได้ตั้งค่า EIS_DOCS_PDF_MERGE_TOKEN จึงลบไฟล์ PDF ที่รวมไว้ไม่ได้');
+    }
+
+    $base = rtrim((string) (getenv('JAVA_API_BASE_URL') ?: 'http://127.0.0.1:8080'), '/');
+    $curl = curl_init($base . '/eis-docs/api/pdf/merge/file/' . rawurlencode($mergeId));
+    if ($curl === false) {
+        throw new RuntimeException('เริ่มคำขอลบไฟล์ PDF ที่รวมไว้ไม่สำเร็จ');
+    }
+    curl_setopt_array($curl, [
+        CURLOPT_CUSTOMREQUEST => 'DELETE',
+        CURLOPT_HTTPHEADER => ['X-EIS-DOCS-PDF-MERGE-TOKEN: ' . $token],
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CONNECTTIMEOUT => 5,
+        CURLOPT_TIMEOUT => 15,
+    ]);
+    $raw = curl_exec($curl);
+    $status = (int) curl_getinfo($curl, CURLINFO_HTTP_CODE);
+    $error = curl_error($curl);
+    curl_close($curl);
+    if ($raw === false || $status !== 204) {
+        throw new RuntimeException('ลบไฟล์ PDF ที่รวมไว้ไม่สำเร็จ: ' . ($error ?: 'HTTP ' . $status));
+    }
+}
+
+function deleteDocumentSet($db, int $setId): void
+{
+    $scope = DocumentAccess::params();
+    if (!sqlsrv_begin_transaction($db)) {
+        throw new RuntimeException('เริ่มลบชุดเอกสารไม่สำเร็จ');
+    }
+    try {
+        $setStmt = sqlsrv_query(
+            $db,
+            'SELECT set_id FROM dbo.DOCS_SET WITH (UPDLOCK,HOLDLOCK)
+             WHERE set_id=? AND (?=1 OR created_by=?)',
+            [$setId, ...$scope]
+        );
+        if (!$setStmt) throw new RuntimeException('ตรวจสอบชุดเอกสารไม่สำเร็จ');
+        $set = sqlsrv_fetch_array($setStmt, SQLSRV_FETCH_ASSOC);
+        sqlsrv_free_stmt($setStmt);
+        if (!$set) throw new DomainException('ไม่พบชุดเอกสารหรือไม่มีสิทธิ์ลบ');
+
+        $mergeStmt = sqlsrv_query(
+            $db,
+            'SELECT CONVERT(varchar(36),merge_id) merge_id
+             FROM dbo.DOCS_MERGED_PDF WITH (UPDLOCK,HOLDLOCK) WHERE set_id=?',
+            [$setId]
+        );
+        if (!$mergeStmt) throw new RuntimeException('โหลดรายการ PDF ที่รวมไว้ไม่สำเร็จ');
+        $mergeIds = [];
+        while ($row = sqlsrv_fetch_array($mergeStmt, SQLSRV_FETCH_ASSOC)) {
+            $mergeIds[] = (string) $row['merge_id'];
+        }
+        sqlsrv_free_stmt($mergeStmt);
+
+        if (!sqlsrv_commit($db)) throw new RuntimeException('ยืนยันการตรวจสอบชุดเอกสารไม่สำเร็จ');
+    } catch (Throwable $e) {
+        sqlsrv_rollback($db);
+        throw $e;
+    }
+
+    foreach ($mergeIds as $mergeId) {
+        try {
+            deleteDocumentSetMergedPdf($mergeId);
+        } catch (Throwable $e) {
+            throw new RuntimeException(
+                'ลบ PDF ได้ไม่ครบ ชุดเอกสารยังอยู่ กรุณาลองลบรายการนี้อีกครั้ง: ' . $e->getMessage(),
+                0,
+                $e
+            );
+        }
+    }
+
+    if (!sqlsrv_begin_transaction($db)) {
+        throw new RuntimeException('เริ่มยืนยันการลบชุดเอกสารไม่สำเร็จ');
+    }
+    try {
+        $setStmt = sqlsrv_query(
+            $db,
+            'SELECT set_id FROM dbo.DOCS_SET WITH (UPDLOCK,HOLDLOCK)
+             WHERE set_id=? AND (?=1 OR created_by=?)',
+            [$setId, ...$scope]
+        );
+        if (!$setStmt) throw new RuntimeException('ตรวจสอบชุดเอกสารก่อนลบไม่สำเร็จ');
+        $set = sqlsrv_fetch_array($setStmt, SQLSRV_FETCH_ASSOC);
+        sqlsrv_free_stmt($setStmt);
+        if (!$set) throw new DomainException('ไม่พบชุดเอกสารหรือไม่มีสิทธิ์ลบ');
+
+        $stmt = sqlsrv_query($db, 'DELETE dbo.DOCS_MERGED_PDF WHERE set_id=?', [$setId]);
+        if (!$stmt) throw new RuntimeException('ลบข้อมูล PDF ที่รวมไว้ไม่สำเร็จ');
+        sqlsrv_free_stmt($stmt);
+
+        $stmt = sqlsrv_query(
+            $db,
+            'DELETE dbo.DOCS_SET WHERE set_id=? AND (?=1 OR created_by=?)',
+            [$setId, ...$scope]
+        );
+        if (!$stmt) throw new RuntimeException('ลบชุดเอกสารไม่สำเร็จ');
+        $deleted = sqlsrv_rows_affected($stmt);
+        sqlsrv_free_stmt($stmt);
+        if ($deleted !== 1) throw new DomainException('ไม่พบชุดเอกสารหรือไม่มีสิทธิ์ลบ');
+
+        if (!sqlsrv_commit($db)) throw new RuntimeException('ยืนยันการลบชุดเอกสารไม่สำเร็จ');
+    } catch (Throwable $e) {
+        sqlsrv_rollback($db);
+        throw $e;
+    }
+}
+
 try {
     $db=Database::connect('docs');
     if ($_SERVER['REQUEST_METHOD']==='POST') {
         if (!safeCmp((string)($_SESSION['app_csrf']??''),(string)($_SERVER['HTTP_X_CSRF_TOKEN']??'')) || empty($_SESSION['app_csrf'])) throw new RuntimeException('กรุณาเข้าสู่ระบบใหม่');
         $data=json_decode(file_get_contents('php://input'),true);
+        if (!is_array($data)) throw new InvalidArgumentException('ข้อมูลคำขอไม่ถูกต้อง');
+        if (($data['action'] ?? '') === 'delete') {
+            $setId = filter_var($data['set_id'] ?? null, FILTER_VALIDATE_INT);
+            if ($setId === false || $setId < 1) throw new InvalidArgumentException('เลขชุดเอกสารไม่ถูกต้อง');
+            deleteDocumentSet($db, (int) $setId);
+            echo json_encode(['success'=>true,'set_id'=>(int)$setId], JSON_UNESCAPED_UNICODE);
+            sqlsrv_close($db);
+            exit;
+        }
         $name=trim((string)($data['name']??''));
         $raw=$data['ids']??[];
         if ($name==='' || mb_strlen($name)>250 || !is_array($raw) || count($raw)<1 || count($raw)>200) throw new RuntimeException('ระบุชื่อชุดและเลือกเอกสาร 1–200 รายการ');

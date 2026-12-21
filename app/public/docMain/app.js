@@ -2970,6 +2970,33 @@
       result.sets.forEach(set => {
         const details = target.querySelector(`details[data-set-id="${Number(set.set_id)}"]`);
         if (!details) return;
+        const summary = details.querySelector('summary');
+        const deleteButton = document.createElement('button');
+        deleteButton.type = 'button';
+        deleteButton.className = 'btn btn-danger btn-sm';
+        deleteButton.textContent = 'ลบรายการ';
+        deleteButton.style.cssText = 'margin-left:8px;vertical-align:middle';
+        deleteButton.addEventListener('click', async event => {
+          event.preventDefault();
+          event.stopPropagation();
+          if (!window.confirm(`ยืนยันลบชุดเอกสาร “${set.set_name}” พร้อม PDF ที่รวมไว้ทั้งหมดหรือไม่? ลิงก์แชร์จะใช้ไม่ได้ แต่เอกสารต้นฉบับจะไม่ถูกลบ`)) return;
+          deleteButton.disabled = true;
+          try {
+            const response = await fetch('document-sets.php', {
+              method: 'POST',
+              credentials: 'same-origin',
+              headers: {'Content-Type': 'application/json', 'X-CSRF-Token': wfCsrf},
+              body: JSON.stringify({action: 'delete', set_id: Number(set.set_id)})
+            });
+            const result = await response.json();
+            if (!response.ok || !result.success) throw new Error(result.message || 'ลบชุดเอกสารไม่สำเร็จ');
+            await loadDocumentSets();
+          } catch (error) {
+            deleteButton.disabled = false;
+            window.alert(`ลบชุดเอกสารไม่สำเร็จ: ${error.message}`);
+          }
+        });
+        if (summary) summary.append(deleteButton);
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'btn btn-primary';
