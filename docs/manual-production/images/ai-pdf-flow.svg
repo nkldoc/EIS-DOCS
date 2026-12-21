@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="330" viewBox="0 0 960 330" role="img" aria-labelledby="title desc">
+  <title id="title">ขั้นตอนใช้งานผู้ช่วยตรวจเอกสาร PDF</title>
+  <desc id="desc">เปิดเอกสาร ตรวจสิทธิ์ กดถาม AI หรือสรุป ยืนยันอีเมลถ้าส่งสรุป ตรวจคำตอบและส่งต่อได้เฉพาะเมื่อยืนยัน</desc>
+  <rect width="960" height="330" rx="18" fill="#f4f8f6"/>
+  <text x="480" y="38" text-anchor="middle" font-family="Tahoma,Arial,sans-serif" font-size="22" font-weight="700" fill="#174d45">ผู้ช่วยตรวจเอกสาร PDF</text>
+  <g font-family="Tahoma,Arial,sans-serif" font-size="14">
+    <rect x="35" y="75" width="180" height="118" rx="12" fill="#fff" stroke="#b8d1c7" stroke-width="2"/>
+    <text x="125" y="104" text-anchor="middle" font-weight="700" fill="#174d45">1. เปิดเอกสาร</text>
+    <text x="125" y="132" text-anchor="middle" fill="#637b73">จากหน้ารายละเอียด</text>
+    <text x="125" y="155" text-anchor="middle" fill="#637b73">หรือหน้าตรวจเอกสาร</text>
+    <rect x="270" y="75" width="180" height="118" rx="12" fill="#fff" stroke="#b8d1c7" stroke-width="2"/>
+    <text x="360" y="104" text-anchor="middle" font-weight="700" fill="#174d45">2. ตรวจสิทธิ์</text>
+    <text x="360" y="132" text-anchor="middle" fill="#637b73">ระบบโหลด PDF</text>
+    <text x="360" y="155" text-anchor="middle" fill="#637b73">เฉพาะเอกสารที่มีสิทธิ์</text>
+    <rect x="505" y="75" width="180" height="118" rx="12" fill="#fff" stroke="#b8d1c7" stroke-width="2"/>
+    <text x="595" y="104" text-anchor="middle" font-weight="700" fill="#174d45">3. เลือกคำสั่ง</text>
+    <text x="595" y="132" text-anchor="middle" fill="#637b73">ถาม AI หรือสรุป</text>
+    <text x="595" y="155" text-anchor="middle" fill="#637b73">จุดที่ต้องแก้ไข</text>
+    <rect x="740" y="75" width="180" height="118" rx="12" fill="#fff" stroke="#2373ce" stroke-width="2"/>
+    <text x="830" y="104" text-anchor="middle" font-weight="700" fill="#174d45">4. ตรวจคำตอบ</text>
+    <text x="830" y="132" text-anchor="middle" fill="#637b73">ระบุหน้าและหลักฐาน</text>
+    <text x="830" y="155" text-anchor="middle" fill="#637b73">แต่ไม่เป็นการอนุมัติ</text>
+  </g>
+  <path d="M215 134H270M450 134H505M685 134H740" stroke="#89a99b" stroke-width="4" stroke-dasharray="9 6"/>
+  <rect x="205" y="225" width="550" height="74" rx="12" fill="#edf6f2" stroke="#006b5b" stroke-width="2"/>
+  <text x="480" y="254" text-anchor="middle" font-family="Tahoma,Arial,sans-serif" font-size="16" font-weight="700" fill="#174d45">ต้องการส่งสรุปทางอีเมล?</text>
+  <text x="480" y="280" text-anchor="middle" font-family="Tahoma,Arial,sans-serif" font-size="13" fill="#637b73">บันทึกอีเมลในโปรไฟล์ → ขอ OTP 6 หลัก → ยืนยันภายใน 10 นาที → ส่งสรุปภายใน 30 นาที</text>
+</svg>

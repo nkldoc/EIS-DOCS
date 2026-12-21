@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="310" viewBox="0 0 960 310" role="img" aria-labelledby="title desc">
+  <title id="title">ข้อมูลที่ควรและไม่ควรส่งให้ AI</title>
+  <desc id="desc">สามารถส่งข้อความหรือคำถามทั่วไป แต่ห้ามส่ง PIN รหัสผ่าน ข้อมูลส่วนบุคคลหรือข้อมูลจัดซื้อที่เป็นความลับ</desc>
+  <rect width="960" height="310" rx="18" fill="#fff"/>
+  <text x="480" y="38" text-anchor="middle" font-family="Tahoma,Arial,sans-serif" font-size="22" font-weight="700" fill="#174d45">ความปลอดภัยในการใช้ AI</text>
+  <rect x="35" y="72" width="420" height="198" rx="14" fill="#edf8f1" stroke="#73a88d" stroke-width="2"/>
+  <circle cx="78" cy="112" r="20" fill="#2a7d55"/><text x="78" y="120" text-anchor="middle" font-family="Arial" font-size="20" fill="#fff">✓</text>
+  <text x="110" y="118" font-family="Tahoma,Arial" font-size="18" font-weight="700" fill="#174d45">ควรใช้</text>
+  <g font-family="Tahoma,Arial" font-size="14" fill="#4e685f">
+    <text x="65" y="154">• ร่างอีเมลทักท้วงหรือขอข้อมูลเพิ่ม</text>
+    <text x="65" y="182">• สรุปคำถามเป็นประเด็นที่ดำเนินการได้</text>
+    <text x="65" y="210">• ปรับภาษาให้ทางการและชัดเจน</text>
+    <text x="65" y="238">• ตรวจจุดแก้ไขใน PDF ที่เปิดอ่านได้และมีสิทธิ์</text>
+  </g>
+  <rect x="505" y="72" width="420" height="198" rx="14" fill="#fff4f2" stroke="#d66a61" stroke-width="2"/>
+  <circle cx="548" cy="112" r="20" fill="#c0392b"/><text x="548" y="120" text-anchor="middle" font-family="Arial" font-size="20" fill="#fff">!</text>
+  <text x="580" y="118" font-family="Tahoma,Arial" font-size="18" font-weight="700" fill="#174d45">ห้ามส่ง</text>
+  <g font-family="Tahoma,Arial" font-size="14" fill="#694d49">
+    <text x="535" y="154">• PIN, รหัสผ่าน หรือโทเคน</text>
+    <text x="535" y="182">• ข้อมูลบัตรประชาชน ที่อยู่ หรือข้อมูลบุคคลส่วนตัว</text>
+    <text x="535" y="210">• ราคา/เงื่อนไขจัดซื้อที่เป็นความลับไม่จำเป็นต่อคำถาม</text>
+    <text x="535" y="238">• คำสั่งให้ AI ลงนามอนุมัติหรือแก้ Workflow</text>
+  </g>
+</svg>

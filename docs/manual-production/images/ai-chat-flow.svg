@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="280" viewBox="0 0 960 280" role="img" aria-labelledby="title desc">
+  <title id="title">ขั้นตอนใช้งานแชท AI</title>
+  <desc id="desc">เข้าระบบ เลือกแชท AI พิมพ์คำถาม เลือกตัวอย่าง ส่งข้อความ และตรวจคำตอบ</desc>
+  <rect width="960" height="280" rx="18" fill="#fff"/>
+  <text x="480" y="38" text-anchor="middle" font-family="Tahoma,Arial,sans-serif" font-size="22" font-weight="700" fill="#174d45">ขั้นตอนใช้งานแชท AI</text>
+  <g font-family="Tahoma,Arial,sans-serif">
+    <g transform="translate(30 72)">
+      <circle cx="58" cy="58" r="46" fill="#006b5b"/><text x="58" y="67" text-anchor="middle" font-size="28" fill="#fff">1</text>
+      <text x="58" y="122" text-anchor="middle" font-size="15" font-weight="700" fill="#174d45">เข้าเมนู</text><text x="58" y="143" text-anchor="middle" font-size="12" fill="#637b73">ลงชื่อบัญชี</text>
+    </g>
+    <g transform="translate(215 72)">
+      <circle cx="58" cy="58" r="46" fill="#2373ce"/><text x="58" y="67" text-anchor="middle" font-size="28" fill="#fff">2</text>
+      <text x="58" y="122" text-anchor="middle" font-size="15" font-weight="700" fill="#174d45">เลือกโหมด</text><text x="58" y="143" text-anchor="middle" font-size="12" fill="#637b73">กด “แชท AI”</text>
+    </g>
+    <g transform="translate(400 72)">
+      <circle cx="58" cy="58" r="46" fill="#7a5af8"/><text x="58" y="67" text-anchor="middle" font-size="28" fill="#fff">3</text>
+      <text x="58" y="122" text-anchor="middle" font-size="15" font-weight="700" fill="#174d45">พิมพ์คำถาม</text><text x="58" y="143" text-anchor="middle" font-size="12" fill="#637b73">ไม่เกิน 2,000 ตัวอักษร</text>
+    </g>
+    <g transform="translate(585 72)">
+      <circle cx="58" cy="58" r="46" fill="#d97706"/><text x="58" y="67" text-anchor="middle" font-size="28" fill="#fff">4</text>
+      <text x="58" y="122" text-anchor="middle" font-size="15" font-weight="700" fill="#174d45">ส่งข้อความ</text><text x="58" y="143" text-anchor="middle" font-size="12" fill="#637b73">กดปุ่มส่ง</text>
+    </g>
+    <g transform="translate(770 72)">
+      <circle cx="58" cy="58" r="46" fill="#174d45"/><text x="58" y="67" text-anchor="middle" font-size="28" fill="#fff">5</text>
+      <text x="58" y="122" text-anchor="middle" font-size="15" font-weight="700" fill="#174d45">ตรวจทาน</text><text x="58" y="143" text-anchor="middle" font-size="12" fill="#637b73">แก้คำถามต่อได้</text>
+    </g>
+  </g>
+  <path d="M135 130H215M320 130H400M505 130H585M690 130H770" stroke="#b8c9c1" stroke-width="4" stroke-dasharray="10 7"/>
+  <rect x="160" y="235" width="640" height="32" rx="16" fill="#edf6f2"/>
+  <text x="480" y="256" text-anchor="middle" font-family="Tahoma,Arial,sans-serif" font-size="12" fill="#637b73">จำบริบท 4 คู่ถามตอบล่าสุดภายใน 1 ชั่วโมง • ไม่บันทึกลงฐานข้อมูล</text>
+</svg>

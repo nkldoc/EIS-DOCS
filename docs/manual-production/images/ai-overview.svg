@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="300" viewBox="0 0 960 300" role="img" aria-labelledby="title desc">
+  <title id="title">ภาพรวมระบบ AI ของ EIS-DOCS</title>
+  <desc id="desc">แยกการใช้แชทข้อความกับการตรวจเอกสาร PDF และการส่งข้อมูลไป Gemini</desc>
+  <rect width="960" height="300" rx="18" fill="#f4f8f6"/>
+  <text x="480" y="38" text-anchor="middle" font-family="Tahoma,Arial,sans-serif" font-size="23" font-weight="700" fill="#174d45">ใช้ AI ใน EIS-DOCS ให้ตรงงาน</text>
+  <rect x="35" y="74" width="260" height="170" rx="14" fill="#fff" stroke="#b8d1c7" stroke-width="2"/>
+  <circle cx="165" cy="112" r="24" fill="#006b5b"/>
+  <text x="165" y="120" text-anchor="middle" font-family="Arial,sans-serif" font-size="24" fill="#fff">A</text>
+  <text x="165" y="158" text-anchor="middle" font-family="Tahoma,Arial,sans-serif" font-size="18" font-weight="700" fill="#174d45">แชท AI</text>
+  <text x="165" y="188" text-anchor="middle" font-family="Tahoma,Arial,sans-serif" font-size="14" fill="#4e685f">ร่างอีเมล • สรุปข้อความ</text>
+  <text x="165" y="211" text-anchor="middle" font-family="Tahoma,Arial,sans-serif" font-size="14" fill="#4e685f">ปรับภาษาไทยทางการ</text>
+  <rect x="350" y="74" width="260" height="170" rx="14" fill="#fff" stroke="#b8d1c7" stroke-width="2"/>
+  <circle cx="480" cy="112" r="24" fill="#2373ce"/>
+  <text x="480" y="120" text-anchor="middle" font-family="Arial,sans-serif" font-size="24" fill="#fff">P</text>
+  <text x="480" y="158" text-anchor="middle" font-family="Tahoma,Arial,sans-serif" font-size="18" font-weight="700" fill="#174d45">ผู้ช่วย PDF</text>
+  <text x="480" y="188" text-anchor="middle" font-family="Tahoma,Arial,sans-serif" font-size="14" fill="#4e685f">ถามคำถาม • สรุปจุดแก้ไข</text>
+  <text x="480" y="211" text-anchor="middle" font-family="Tahoma,Arial,sans-serif" font-size="14" fill="#4e685f">ส่งสรุปยืนยันอีเมล</text>
+  <rect x="665" y="74" width="260" height="170" rx="14" fill="#edf6f2" stroke="#006b5b" stroke-width="2"/>
+  <circle cx="795" cy="112" r="24" fill="#174d45"/>
+  <text x="795" y="120" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#fff">G</text>
+  <text x="795" y="158" text-anchor="middle" font-family="Tahoma,Arial,sans-serif" font-size="18" font-weight="700" fill="#174d45">Gemini</text>
+  <text x="795" y="188" text-anchor="middle" font-family="Tahoma,Arial,sans-serif" font-size="14" fill="#4e685f">ประมวลผลผ่านบริการภายนอก</text>
+  <text x="795" y="211" text-anchor="middle" font-family="Tahoma,Arial,sans-serif" font-size="14" fill="#c0392b">ต้องตรวจทานคำตอบทุกครั้ง</text>
+  <path d="M295 159H350M610 159H665" stroke="#89a99b" stroke-width="3" stroke-dasharray="8 6"/>
+  <text x="480" y="272" text-anchor="middle" font-family="Tahoma,Arial,sans-serif" font-size="13" fill="#637b73">AI ช่วยอธิบายและตรวจเบื้องต้น แต่ไม่อนุมัติเอกสาร ไม่แก้ระบบ และไม่เปลี่ยน Workflow</text>
+</svg>

@@ -16,7 +16,7 @@ body{font-family:Tahoma,Arial,sans-serif;color:#203047;background:#f4f7fb;margin
 <body>
 <header><h1>คู่มือ EIS-DOCS</h1><div>ระบบสนับสนุนเอกสารและลงนาม</div></header>
 <main>
-<nav aria-label="สารบัญ"><a href="#create">จัดทำเอกสาร</a><a href="#list">หน้าเอกสาร</a><a href="#pending">เอกสารที่รอเซ็น</a><a href="#pin">PIN และการติดตาม</a><button type="button" onclick="print()">พิมพ์คู่มือ</button></nav>
+<nav aria-label="สารบัญ"><a href="#create">จัดทำเอกสาร</a><a href="#update">อัปเดตเอกสาร</a><a href="#list">หน้าเอกสาร</a><a href="#pending">เอกสารที่รอเซ็น</a><a href="#pin">PIN และการติดตาม</a><button type="button" onclick="print()">พิมพ์คู่มือ</button></nav>
 <section class="card" id="create">
 <h2>1. จัดทำเอกสาร</h2>
 <p>เลือกเมนู <strong>จัดทำเอกสาร</strong> ทางซ้าย หน้าจอ <strong>PR Document — Signature Template Setup</strong> แบ่งงานเป็น 4 ขั้น: ข้อมูลหลัก → กลุ่มผู้ลงนาม → วางตำแหน่ง → บันทึก ใช้ปุ่ม <strong>ถัดไป</strong> และ <strong>ย้อนกลับ</strong> ด้านล่างเพื่อเปลี่ยนขั้น</p>
@@ -31,6 +31,14 @@ body{font-family:Tahoma,Arial,sans-serif;color:#203047;background:#f4f7fb;margin
 <li>เลือกสถานะ Template: <strong>Draft</strong>, <strong>Active</strong> หรือ <strong>Inactive</strong> ให้ตรงกับการใช้งาน</li>
 <li>ในหัวข้อ <strong>การทำเอกสารจัดซื้อ</strong> เลือกหัวข้อเอกสารที่ต้องจัดทำ ตรวจจำนวนรายการและเลขหน้า หากมีชุดเดิมให้เลือก <strong>ชุด Template ของฉัน / หน่วยงาน</strong> แล้วตรวจหัวข้ออีกครั้ง สามารถบันทึกเป็นชุดใหม่หรืออัปเดตชุดเดิมตามสิทธิ์</li>
 </ol>
+<h3 id="update">อัปเดตเอกสารที่บันทึกไว้</h3>
+<ol>
+<li>ที่ส่วน <strong>ข้อมูลที่บันทึกใน EIS_DOCS</strong> เลือกเอกสารที่ต้องแก้ไขจากรายการที่มีอยู่ หรือกด <strong>＋ ใหม่</strong> หากต้องการสร้างรายการแยกใหม่</li>
+<li>ตรวจจำนวนหน้าและสถานะ Template ว่ายังคงตรงกับเอกสารฉบับปัจจุบัน จากนั้นแก้เลขเอกสาร ชื่อเอกสาร รายละเอียด หัวข้อจัดซื้อ หรือข้อมูลผู้ลงนามตามที่หน้าจออนุญาต</li>
+<li>กดปุ่มอัปเดตหรือบันทึกของหน้าจอ แล้วรอข้อความยืนยัน ห้ามออกจากหน้าขณะระบบกำลังสร้างหรืออัปเดต PDF</li>
+</ol>
+<img class="guide-image" src="guide-update-document.png" alt="ตัวอย่างหน้าจอเลือกข้อมูลและแก้ไขเอกสารในหน้าจัดทำเอกสาร">
+<p class="guide-caption">ตัวอย่างหน้าจอ <strong>ข้อมูลที่บันทึกใน EIS_DOCS</strong> สำหรับเลือกเอกสารเดิมก่อนอัปเดต ตรวจขั้นตอน 1 ถึง 4 และตำแหน่งลายเซ็นอีกครั้งหลังมีการแก้ไข</p>
 <h3>ขั้นที่ 2 กลุ่มผู้ลงนาม</h3>
 <ol>
 <li>ค้นหาชื่อกลุ่มผู้ลงนาม เลือกจากรายการ แล้วกด <strong>+ เลือกกลุ่ม</strong> หรือกรอกชื่อเพื่อ <strong>+ สร้างกลุ่มใหม่</strong> โดยกำหนดการมองเห็นเฉพาะตัว หน่วยงาน หรือทั้งหมด</li>
