@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="360" viewBox="0 0 1000 360" role="img" aria-labelledby="title desc">
+  <title id="title">เตรียมภาพลายเซ็น</title>
+  <desc id="desc">วาดลายเซ็นหรือเลือกภาพ PNG JPEG ของตนเอง พร้อมคำเตือนว่าบันทึกภาพยังไม่ใช่การลงนาม</desc>
+  <rect width="1000" height="360" rx="18" fill="#f3f7fb"/>
+  <rect x="22" y="20" width="956" height="50" rx="10" fill="#1766bd"/>
+  <text x="48" y="53" font-family="Tahoma,Arial" font-size="21" font-weight="700" fill="#fff">3.3 เซ็นเอกสาร · เตรียมลายเซ็นของตนเอง</text>
+  <rect x="42" y="91" width="555" height="224" rx="12" fill="#fff" stroke="#cfdae7" stroke-width="2"/>
+  <text x="67" y="122" font-family="Tahoma,Arial" font-size="15" font-weight="700" fill="#203047">วาดด้วยเมาส์หรือปลายนิ้ว</text>
+  <rect x="67" y="143" width="505" height="132" rx="8" fill="#fffdf8" stroke="#b8aa91" stroke-width="2"/>
+  <path d="M111 239c29-59 39 23 68-27 18-31 28 34 44-1 14-35 22 51 39 10 16-39 28 16 45-16 12-21 20 21 38 3 17-17 30-26 43-4" fill="none" stroke="#172b4d" stroke-width="4" stroke-linecap="round"/>
+  <path d="M96 260H541" stroke="#9ca9b9" stroke-width="1.5" stroke-dasharray="5 5"/>
+  <text x="67" y="298" font-family="Tahoma,Arial" font-size="11" fill="#637b73">ล้างแล้ววาดใหม่ได้ หากเส้นไม่ชัด</text>
+  <rect x="625" y="91" width="333" height="224" rx="12" fill="#fff" stroke="#cfdae7" stroke-width="2"/>
+  <text x="650" y="122" font-family="Tahoma,Arial" font-size="15" font-weight="700" fill="#203047">หรือเลือกภาพลายเซ็น</text>
+  <rect x="650" y="142" width="282" height="35" rx="6" fill="#eef5ff" stroke="#9bbbe0"/>
+  <text x="791" y="165" text-anchor="middle" font-family="Tahoma,Arial" font-size="12" fill="#145b9e">เลือกไฟล์ PNG / JPEG</text>
+  <rect x="650" y="190" width="282" height="35" rx="6" fill="#f7f9fc" stroke="#cbd7e5"/>
+  <text x="791" y="213" text-anchor="middle" font-family="Tahoma,Arial" font-size="12" fill="#52657a">บันทึกเป็น PNG · เก็บภาพเท่านั้น</text>
+  <rect x="650" y="239" width="282" height="50" rx="7" fill="#fff4e5"/>
+  <text x="791" y="260" text-anchor="middle" font-family="Tahoma,Arial" font-size="12" font-weight="700" fill="#885c16">บันทึกภาพ ≠ ลงนาม</text>
+  <text x="791" y="279" text-anchor="middle" font-family="Tahoma,Arial" font-size="10" fill="#52657a">ต้องตรวจ PDF และยืนยันผลใน Workflow</text>
+  <text x="500" y="340" text-anchor="middle" font-family="Tahoma,Arial" font-size="12" font-weight="700" fill="#a33a32">ใช้เฉพาะภาพลายเซ็นของเจ้าของบัญชี ห้ามใช้หรือส่งต่อภาพของผู้อื่น</text>
+</svg>

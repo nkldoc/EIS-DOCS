@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="380" viewBox="0 0 1000 380" role="img" aria-labelledby="title desc">
+  <title id="title">ผลตรวจและการลงนาม</title>
+  <desc id="desc">ผู้ตรวจเลือกผ่าน ผู้ลงนามเลือกผ่านและยืนยัน PIN หรือเลือกไม่ผ่านพร้อมเหตุผลเพื่อส่งกลับ WF1</desc>
+  <rect width="1000" height="380" rx="18" fill="#f3f7fb"/>
+  <rect x="22" y="20" width="956" height="50" rx="10" fill="#1766bd"/>
+  <text x="48" y="53" font-family="Tahoma,Arial" font-size="21" font-weight="700" fill="#fff">เลือกผลตามสิทธิ์และสิ่งที่ตรวจพบ</text>
+  <rect x="350" y="89" width="300" height="52" rx="11" fill="#fff" stroke="#cfdae7" stroke-width="2"/>
+  <text x="500" y="111" text-anchor="middle" font-family="Tahoma,Arial" font-size="13" font-weight="700" fill="#203047">ตรวจ PDF และพรีวิวครบแล้ว</text>
+  <text x="500" y="129" text-anchor="middle" font-family="Tahoma,Arial" font-size="10" fill="#637b73">เลือกผลให้ตรงกับบทบาท</text>
+  <path d="M500 141V164M500 164H270V180M500 164H730V180" fill="none" stroke="#89a99b" stroke-width="3"/>
+  <path d="M270 164V180" fill="none" stroke="#89a99b" stroke-width="3" marker-end="url(#arrow)"/>
+  <path d="M730 164V180" fill="none" stroke="#89a99b" stroke-width="3" marker-end="url(#arrow)"/>
+  <rect x="55" y="184" width="430" height="135" rx="12" fill="#edf8f1" stroke="#72a987" stroke-width="2"/>
+  <text x="270" y="211" text-anchor="middle" font-family="Tahoma,Arial" font-size="15" font-weight="700" fill="#286346">ผ่าน</text>
+  <text x="80" y="240" font-family="Tahoma,Arial" font-size="12" fill="#52657a">ผู้ตรวจสอบอย่างเดียว → กด “ผ่าน”</text>
+  <text x="80" y="266" font-family="Tahoma,Arial" font-size="12" fill="#52657a">ผู้มีสิทธิ์ลงนาม → “ผ่านและลงนาม”</text>
+  <text x="80" y="293" font-family="Tahoma,Arial" font-size="12" font-weight="700" fill="#286346">ยืนยัน PIN 6 หลัก และรอผลสำเร็จ</text>
+  <rect x="515" y="184" width="430" height="135" rx="12" fill="#fff4f2" stroke="#d9857c" stroke-width="2"/>
+  <text x="730" y="211" text-anchor="middle" font-family="Tahoma,Arial" font-size="15" font-weight="700" fill="#a33a32">ไม่ผ่าน</text>
+  <text x="541" y="240" font-family="Tahoma,Arial" font-size="12" fill="#694d49">ระบุเหตุผลและสิ่งที่ต้องแก้ (จำเป็น)</text>
+  <text x="541" y="266" font-family="Tahoma,Arial" font-size="12" fill="#694d49">ระบุหน้า/รายการให้ชัด เพิ่ม Mark ได้</text>
+  <text x="541" y="293" font-family="Tahoma,Arial" font-size="12" font-weight="700" fill="#a33a32">กด “ไม่ผ่าน — ส่งกลับ WF1”</text>
+  <text x="500" y="351" text-anchor="middle" font-family="Tahoma,Arial" font-size="11" font-weight="700" fill="#145b9e">รอผล → โหลดคิวใหม่ → ตรวจสถานะและ PDF ฉบับล่าสุด</text>
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#89a99b"/></marker></defs>
+</svg>

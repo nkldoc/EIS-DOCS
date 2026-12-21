@@ -10,7 +10,7 @@ Auth::requireLogin();
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>คู่มือ EIS-DOCS</title>
 <style>
-body{font-family:Tahoma,Arial,sans-serif;color:#203047;background:#f4f7fb;margin:0;line-height:1.75}header{background:#1766bd;color:white;padding:22px max(20px,calc((100vw - 960px)/2))}header h1{margin:0}main{max-width:960px;margin:24px auto;padding:0 18px 48px}nav,.card{background:white;border:1px solid #dce5ef;border-radius:12px;padding:20px;margin-bottom:18px}nav a{display:inline-block;margin:4px 18px 4px 0;color:#1260ad}h2{color:#145b9e;margin-top:0}a{color:#1260ad}li{margin:5px 0}.note{background:#eef5ff;padding:12px;border-radius:8px}.guide-image{display:block;width:100%;max-width:900px;height:auto;border:1px solid #dce5ef;border-radius:8px;margin:16px auto}.guide-caption{font-size:13px;color:#52657a}.step-tip{background:#f1f7fc;border-left:4px solid #1766bd;padding:10px 14px;margin:12px 0;border-radius:5px}.step-result{background:#edf8f1;border-left:4px solid #2a7d55;padding:10px 14px;margin:12px 0;border-radius:5px}.ai-guide-frame{display:block;width:100%;height:720px;border:1px solid #dce5ef;border-radius:10px;background:white;margin-top:14px}button{background:#1766bd;color:white;border:0;border-radius:7px;padding:9px 15px;cursor:pointer}@media print{header{background:white;color:#203047}nav,button,.ai-guide-frame{display:none}body{background:white}.card{border:0;break-inside:avoid}}
+body{font-family:Tahoma,Arial,sans-serif;color:#203047;background:#f4f7fb;margin:0;line-height:1.75}header{background:#1766bd;color:white;padding:22px max(20px,calc((100vw - 960px)/2))}header h1{margin:0}main{max-width:960px;margin:24px auto;padding:0 18px 48px}nav,.card{background:white;border:1px solid #dce5ef;border-radius:12px;padding:20px;margin-bottom:18px}nav a{display:inline-block;margin:4px 18px 4px 0;color:#1260ad}h2{color:#145b9e;margin-top:0}a{color:#1260ad}li{margin:5px 0}.note{background:#eef5ff;padding:12px;border-radius:8px}.guide-image{display:block;width:100%;max-width:900px;height:auto;border:1px solid #dce5ef;border-radius:8px;margin:16px auto}.guide-caption{font-size:13px;color:#52657a}.step-tip{background:#f1f7fc;border-left:4px solid #1766bd;padding:10px 14px;margin:12px 0;border-radius:5px}.step-result{background:#edf8f1;border-left:4px solid #2a7d55;padding:10px 14px;margin:12px 0;border-radius:5px}.ai-guide-frame{display:block;width:100%;height:720px;border:1px solid #dce5ef;border-radius:10px;background:white;margin-top:14px}button{background:#1766bd;color:white;border:0;border-radius:7px;padding:9px 15px;cursor:pointer}@media print{header{background:white;color:#203047}nav,button,.ai-guide-frame{display:none}body{background:white}.card{border:0;break-inside:avoid}#pending{break-inside:auto}#pending h3{break-after:avoid}#pending .guide-image,#pending li{break-inside:avoid}}
 </style>
 <link rel="stylesheet" href="ui-typography.css?v=20261216-1"></head>
 <body>
@@ -73,7 +73,54 @@ body{font-family:Tahoma,Arial,sans-serif;color:#203047;background:#f4f7fb;margin
 <p class="note">เมนูจัดทำเอกสารแสดงตามสิทธิ์ของหน่วยงานหรือผู้ดูแลระบบ ควรตรวจ PDF ต้นฉบับ ลำดับผู้ลงนาม และตำแหน่งทุกครั้งก่อนบันทึก</p>
 </section>
 <section class="card" id="list"><h2>2. หน้าเอกสาร</h2><p>ใช้ค้นหาเอกสาร ดูสถานะ ผู้ดำเนินการปัจจุบัน และรายการที่เสร็จแล้ว กด <strong>ดูรายละเอียด</strong> เพื่อตรวจเส้นทางเอกสาร เมื่อดำเนินการครบแล้วให้ใช้ปุ่ม <strong>ดู PDF ที่ลงนาม</strong> หากปรากฏ</p></section>
-<section class="card" id="pending"><h2>3. เอกสารที่รอเซ็น</h2><ol><li>เปิดแท็บ <strong>3.1 เอกสารที่รอเซ็น</strong> แล้วค้นหาด้วยเลขที่เอกสาร ชื่อรายการ หรือผู้ขอซื้อ</li><li>ใช้ตัวกรองชนิดเอกสาร และกด <strong>โหลดข้อมูลใหม่</strong> เมื่อรายการยังไม่ปรากฏ</li><li>เลือกรายการ เปิดรายละเอียดและ PDF แล้วตรวจเนื้อหาก่อนดำเนินการตามสิทธิ์ที่แสดง</li><li>หากข้อมูลไม่ถูกต้อง ให้ทักท้วงหรือส่งกลับพร้อมเหตุผลตามปุ่มบนหน้าจอ</li></ol><p>แท็บ <strong>3.2 เอกสารที่ต้องตรวจสอบ</strong> และ <strong>3.3 เซ็นเอกสาร</strong> จะเปิดใช้งานตามรายการและขั้นตอนที่เลือก</p></section>
+<section class="card" id="pending">
+<h2>3. เอกสารที่รอเซ็น: ตรวจและลงนามแบบละเอียด</h2>
+<p>การตรวจเอกสารและการลงนามเป็นคนละหน้าที่ ปุ่มและแท็บที่เห็นขึ้นกับบทบาทของบัญชีและลำดับ Workflow ปัจจุบัน ให้ตรวจเอกสารฉบับล่าสุดก่อนส่งผลทุกครั้ง</p>
+<h3>3.1 เลือกงานและตรวจ PDF</h3>
+<img class="guide-image" src="guide-review-flow.svg" alt="ขั้นตอนเลือกงาน ตรวจ PDF ทำ Mark และเลือกผ่านหรือส่งกลับตามสิทธิ์">
+<p class="guide-caption">ภาพประกอบ: ตรวจเนื้อหาและรายการแก้ไขก่อนเลือกผลใน Workflow</p>
+<ol>
+<li>เปิดแท็บ <strong>3.1 เอกสารที่รอเซ็น</strong> แล้วค้นหาด้วยเลขที่เอกสาร ชื่อรายการ หรือผู้ขอซื้อ ใช้ตัวกรองชนิดเอกสารและกด <strong>โหลดข้อมูลใหม่</strong> หากรายการยังไม่ปรากฏ</li>
+<li>เลือกรายการของตน ตรวจเลขที่/ชื่อเอกสารและผู้ดำเนินการปัจจุบัน จากนั้นเปิดแท็บ <strong>3.2 เอกสารที่ต้องตรวจสอบ</strong></li>
+<li>อ่าน PDF ทุกหน้าที่เกี่ยวข้อง ใช้ปุ่มหน้าก่อน/หน้าถัดไป ช่องเลขหน้า หรือ Bookmark และซูมเข้าเพื่อเทียบชื่อ วันที่ ตัวเลข ยอดเงิน และเอกสารแนบ</li>
+<li>หากพบจุดผิด ให้เลือกหน้าที่ถูกต้อง กด <strong>Mark</strong> ทำเครื่องหมาย เลือก Bookmark ที่เกี่ยวข้อง และเขียนคำอธิบายให้ระบุสิ่งที่ต้องแก้ ตรวจรายการที่เพิ่มแล้วก่อนส่งผล</li>
+<li>หากใช้ AI ช่วยตรวจ ให้เทียบข้อสังเกตกับ PDF ด้วยตนเอง AI ไม่อนุมัติ ไม่ลงนาม และไม่เปลี่ยนสถานะ Workflow แทนผู้ใช้</li>
+</ol>
+<h3>3.2 เตรียมภาพลายเซ็นของตนเอง</h3>
+<img class="guide-image" src="guide-signature-capture.svg" alt="พื้นที่วาดลายเซ็น ปุ่มเลือกภาพ PNG หรือ JPEG และปุ่มบันทึกภาพเป็น PNG">
+<p class="guide-caption">ภาพประกอบ: วาดด้วยเมาส์/สัมผัส หรือเลือกไฟล์ภาพลายเซ็นของเจ้าของบัญชี</p>
+<ol>
+<li>ผู้ตรวจสอบอย่างเดียวไม่มีพื้นที่เซ็นและไม่ต้องสร้างภาพลายเซ็น ส่วนผู้มีสิทธิ์ลงนามให้เปิดแท็บ <strong>3.3 เซ็นเอกสาร</strong> หลังเลือกเอกสารและตรวจ PDF แล้ว</li>
+<li>วาดลายเซ็นด้วยเมาส์หรือปลายนิ้ว เลือกหัวปากกา ขนาด และสีตามต้องการ หากภาพไม่ชัดให้กดล้างแล้ววาดใหม่</li>
+<li>หากใช้ภาพที่เตรียมไว้ ให้กดเลือกไฟล์และเลือกภาพ <strong>PNG หรือ JPEG</strong> ที่คมชัด มีเฉพาะลายเซ็นของตน และไม่บังข้อความอื่น</li>
+<li>ปุ่ม <strong>บันทึกเป็น PNG</strong> ใช้เก็บไฟล์ภาพลงเครื่องเท่านั้น ยังไม่ใช่การลงนามและไม่ส่งผลใน Workflow ห้ามใช้หรือส่งต่อภาพลายเซ็นของผู้อื่น</li>
+</ol>
+<h3>3.3 ตรวจพรีวิวกล่องลายเซ็น</h3>
+<img class="guide-image" src="guide-signature-preview.svg" alt="ตัวอย่างกล่องลายเซ็นบนหน้า PDF พร้อมรายการตรวจภาพ ชื่อ ตำแหน่ง หน่วยงาน และวันที่">
+<p class="guide-caption">ภาพประกอบ: ตรวจตำแหน่งและข้อความในกล่องก่อนยืนยันผล พรีวิวไม่บันทึกเอกสาร</p>
+<ol>
+<li>กด <strong>ดูตัวอย่างลายเซ็น</strong> เลือกหน้าที่ต้องการตรวจ แล้วพิจารณาภาพในกล่อง</li>
+<li>ตรวจทุกหน้าที่มีกล่องว่าเส้นชัด ไม่บังข้อความ ชื่อ ตำแหน่ง หน่วยงาน และวันที่ (ถ้ามี) ถูกต้อง</li>
+<li>หากกล่องแรกของชุดลงนามหลายเอกสาร ให้ใช้ <strong>พรีวิวกล่องแรกของเอกสารแรก</strong> เป็นเพียงตัวอย่าง จากนั้นกลับไปอ่านและตรวจเอกสารทุกฉบับแยกกัน</li>
+<li>พรีวิวเป็นการตรวจตำแหน่ง ไม่ได้ลงนามหรือบันทึกผล หากพื้นที่กล่องไม่พอดี ให้ทักท้วงหรือแจ้งผู้จัดทำปรับผัง ไม่ควรยืนยันภาพที่วางผิดตำแหน่ง</li>
+</ol>
+<h3>3.4 เลือกผล: ผ่าน ลงนาม หรือส่งกลับ</h3>
+<img class="guide-image" src="guide-signature-decision.svg" alt="ทางเลือกผ่านสำหรับผู้ตรวจหรือผู้ลงนาม และทางเลือกไม่ผ่านซึ่งต้องให้เหตุผลและส่งกลับ WF1">
+<p class="guide-caption">ภาพประกอบ: เลือกผลตามบทบาทและเนื้อหาที่ตรวจพบ</p>
+<ol>
+<li><strong>ผู้ตรวจสอบอย่างเดียว:</strong> หากตรวจแล้วถูกต้อง ให้เลือก <strong>ผ่าน</strong> ตามปุ่มที่ระบบแสดง การผ่านของผู้ตรวจไม่ใช่การวางภาพลายเซ็น</li>
+<li><strong>ผู้มีสิทธิ์ลงนาม:</strong> เมื่อ PDF และพรีวิวทุกกล่องถูกต้อง ให้กด <strong>ผ่านและลงนาม</strong> กรอก PIN 6 หลักของตนเมื่อระบบร้องขอ และรอข้อความผลสำเร็จ</li>
+<li><strong>ไม่ผ่าน:</strong> กรอกเหตุผล (จำเป็น) โดยบอกหน้า/รายการ/ข้อความที่ผิดและสิ่งที่ต้องแก้ แล้วกด <strong>ไม่ผ่าน — ส่งกลับ WF1</strong> ตรวจรายละเอียดและสถานะหลังส่ง</li>
+<li>เมื่อดำเนินการเสร็จ ให้กลับคิว กด <strong>โหลดข้อมูลใหม่</strong> ตรวจผู้ดำเนินการและสถานะล่าสุด และเปิด PDF ฉบับล่าสุดเมื่อพร้อม อย่าส่งคำขอซ้ำขณะยังรอผล</li>
+</ol>
+<h3>3.5 ลงนามหลายเอกสารอย่างระมัดระวัง</h3>
+<ol>
+<li>อ่านและตรวจเอกสารทุกฉบับแยกกันก่อนเลือกลงนาม ตรวจเลขที่ ชื่อ และจำนวนรายการที่เลือก</li>
+<li>ตรวจภาพลายเซ็นและใช้พรีวิวกล่องแรกเพื่อดูตัวอย่างตำแหน่งเท่านั้น ไม่ถือว่าแทนการตรวจทุกฉบับ</li>
+<li>ยืนยัน PIN ตามหน้าจอ รอผล และตรวจว่ารายการใดสำเร็จหรือไม่สำเร็จ ก่อนดำเนินการกับรายการที่เหลือ</li>
+</ol>
+<p class="step-tip"><strong>จำให้ขึ้นใจ:</strong> บันทึกภาพ PNG ≠ ลงนาม, พรีวิว ≠ บันทึกผล, และการลงนามจริงต้องตรวจ PDF เลือกผลตามสิทธิ์ และยืนยัน PIN ด้วยตนเอง</p>
+</section>
 <section class="card" id="ai">
 <h2>4. AI</h2>
 <p>EIS-DOCS มีผู้ช่วย <strong>แชท AI</strong> สำหรับร่างอีเมล สรุปข้อความ และปรับภาษาไทยทางการ และ <strong>ผู้ช่วยตรวจเอกสาร AI</strong> สำหรับถามหรือสรุปจุดแก้ไขจาก PDF เอกสารที่มีสิทธิ์เข้าถึง</p>

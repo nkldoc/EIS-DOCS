@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="420" viewBox="0 0 1000 420" role="img" aria-labelledby="title desc">
+  <title id="title">ขั้นตอนตรวจเอกสารก่อนลงนาม</title>
+  <desc id="desc">เปิดคิว ตรวจเอกสาร PDF ทำเครื่องหมายและอธิบายจุดแก้ แล้วเลือกผ่านหรือส่งกลับตามบทบาท</desc>
+  <rect width="1000" height="420" rx="18" fill="#f3f7fb"/>
+  <rect x="22" y="20" width="956" height="52" rx="10" fill="#1766bd"/>
+  <text x="48" y="54" font-family="Tahoma,Arial" font-size="21" font-weight="700" fill="#fff">ตรวจเอกสารก่อนส่งผล</text>
+  <g font-family="Tahoma,Arial">
+    <rect x="36" y="96" width="205" height="132" rx="12" fill="#fff" stroke="#cfdae7" stroke-width="2"/>
+    <circle cx="64" cy="126" r="18" fill="#1766bd"/><text x="64" y="132" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">1</text>
+    <text x="92" y="131" font-size="14" font-weight="700" fill="#203047">เปิดคิวงาน</text>
+    <text x="55" y="166" font-size="12" fill="#52657a">เลือกงานของบัญชีตน</text>
+    <text x="55" y="188" font-size="12" fill="#52657a">ดูเลขเอกสารและผู้รับผิดชอบ</text>
+    <text x="55" y="210" font-size="11" fill="#637b73">3.1 → เปิดตรวจสอบ 3.2</text>
+    <rect x="277" y="96" width="205" height="132" rx="12" fill="#fff" stroke="#cfdae7" stroke-width="2"/>
+    <circle cx="305" cy="126" r="18" fill="#2373ce"/><text x="305" y="132" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">2</text>
+    <text x="333" y="131" font-size="14" font-weight="700" fill="#203047">อ่าน PDF</text>
+    <text x="296" y="166" font-size="12" fill="#52657a">ตรวจทุกหน้าที่รับผิดชอบ</text>
+    <text x="296" y="188" font-size="12" fill="#52657a">เทียบชื่อ วันที่ และตัวเลข</text>
+    <text x="296" y="210" font-size="11" fill="#637b73">Bookmark ช่วยข้ามหน้า</text>
+    <rect x="518" y="96" width="205" height="132" rx="12" fill="#fff" stroke="#cfdae7" stroke-width="2"/>
+    <circle cx="546" cy="126" r="18" fill="#d97706"/><text x="546" y="132" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">3</text>
+    <text x="574" y="131" font-size="14" font-weight="700" fill="#203047">ทำ Mark เมื่อพบจุดแก้</text>
+    <text x="537" y="166" font-size="12" fill="#52657a">ระบุหน้า / Bookmark</text>
+    <text x="537" y="188" font-size="12" fill="#52657a">ทำเครื่องหมาย + คำอธิบาย</text>
+    <text x="537" y="210" font-size="11" fill="#637b73">ตรวจรายการก่อนส่งกลับ</text>
+    <rect x="759" y="96" width="205" height="132" rx="12" fill="#fff" stroke="#cfdae7" stroke-width="2"/>
+    <circle cx="787" cy="126" r="18" fill="#2a7d55"/><text x="787" y="132" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">4</text>
+    <text x="815" y="131" font-size="14" font-weight="700" fill="#203047">เลือกผลตามหน้าที่</text>
+    <text x="778" y="166" font-size="12" fill="#52657a">ผู้ตรวจ: ผ่าน / ไม่ผ่าน</text>
+    <text x="778" y="188" font-size="12" fill="#52657a">ผู้ลงนาม: ตรวจและลงนาม</text>
+    <text x="778" y="210" font-size="11" fill="#637b73">ปุ่มขึ้นกับสิทธิ์และสถานะ</text>
+  </g>
+  <path d="M241 162H277M482 162H518M723 162H759" stroke="#89a99b" stroke-width="4" stroke-dasharray="7 5"/>
+  <rect x="89" y="264" width="371" height="100" rx="12" fill="#edf8f1" stroke="#72a987" stroke-width="2"/>
+  <text x="274" y="292" text-anchor="middle" font-family="Tahoma,Arial" font-size="15" font-weight="700" fill="#286346">ผลผ่าน</text>
+  <text x="274" y="320" text-anchor="middle" font-family="Tahoma,Arial" font-size="12" fill="#52657a">ตรวจสอบอย่างเดียว → ผ่าน</text>
+  <text x="274" y="343" text-anchor="middle" font-family="Tahoma,Arial" font-size="12" fill="#52657a">ผู้มีสิทธิ์ลงนาม → ไปหน้าเซ็นและยืนยัน PIN</text>
+  <rect x="540" y="264" width="371" height="100" rx="12" fill="#fff4f2" stroke="#d9857c" stroke-width="2"/>
+  <text x="725" y="292" text-anchor="middle" font-family="Tahoma,Arial" font-size="15" font-weight="700" fill="#a33a32">ผลไม่ผ่าน</text>
+  <text x="725" y="320" text-anchor="middle" font-family="Tahoma,Arial" font-size="12" fill="#694d49">ใส่เหตุผลที่ต้องแก้ (บังคับ) → ส่งกลับ WF1</text>
+  <text x="725" y="343" text-anchor="middle" font-family="Tahoma,Arial" font-size="12" fill="#694d49">ผู้จัดทำแก้ไข แล้วติดตามฉบับล่าสุดจากคิว</text>
+  <text x="500" y="397" text-anchor="middle" font-family="Tahoma,Arial" font-size="11" font-weight="700" fill="#637b73">AI เป็นตัวช่วยตรวจเท่านั้น ผลตัดสินใจและการลงนามเป็นหน้าที่ของผู้ใช้ตามสิทธิ์</text>
+</svg>
