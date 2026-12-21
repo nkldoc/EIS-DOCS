@@ -4,7 +4,7 @@
   const send=document.getElementById('chat-send'),reset=document.getElementById('chat-reset'),status=document.getElementById('chat-status');
   const csrf=document.querySelector('meta[name="app-csrf"]').content;
   let busy=false,ready=false,pending=false,pollTimer=null,polls=0;
-  function controls(value){busy=value||pending;send.disabled=busy||!ready;reset.disabled=busy;input.disabled=busy;}
+  function controls(value){busy=value;send.disabled=busy||pending||!ready;reset.disabled=busy;input.disabled=busy||pending;}
   function nextPollDelay(){const delay=Math.min(15000,2000*Math.pow(1.5,Math.min(polls,6)));polls++;return delay;}
   function append(role,text){
     log.querySelector('.ai-chat-empty')?.remove();
@@ -23,17 +23,20 @@
     finally{clearTimeout(timeout);}
   }
   form.addEventListener('submit',async event=>{
-    event.preventDefault();const question=input.value.trim();if(busy||!ready||!question)return;
+    event.preventDefault();const question=input.value.trim();if(busy||pending||!ready||!question)return;
     controls(true);status.textContent='AI กำลังตอบ…';
     try{const data=await request('chat',question);append('user',question);append('model',data.answer);input.value='';status.textContent='ตอบแล้ว สามารถถามต่อได้';}
     catch(error){status.textContent=error.message;if(error.status===409)await loadHistory();}
     finally{controls(false);input.focus();}
   });
   reset.addEventListener('click',async()=>{
-    if(busy||!confirm('ล้างบริบทและเริ่มบทสนทนาใหม่หรือไม่?'))return;
-    controls(true);try{await request('chat-reset');empty();status.textContent=ready?'เริ่มบทสนทนาใหม่แล้ว':'ผู้ดูแลยังไม่ได้ตั้งค่า Gemini API key/model';}catch(error){status.textContent=error.message;}finally{controls(false);}
+    if(busy||!confirm(pending?'ยกเลิกการรอและเริ่มบทสนทนาใหม่หรือไม่? คำขอที่ส่งไปแล้วอาจยังประมวลผลต่อ':'ล้างบริบทและเริ่มบทสนทนาใหม่หรือไม่?'))return;
+    clearTimeout(pollTimer);controls(true);
+    try{const data=await request('chat-reset');pending=false;polls=0;empty();status.textContent=data.message || (ready?'เริ่มบทสนทนาใหม่แล้ว':'ผู้ดูแลยังไม่ได้ตั้งค่า Gemini API key/model');}
+    catch(error){status.textContent=error.message;}
+    finally{controls(false);if(pending)pollTimer=setTimeout(loadHistory,nextPollDelay());}
   });
-  document.querySelectorAll('[data-example]').forEach(button=>button.addEventListener('click',()=>{if(!busy){input.value=button.dataset.example;input.focus();}}));
+  document.querySelectorAll('[data-example]').forEach(button=>button.addEventListener('click',()=>{if(!busy&&!pending){input.value=button.dataset.example;input.focus();}}));
   async function loadHistory(){
     clearTimeout(pollTimer);controls(true);
     try{

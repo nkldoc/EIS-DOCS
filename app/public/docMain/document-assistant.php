@@ -55,8 +55,13 @@ try {
         if ($action === 'otp-verify') { AssistantEmail::verify($state, $email, trim((string)($body['code'] ?? '')), $now, $emailVersion); return ['success'=>true, 'verified'=>true, 'message'=>'ยืนยันอีเมลแล้ว ใช้ส่งสรุปได้ภายใน 30 นาที']; }
         if ($action === 'chat-history') return ['success'=>true, 'history'=>($state['chat']['expires'] ?? 0)>$now ? ($state['chat']['history'] ?? []) : [], 'ai_ready'=>!empty($config['api_key']) && !empty($config['model']), 'pending'=>AssistantState::pending($state, 'chat')];
         if ($action === 'chat-reset') {
-            if (AssistantState::pending($state, 'chat')) throw new AssistantException('AI กำลังตอบอยู่ กรุณารอผลก่อนเริ่มบทสนทนาใหม่', 409);
-            unset($state['chat']); return ['success'=>true];
+            $cancelled = AssistantState::pending($state, 'chat');
+            unset($state['chat']);
+            // Invalidate the token so an already-running request cannot save after reset.
+            if (isset($state['work']) && is_array($state['work'])) unset($state['work']['chat']);
+            return ['success'=>true, 'cancelled'=>$cancelled, 'message'=>$cancelled
+                ? 'ยกเลิกการรอคำตอบแล้ว ผลเดิมจะไม่ถูกบันทึก แต่คำขอที่ส่งไปแล้วอาจยังประมวลผลต่อ'
+                : 'เริ่มบทสนทนาใหม่แล้ว'];
         }
         if ($action === 'chat') {
             if (!function_exists('curl_init')) throw new AssistantException('PHP server ยังไม่เปิด cURL', 503);
