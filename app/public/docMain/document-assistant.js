@@ -25,18 +25,25 @@
     } finally { clearTimeout(timeout); }
   }
   function emailControls(host) {
-    const section = element('section'); section.style.cssText = 'margin:12px 0;padding:12px;border:1px solid #c8dad1;border-radius:8px';
-    const label = element('p', 'อีเมลจากโปรไฟล์: กำลังโหลด…');
-    const send = element('button', 'ส่งรหัส OTP'); send.type = 'button';
-    const code = element('input'); code.type = 'text'; code.inputMode = 'numeric'; code.maxLength = 6; code.autocomplete = 'one-time-code'; code.placeholder = 'รหัส 6 หลัก'; code.setAttribute('aria-label', 'รหัสยืนยันอีเมล 6 หลัก'); code.style.cssText = 'box-sizing:border-box;max-width:100%;padding:8px;margin:8px 0';
-    const verify = element('button', 'ยืนยันอีเมล'); verify.type = 'button';
+    const section = element('section'); section.className='pin-card email-verification-card';
+    const heading=element('div'); heading.className='pin-card-heading';
+    const symbol=element('span','@');symbol.className='pin-symbol';symbol.setAttribute('aria-hidden','true');
+    const title=element('div');title.append(element('strong','ยืนยันอีเมลก่อนส่งสรุป AI'));const caption=element('p','รับรหัส OTP 6 หลักที่อีเมลในโปรไฟล์');caption.className='pin-caption';title.append(caption);heading.append(symbol,title);
+    const label = element('p', 'อีเมลจากโปรไฟล์: กำลังโหลด…');label.className='pin-card-state';
+    const send = element('button', 'ส่งรหัส OTP'); send.type = 'button';send.className='btn btn-primary btn-sm';
+    const code = element('input'); code.type = 'text'; code.inputMode = 'numeric'; code.maxLength = 6; code.pattern='[0-9]{6}'; code.autocomplete = 'one-time-code'; code.placeholder = '••••••'; code.className='pin-input'; code.setAttribute('aria-label', 'รหัสยืนยันอีเมล 6 หลัก');
+    const verify = element('button', 'ยืนยันอีเมล'); verify.type = 'button';verify.className='btn btn-primary btn-sm';
     const message = element('p'); message.setAttribute('role','status');
-    section.append(element('strong','ยืนยันอีเมลก่อนส่งสรุป AI'), label, send, code, verify, message); host.append(section);
+    const sendActions=element('div');sendActions.className='pin-card-actions';sendActions.append(send);
+    const field=element('label','รหัสยืนยันอีเมล');field.className='pin-field';field.append(code);
+    const verifyActions=element('div');verifyActions.className='pin-form-actions';verifyActions.append(verify);
+    section.append(heading, label, sendActions, field, verifyActions, message); host.append(section);
     let busy = false;
     async function load() {
       const data = await status();
       label.textContent = data.email ? `${data.email} · ${data.verified ? 'ยืนยันแล้ว' : 'ยังไม่ยืนยัน'}` : 'กรุณาบันทึกอีเมลในหน้าโปรไฟล์ก่อน';
       send.disabled = verify.disabled = !data.email || !data.mail_ready || data.impersonating;
+      message.textContent = '';
       if (!data.mail_ready) message.textContent = 'ผู้ดูแลยังไม่ได้ตั้งค่า SMTP';
       else if (data.impersonating) message.textContent = 'กลับบัญชีจริงก่อนยืนยันหรือส่งอีเมล';
       return data;
@@ -58,7 +65,7 @@
 
   const profileAnchor = document.getElementById('profileEmailMessage');
   if (profileAnchor) {
-    const host = element('div'); profileAnchor.after(host);
+    const host = element('div'); (document.getElementById('profileEmailReset') || profileAnchor).after(host);
     const controls = emailControls(host);
     document.querySelectorAll('[data-user-action="profile"]').forEach(button => button.addEventListener('click', controls.load));
     document.addEventListener('EIS_PROFILE_EMAIL_SAVED', controls.load);

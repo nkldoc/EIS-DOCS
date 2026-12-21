@@ -71,6 +71,7 @@ assistantFails(static function () use (&$state,$email,$sender,$now) { AssistantE
 assistantFails(static function () use (&$state,$code,$now) { AssistantEmail::verify($state,'changed@example.test',$code,$now+2); },422);
 AssistantEmail::verify($state,$email,$code,$now+3);
 assistantCheck(AssistantEmail::verified($state,$email,$now+4), 'Valid OTP');
+assistantCheck(!AssistantEmail::verified($state,$email,$now+4,1), 'Email version change must invalidate an older grant even for the same address');
 assistantCheck(!AssistantEmail::verified($state,'changed@example.test',$now+4), 'Changing profile email invalidates grant');
 assistantCheck(!AssistantEmail::verified($state,$email,$now+1804), 'Verification must expire');
 assistantFails(static function () use (&$state,$email,$code,$now) { AssistantEmail::verify($state,$email,$code,$now+5); },422);
@@ -87,6 +88,10 @@ for ($i=0;$i<5;$i++) assistantFails(static function () use (&$attempts,$email,$n
 assistantCheck($attempts['otp']['attempts'] === 5, 'OTP attempt limit');
 preg_match('/[0-9]{6}/', end($sent)['body'], $match);
 assistantFails(static function () use (&$attempts,$email,$match,$now) { AssistantEmail::verify($attempts,$email,$match[0],$now+2); },422);
+$expired = [];
+AssistantEmail::issue($expired,$email,$sender,$now,3);
+preg_match('/[0-9]{6}/',end($sent)['body'],$versionCode);
+assistantFails(static function () use (&$expired,$email,$versionCode,$now) {AssistantEmail::verify($expired,$email,$versionCode[0],$now+1,4);},422);
 $expired = [];
 AssistantEmail::issue($expired,$email,$sender,$now);
 assistantFails(static function () use (&$expired,$email,$now) { AssistantEmail::verify($expired,$email,'123456',$now+601); },422);

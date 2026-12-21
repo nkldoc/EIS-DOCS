@@ -91,14 +91,14 @@ final class DocumentAssistant
         return $config;
     }
 
-    public static function profileEmail($db, string $userId): string
+    public static function profileEmail($db, string $userId, bool $withVersion = false): string|array
     {
-        $s = sqlsrv_query($db, 'SELECT e.c_email FROM dbo.dc_user u JOIN dbo.dc_emp e ON e.dc_emp_id=u.dc_emp_id WHERE u.dc_user_id=? AND u.i_enable=1 AND u.i_delete=2 AND e.i_enable=1 AND e.i_delete=2', [$userId]);
+        $s = sqlsrv_query($db, 'SELECT e.c_email,ISNULL(v.email_version,0) email_version FROM dbo.dc_user u JOIN dbo.dc_emp e ON e.dc_emp_id=u.dc_emp_id LEFT JOIN EIS_DOCS.dbo.DOCS_PROFILE_EMAIL_STATE v ON v.employee_id=e.dc_emp_id WHERE u.dc_user_id=? AND u.i_enable=1 AND u.i_delete=2 AND e.i_enable=1 AND e.i_delete=2', [$userId]);
         if (!$s) throw new AssistantException('อ่านอีเมลโปรไฟล์ไม่สำเร็จ', 503);
         $row = sqlsrv_fetch_array($s, SQLSRV_FETCH_ASSOC); sqlsrv_free_stmt($s);
         $email = trim((string)($row['c_email'] ?? ''));
         if (!filter_var($email, FILTER_VALIDATE_EMAIL) || preg_match('/[\r\n]/', $email)) throw new AssistantException('กรุณาบันทึกอีเมลที่ถูกต้องในหน้าโปรไฟล์ก่อน');
-        return $email;
+        return $withVersion ? ['email'=>$email,'version'=>(int)($row['email_version']??0)] : $email;
     }
 
     public static function document($db, int $id, string $userId, bool $admin): array

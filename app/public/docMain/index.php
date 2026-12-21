@@ -51,14 +51,18 @@ if (Auth::impersonating()) {
 } elseif (DocumentAccess::isAdministrator()) {
     $impersonationMenu = '<a class="menu-item" href="impersonate.php" title="สวมสิทธิ์ผู้ใช้"><span class="menu-item-icon">👤</span><span class="menu-item-text"><span class="menu-item-title">สวมสิทธิ์ผู้ใช้</span></span></a><a class="menu-item" href="admin-documents.php" title="จัดการรายการเอกสาร"><span class="menu-item-icon">🗂️</span><span class="menu-item-text"><span class="menu-item-title">จัดการรายการเอกสาร</span></span></a>';
     $pendingPinRequests = 0;
+    $pendingEmailRequests = 0;
     $pinRequestsDb = null;
     try {
         $pinRequestsDb = Database::connect('docs');
         $pinRequestsStmt = sqlsrv_query($pinRequestsDb, "SELECT COUNT(*) n FROM dbo.DOCS_PIN_RESET_REQUEST WHERE status='PENDING'");
         if ($pinRequestsStmt) { $pendingPinRequests = (int)sqlsrv_fetch_array($pinRequestsStmt,SQLSRV_FETCH_ASSOC)['n']; sqlsrv_free_stmt($pinRequestsStmt); }
+        $emailRequestsStmt = sqlsrv_query($pinRequestsDb, "SELECT COUNT(*) n FROM dbo.DOCS_EMAIL_RESET_REQUEST WHERE status='PENDING'");
+        if ($emailRequestsStmt) { $pendingEmailRequests = (int)sqlsrv_fetch_array($emailRequestsStmt,SQLSRV_FETCH_ASSOC)['n']; sqlsrv_free_stmt($emailRequestsStmt); }
     } catch (Throwable $e) {error_log('PIN reset menu: '.$e->getMessage());}
     finally {if($pinRequestsDb!==null) sqlsrv_close($pinRequestsDb);}
     $impersonationMenu .= '<a class="menu-item" href="admin-pin-requests.php" title="คำขอปลดล็อก PIN"><span class="menu-item-icon">🔔</span><span class="menu-item-text"><span class="menu-item-title">คำขอปลดล็อก PIN' . ($pendingPinRequests ? ' <strong>('.$pendingPinRequests.')</strong>' : '') . '</span></span></a>';
+    $impersonationMenu .= '<a class="menu-item" href="admin-email-requests.php" title="คำขอปลดล็อกอีเมล"><span class="menu-item-icon">✉️</span><span class="menu-item-text"><span class="menu-item-title">คำขอปลดล็อกอีเมล' . ($pendingEmailRequests ? ' <strong>('.$pendingEmailRequests.')</strong>' : '') . '</span></span></a>';
 }
 $template = str_replace('{{DEPARTMENT_CONFIG_MENU}}', $impersonationMenu . '{{DEPARTMENT_CONFIG_MENU}}', $template);
 

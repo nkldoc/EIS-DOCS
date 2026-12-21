@@ -33,9 +33,10 @@ try {
     set_time_limit(150);
     $config = DocumentAssistant::config();
     $email = '';
+    $emailVersion = 0;
     if (in_array($action, ['status','otp-send','otp-verify','send-summary'], true)) {
         $db = Database::connect();
-        try { $email = DocumentAssistant::profileEmail($db, $userId); }
+        try { $emailIdentity = DocumentAssistant::profileEmail($db, $userId, true); $email=$emailIdentity['email']; $emailVersion=$emailIdentity['version']; }
         catch (AssistantException $e) { if ($action !== 'status' || $e->status !== 422) throw $e; }
         finally { sqlsrv_close($db); $db = null; }
     }
@@ -46,12 +47,12 @@ try {
         try { $document = DocumentAssistant::document($db, (int)$id, $userId, $admin); }
         finally { sqlsrv_close($db); $db = null; }
     }
-    $operation = static function (array &$state) use ($config, $action, $body, $document, $email, $csrf, $impersonating): array {
+    $operation = static function (array &$state) use ($config, $action, $body, $document, $email, $emailVersion, $csrf, $impersonating): array {
         $now = time();
         $send = static fn(string $to, string $subject, string $text) => AssistantEmail::send($config, $to, $subject, $text);
-        if ($action === 'status') return ['success'=>true, 'csrf'=>$csrf, 'email'=>$email, 'verified'=>AssistantEmail::verified($state, $email, $now), 'ai_ready'=>!empty($config['api_key']) && !empty($config['model']), 'mail_ready'=>AssistantEmail::ready($config), 'impersonating'=>$impersonating];
-        if ($action === 'otp-send') { AssistantEmail::issue($state, $email, $send, $now); return ['success'=>true, 'message'=>'ส่งรหัสไปยังอีเมลในโปรไฟล์แล้ว ใช้ได้ 10 นาที']; }
-        if ($action === 'otp-verify') { AssistantEmail::verify($state, $email, trim((string)($body['code'] ?? '')), $now); return ['success'=>true, 'verified'=>true, 'message'=>'ยืนยันอีเมลแล้ว ใช้ส่งสรุปได้ภายใน 30 นาที']; }
+        if ($action === 'status') return ['success'=>true, 'csrf'=>$csrf, 'email'=>$email, 'verified'=>AssistantEmail::verified($state, $email, $now, $emailVersion), 'ai_ready'=>!empty($config['api_key']) && !empty($config['model']), 'mail_ready'=>AssistantEmail::ready($config), 'impersonating'=>$impersonating];
+        if ($action === 'otp-send') { AssistantEmail::issue($state, $email, $send, $now, $emailVersion); return ['success'=>true, 'message'=>'ส่งรหัสไปยังอีเมลในโปรไฟล์แล้ว ใช้ได้ 10 นาที']; }
+        if ($action === 'otp-verify') { AssistantEmail::verify($state, $email, trim((string)($body['code'] ?? '')), $now, $emailVersion); return ['success'=>true, 'verified'=>true, 'message'=>'ยืนยันอีเมลแล้ว ใช้ส่งสรุปได้ภายใน 30 นาที']; }
         if ($action === 'chat-history') return ['success'=>true, 'history'=>($state['chat']['expires'] ?? 0)>$now ? ($state['chat']['history'] ?? []) : [], 'ai_ready'=>!empty($config['api_key']) && !empty($config['model']), 'pending'=>AssistantState::pending($state, 'chat')];
         if ($action === 'chat-reset') {
             if (AssistantState::pending($state, 'chat')) throw new AssistantException('AI กำลังตอบอยู่ กรุณารอผลก่อนเริ่มบทสนทนาใหม่', 409);
@@ -73,7 +74,7 @@ try {
         $pdf = DocumentAssistant::pdf($config, $document);
         if ($action === 'send-summary') {
             if (AssistantState::pending($state, 'document:'.$id)) throw new AssistantException('กำลังตรวจเอกสาร กรุณารอผลก่อนส่งสรุป', 409);
-            AssistantEmail::summary($state, $email, $id, hash('sha256', $pdf), (string)$document['doc_no'], $send, $now);
+            AssistantEmail::summary($state, $email, $id, hash('sha256', $pdf), (string)$document['doc_no'], $send, $now, $emailVersion);
             return ['success'=>true, 'message'=>'ส่งสรุปไปยังอีเมลที่ยืนยันในโปรไฟล์แล้ว'];
         }
         return DocumentAssistant::review($config, $state, $id, $pdf, (string)($body['question'] ?? ''), $action === 'summary', static fn(array $payload) => DocumentAssistant::generate($config, $payload), $now, false);

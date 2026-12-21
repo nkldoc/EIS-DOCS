@@ -49,35 +49,35 @@ final class AssistantEmail
         }
     }
 
-    public static function verified(array $state, string $email, int $now): bool
+    public static function verified(array $state, string $email, int $now, int $version = 0): bool
     {
-        return ($state['email_verified']['email'] ?? '') === $email && ($state['email_verified']['expires'] ?? 0) > $now;
+        return ($state['email_verified']['email'] ?? '') === $email && ($state['email_verified']['expires'] ?? 0) > $now && (int)($state['email_verified']['version'] ?? 0) === $version;
     }
 
-    public static function issue(array &$state, string $email, callable $send, int $now): void
+    public static function issue(array &$state, string $email, callable $send, int $now, int $version = 0): void
     {
         if (($state['otp']['sent'] ?? 0) > $now - 60) throw new AssistantException('กรุณารอ 60 วินาทีก่อนขอรหัสใหม่', 429);
         AssistantState::limit($state, 'otp_send', 3600, 5, $now);
         unset($state['email_verified']);
         $code = (string)random_int(100000, 999999);
-        $state['otp'] = ['email'=>$email, 'hash'=>password_hash($code, PASSWORD_DEFAULT), 'sent'=>$now, 'expires'=>$now+600, 'attempts'=>0];
+        $state['otp'] = ['email'=>$email, 'version'=>$version, 'hash'=>password_hash($code, PASSWORD_DEFAULT), 'sent'=>$now, 'expires'=>$now+600, 'attempts'=>0];
         try { $send($email, 'รหัสยืนยันอีเมล EIS-DOCS', "รหัสยืนยันอีเมลของคุณคือ $code\nใช้ได้ภายใน 10 นาที ห้ามเปิดเผยรหัสนี้แก่ผู้อื่น\nหากคุณไม่ได้ร้องขอ สามารถละเว้นอีเมลนี้ได้"); }
         catch (Throwable $e) { unset($state['otp']['hash']); throw $e; }
     }
 
-    public static function verify(array &$state, string $email, string $code, int $now): void
+    public static function verify(array &$state, string $email, string $code, int $now, int $version = 0): void
     {
         $otp = $state['otp'] ?? [];
-        if (($otp['email'] ?? '') !== $email || ($otp['expires'] ?? 0) <= $now || empty($otp['hash']) || ($otp['attempts'] ?? 0) >= 5) throw new AssistantException('รหัสหมดอายุหรือถูกใช้แล้ว กรุณาขอรหัสใหม่');
+        if (($otp['email'] ?? '') !== $email || (int)($otp['version'] ?? 0) !== $version || ($otp['expires'] ?? 0) <= $now || empty($otp['hash']) || ($otp['attempts'] ?? 0) >= 5) throw new AssistantException('รหัสหมดอายุหรือถูกใช้แล้ว กรุณาขอรหัสใหม่');
         $state['otp']['attempts']++;
         if (!preg_match('/^[0-9]{6}$/D', $code) || !password_verify($code, $otp['hash'])) throw new AssistantException('รหัสยืนยันไม่ถูกต้อง');
-        $state['email_verified'] = ['email'=>$email, 'expires'=>$now+1800];
+        $state['email_verified'] = ['email'=>$email, 'version'=>$version, 'expires'=>$now+1800];
         unset($state['otp']);
     }
 
-    public static function summary(array &$state, string $email, int $id, string $pdfHash, string $docNo, callable $send, int $now): void
+    public static function summary(array &$state, string $email, int $id, string $pdfHash, string $docNo, callable $send, int $now, int $version = 0): void
     {
-        if (!self::verified($state, $email, $now)) throw new AssistantException('กรุณายืนยันอีเมลจากโปรไฟล์ด้วย OTP ก่อนส่ง', 403);
+        if (!self::verified($state, $email, $now, $version)) throw new AssistantException('กรุณายืนยันอีเมลจากโปรไฟล์ด้วย OTP ก่อนส่ง', 403);
         $document = $state['documents'][(string)$id] ?? [];
         $last = $document['last'] ?? [];
         if (empty($last['summary']) || ($document['expires'] ?? 0) <= $now || ($document['hash'] ?? '') !== $pdfHash) throw new AssistantException('กรุณาสรุปจุดแก้ไขจากเอกสารฉบับปัจจุบันก่อนส่งอีเมล', 409);
