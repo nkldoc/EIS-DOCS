@@ -122,6 +122,25 @@ final class DocumentAssistant
         return ['success'=>true, 'answer'=>$answer, 'summary'=>$summary];
     }
 
+    public static function chat(array &$state, string $question, callable $generate, int $now): array
+    {
+        $question = trim($question);
+        if ($question === '' || strlen($question) > 8000) throw new AssistantException('กรุณาระบุคำถามไม่เกิน 2,000 ตัวอักษร');
+        AssistantState::limit($state, 'review', 3600, 30, $now);
+        $chat = $state['chat'] ?? [];
+        $history = ($chat['expires'] ?? 0) > $now ? ($chat['history'] ?? []) : [];
+        $contents = array_slice($history, -8);
+        $contents[] = ['role'=>'user', 'parts'=>[['text'=>$question]]];
+        $answer = trim((string)$generate([
+            'system_instruction'=>['parts'=>[['text'=>'คุณเป็นผู้ช่วย AI ของ EIS-DOCS ตอบเป็นภาษาไทยให้ชัดเจน ช่วยอธิบาย จัดข้อความ และสรุปข้อมูลที่ผู้ใช้ให้มา บทสนทนานี้ไม่ได้แนบเอกสารหรือเข้าถึงข้อมูลในระบบ ห้ามอ้างว่าอ่านเอกสาร ฐานข้อมูล หรือส่งอีเมลแล้ว หากข้อมูลไม่พอให้ถามเพิ่มเติม แยกข้อเท็จจริงกับข้อเสนอแนะ']]],
+            'contents'=>$contents, 'generationConfig'=>['maxOutputTokens'=>4096],
+        ]));
+        if ($answer === '' || strlen($answer) > 60000) throw new AssistantException('AI ไม่ส่งคำตอบที่สมบูรณ์ กรุณาลองใหม่', 502);
+        $contents[] = ['role'=>'model', 'parts'=>[['text'=>$answer]]];
+        $state['chat'] = ['history'=>array_slice($contents, -8), 'expires'=>$now+3600];
+        return ['success'=>true, 'answer'=>$answer];
+    }
+
     public static function generate(array $config, array $payload): string
     {
         if (empty($config['api_key']) || empty($config['model'])) throw new AssistantException('ผู้ดูแลยังไม่ได้ตั้งค่า Gemini API key และ model', 503);

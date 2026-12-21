@@ -2,6 +2,8 @@
 
 ## สิ่งที่เปลี่ยน
 
+มีเมนู `แชท AI` แยกที่ `docMain/ai-chat.php` สำหรับถามตอบทั่วไปโดยไม่ต้องเลือก PDF ใช้ login/CSRF เดิมและบริบท 4 คู่ถามตอบ/1 ชั่วโมง แยกจากบริบทตรวจเอกสาร ปุ่มเริ่มบทสนทนาใหม่ล้างเฉพาะบริบทแชท ไม่ล้าง rate limit ต้อง deploy `ai-chat.php`, `ai-chat.js`, `ai-chat.css`, `index.html`, `DocumentAssistant.php` และ `document-assistant.php` พร้อมกัน หน้านี้ไม่ดึงเอกสาร/ฐานข้อมูลโดยอัตโนมัติและยังต้องใช้ Gemini key/model ที่ตั้งไว้
+
 ปุ่มเดิมเรียก `/pdf/ai-review` แต่ Java servlet ไม่มี route นี้ จึงได้ 404 เพิ่ม `docMain/document-assistant.php` เป็น endpoint ที่ตรวจ login, CSRF และสิทธิ์ DOCS_HDR/DOCS_DTL ก่อนอ่าน PDF ผ่าน Java ภายในเครื่อง หน้าใหม่เรียก PHP โดยตรง และ web.config มี alias สำหรับ URL AI เดิมด้วย ต้อง deploy PHP/JS/HTML พร้อมกัน; route alias ไม่ทำให้ client เก่าที่ไม่ส่ง CSRF และ docs_id ใช้งานได้
 
 ผู้ใช้ถามต่อได้โดยแนบ PDF ปัจจุบันจริงทุกครั้ง พร้อมประวัติไม่เกิน 4 คู่ถามตอบ ถ้า PDF เปลี่ยนจะเริ่มบริบทใหม่ ปุ่มสรุปแยกจากถามคำถาม และไม่มีการแก้เอกสาร/อนุมัติ/ลงนามอัตโนมัติ ไฟล์ PDF จำกัด 10 MB; PDF ใหญ่กว่านี้ต้องลดขนาดก่อน

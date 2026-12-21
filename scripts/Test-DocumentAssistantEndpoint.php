@@ -51,8 +51,8 @@ file_put_contents($folder.'/config.php', '<?php return ' . var_export(['state_di
 putenv('EIS_DOCS_ASSISTANT_CONFIG='.$folder.'/config.php');
 $checks=0;
 try {
-    foreach (['unauthenticated'=>401,'csrf'=>403,'method'=>405,'invalid-action'=>400,'impersonating'=>403,'forbidden-document'=>403,'status'=>200,'history'=>200,'missing-ai'=>503] as $scenario=>$expected) {
-        $action=match($scenario) {'invalid-action'=>'invalid','impersonating'=>'otp-send','missing-ai'=>'question',default=>'history'};
+    foreach (['unauthenticated'=>401,'csrf'=>403,'method'=>405,'invalid-action'=>400,'impersonating'=>403,'forbidden-document'=>403,'status'=>200,'history'=>200,'missing-ai'=>503,'chat-history'=>200,'chat-reset'=>200,'chat'=>503] as $scenario=>$expected) {
+        $action=match($scenario) {'invalid-action'=>'invalid','impersonating'=>'otp-send','missing-ai'=>'question','chat-history'=>'chat-history','chat-reset'=>'chat-reset','chat'=>'chat',default=>'history'};
         file_put_contents($folder.'/input.json',json_encode(['action'=>$action,'docs_id'=>401,'user_id'=>999,'email'=>'attacker@example.test','question'=>'ตรวจเอกสาร']));
         $lines=[]; $code=0;
         exec(escapeshellarg(PHP_BINARY).' -n '.escapeshellarg($folder.'/runner.php').' '.escapeshellarg($scenario),$lines,$code);

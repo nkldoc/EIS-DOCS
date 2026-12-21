@@ -26,7 +26,7 @@ try {
         if (!is_array($body)) throw new AssistantException('รูปแบบคำขอไม่ถูกต้อง', 400);
     }
     $action = $method === 'GET' ? 'status' : (string)($body['action'] ?? 'question');
-    if (!in_array($action, ['status','question','summary','history','otp-send','otp-verify','send-summary'], true)) throw new AssistantException('คำสั่งไม่ถูกต้อง', 400);
+    if (!in_array($action, ['status','question','summary','history','otp-send','otp-verify','send-summary','chat','chat-history','chat-reset'], true)) throw new AssistantException('คำสั่งไม่ถูกต้อง', 400);
     if ($impersonating && in_array($action, ['otp-send','otp-verify','send-summary'], true)) throw new AssistantException('กรุณากลับบัญชีจริงก่อนยืนยันหรือส่งอีเมล ไม่รองรับขณะสวมสิทธิ์', 403);
     // Never hold the PHP session lock during SQL, PDF retrieval, AI or SMTP calls.
     session_write_close();
@@ -52,6 +52,13 @@ try {
         if ($action === 'status') return ['success'=>true, 'csrf'=>$csrf, 'email'=>$email, 'verified'=>AssistantEmail::verified($state, $email, $now), 'ai_ready'=>!empty($config['api_key']) && !empty($config['model']), 'mail_ready'=>AssistantEmail::ready($config), 'impersonating'=>$impersonating];
         if ($action === 'otp-send') { AssistantEmail::issue($state, $email, $send, $now); return ['success'=>true, 'message'=>'ส่งรหัสไปยังอีเมลในโปรไฟล์แล้ว ใช้ได้ 10 นาที']; }
         if ($action === 'otp-verify') { AssistantEmail::verify($state, $email, trim((string)($body['code'] ?? '')), $now); return ['success'=>true, 'verified'=>true, 'message'=>'ยืนยันอีเมลแล้ว ใช้ส่งสรุปได้ภายใน 30 นาที']; }
+        if ($action === 'chat-history') return ['success'=>true, 'history'=>($state['chat']['expires'] ?? 0)>$now ? ($state['chat']['history'] ?? []) : [], 'ai_ready'=>!empty($config['api_key']) && !empty($config['model'])];
+        if ($action === 'chat-reset') { unset($state['chat']); return ['success'=>true]; }
+        if ($action === 'chat') {
+            if (!function_exists('curl_init')) throw new AssistantException('PHP server ยังไม่เปิด cURL', 503);
+            if (empty($config['api_key']) || empty($config['model'])) throw new AssistantException('ผู้ดูแลยังไม่ได้ตั้งค่า Gemini API key และ model', 503);
+            return DocumentAssistant::chat($state, (string)($body['question'] ?? ''), static fn(array $payload) => DocumentAssistant::generate($config, $payload), $now);
+        }
         $id = (int)$document['docs_id'];
         if ($action === 'history') {
             $conversation = $state['documents'][(string)$id] ?? [];

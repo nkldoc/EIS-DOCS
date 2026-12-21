@@ -30,6 +30,17 @@ assistantFails(static function () use (&$bad, $pdf, $now) { DocumentAssistant::r
 for ($id=1; $id<=6; $id++) DocumentAssistant::review([], $state, $id, $pdf, 'test', false, $generator, $now+3);
 assistantCheck(count($state['documents']) === 5 && isset($state['documents'][6]) && !isset($state['documents'][1]), 'Bounded storage must preserve numeric document IDs');
 
+$chatState = [];
+$chatPayloads = [];
+$chatGenerator = static function (array $payload) use (&$chatPayloads): string { $chatPayloads[]=$payload; return 'คำตอบทั่วไป'; };
+DocumentAssistant::chat($chatState, 'ช่วยร่างอีเมล', $chatGenerator, $now);
+DocumentAssistant::chat($chatState, 'ปรับให้สั้นลง', $chatGenerator, $now+1);
+assistantCheck(count($chatPayloads[1]['contents'])===3, 'General chat must retain context');
+assistantCheck(!isset($chatState['documents']), 'General chat must not mix PDF state');
+DocumentAssistant::chat($chatState, 'คำถามใหม่', $chatGenerator, $now+3602);
+assistantCheck(count($chatPayloads[2]['contents'])===1, 'Expired general chat must reset');
+assistantFails(static function () use (&$chatState,$chatGenerator,$now) { DocumentAssistant::chat($chatState,'',$chatGenerator,$now); },422);
+
 $email = 'owner@example.test';
 $sent = [];
 $sender = static function (string $to, string $subject, string $body) use (&$sent) { $sent[] = compact('to','subject','body'); };
