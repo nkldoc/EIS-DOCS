@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="620" viewBox="0 0 1000 620" role="img" aria-labelledby="title desc">
+  <title id="title">ภาพตัวอย่างขั้นที่ 3 วางตำแหน่งบน PDF</title>
+  <desc id="desc">แสดงอัปโหลด PDF เลือกผู้ลงนาม ลากบล็อกลายเซ็นไปยังตำแหน่ง ตรวจ Bookmark และดูตัวอย่าง</desc>
+  <rect width="1000" height="620" rx="18" fill="#f3f7fb"/>
+  <rect x="22" y="20" width="956" height="54" rx="10" fill="#1766bd"/>
+  <text x="48" y="55" font-family="Tahoma,Arial,sans-serif" font-size="21" font-weight="700" fill="#fff">ขั้นที่ 3 · วางตำแหน่งบน PDF</text>
+  <text x="760" y="53" font-family="Tahoma,Arial,sans-serif" font-size="13" fill="#eaf3ff">วางกล่องให้ตรงจุดลงนามจริง</text>
+
+  <rect x="36" y="91" width="928" height="47" rx="9" fill="#fff" stroke="#cfdae7"/>
+  <rect x="53" y="101" width="184" height="28" rx="6" fill="#1766bd"/>
+  <text x="145" y="120" text-anchor="middle" font-family="Tahoma,Arial" font-size="12" font-weight="700" fill="#fff">อัปโหลด PDF ก่อนวาง</text>
+  <text x="254" y="120" font-family="Tahoma,Arial" font-size="12" fill="#52657a">เลือกไฟล์ต้นฉบับ → ตรวจจำนวนหน้าและทิศทาง → รอ PDF แสดงผล</text>
+
+  <rect x="36" y="155" width="245" height="390" rx="10" fill="#fff" stroke="#cfdae7"/>
+  <text x="56" y="185" font-family="Tahoma,Arial" font-size="15" font-weight="700" fill="#203047">เครื่องมือด้านข้าง</text>
+  <rect x="53" y="201" width="211" height="77" rx="8" fill="#f7f9fc" stroke="#d6e0ea"/>
+  <text x="68" y="224" font-family="Tahoma,Arial" font-size="12" font-weight="700" fill="#145b9e">1. ผู้เกี่ยวข้อง</text>
+  <text x="68" y="246" font-family="Tahoma,Arial" font-size="11" fill="#52657a">เลือกคนที่รับผิดชอบบล็อก</text>
+  <rect x="67" y="254" width="182" height="18" rx="4" fill="#fff" stroke="#c5d2df"/>
+  <text x="76" y="267" font-family="Tahoma,Arial" font-size="10" fill="#637b73">เลือกผู้ลงนาม… ⌄</text>
+  <rect x="53" y="290" width="211" height="82" rx="8" fill="#f7f9fc" stroke="#d6e0ea"/>
+  <text x="68" y="313" font-family="Tahoma,Arial" font-size="12" font-weight="700" fill="#145b9e">2. Template ผัง</text>
+  <text x="68" y="335" font-family="Tahoma,Arial" font-size="11" fill="#52657a">โหลด/บันทึกผังเพื่อใช้ซ้ำ</text>
+  <rect x="67" y="344" width="182" height="19" rx="4" fill="#fff" stroke="#c5d2df"/>
+  <text x="76" y="358" font-family="Tahoma,Arial" font-size="10" fill="#637b73">เลือก Template… ⌄</text>
+  <rect x="53" y="385" width="211" height="137" rx="8" fill="#fffdf8" stroke="#dbc9aa"/>
+  <text x="68" y="409" font-family="Tahoma,Arial" font-size="12" font-weight="700" fill="#805d2e">3. จุดคั่นหน้า</text>
+  <text x="68" y="431" font-family="Tahoma,Arial" font-size="10" fill="#637b73">ชื่อ Bookmark</text>
+  <rect x="68" y="437" width="180" height="22" rx="4" fill="#fff" stroke="#d9c9ad"/>
+  <text x="76" y="452" font-family="Tahoma,Arial" font-size="10" fill="#7b8795">เช่น หน้าลงนามคณบดี</text>
+  <text x="68" y="480" font-family="Tahoma,Arial" font-size="10" fill="#637b73">หน้า [ 3 ]　＋ เพิ่ม Bookmark</text>
+  <text x="68" y="506" font-family="Tahoma,Arial" font-size="10" fill="#637b73">รายการ Bookmark ช่วยข้ามไปหน้า</text>
+
+  <rect x="301" y="155" width="663" height="390" rx="10" fill="#e7e2d8" stroke="#cfdae7"/>
+  <rect x="323" y="174" width="619" height="45" rx="7" fill="#fbf8f2" stroke="#ded5c4"/>
+  <text x="340" y="202" font-family="Tahoma,Arial" font-size="12" font-weight="700" fill="#203047">หน้า PDF · 3 / 8</text>
+  <rect x="800" y="183" width="123" height="27" rx="5" fill="#1766bd"/>
+  <text x="861" y="202" text-anchor="middle" font-family="Tahoma,Arial" font-size="11" font-weight="700" fill="#fff">ดูตัวอย่างจริง</text>
+  <rect x="464" y="231" width="331" height="295" rx="4" fill="#fff" stroke="#c9c1b2"/>
+  <text x="630" y="258" text-anchor="middle" font-family="Tahoma,Arial" font-size="14" font-weight="700" fill="#203047">เอกสารจัดซื้อ</text>
+  <path d="M492 276H767M492 290H767M492 304H751M492 322H767M492 336H755M492 354H767M492 368H749M492 386H767" stroke="#d7dce3" stroke-width="3"/>
+  <text x="492" y="415" font-family="Tahoma,Arial" font-size="11" fill="#637b73">ส่วนลงนาม</text>
+  <rect x="520" y="425" width="219" height="70" rx="6" fill="#eef5ff" stroke="#2373ce" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="629" y="449" text-anchor="middle" font-family="Tahoma,Arial" font-size="12" font-weight="700" fill="#145b9e">WF 1 · ผู้ตรวจสอบ</text>
+  <text x="629" y="469" text-anchor="middle" font-family="Tahoma,Arial" font-size="10" fill="#52657a">ลายเซ็น / ชื่อ / ตำแหน่ง</text>
+  <path d="M405 464C450 464 474 460 514 460" fill="none" stroke="#d97706" stroke-width="4" marker-end="url(#arrow)"/>
+  <text x="382" y="444" font-family="Tahoma,Arial" font-size="11" font-weight="700" fill="#885c16">ลากกล่อง</text>
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#d97706"/></marker></defs>
+
+  <rect x="36" y="558" width="928" height="39" rx="7" fill="#e7f4ed"/>
+  <text x="500" y="583" text-anchor="middle" font-family="Tahoma,Arial" font-size="12" font-weight="700" fill="#286346">เลือกผู้รับผิดชอบ → ลาก/ปรับกล่องบนหน้าที่ถูกต้อง → ตรวจข้อความและ Bookmark → ดูตัวอย่างจริงก่อน “ถัดไป”</text>
+</svg>

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="590" viewBox="0 0 1000 590" role="img" aria-labelledby="title desc">
+  <title id="title">ภาพตัวอย่างขั้นที่ 2 กลุ่มผู้ลงนาม</title>
+  <desc id="desc">แสดงวิธีค้นหาและเลือกกลุ่มผู้ลงนามหรือสร้างกลุ่มใหม่ ตรวจสมาชิก WF และสิทธิ์ แล้วตรวจภาพรวมกลุ่ม</desc>
+  <rect width="1000" height="590" rx="18" fill="#f3f7fb"/>
+  <rect x="22" y="20" width="956" height="54" rx="10" fill="#1766bd"/>
+  <text x="48" y="55" font-family="Tahoma,Arial,sans-serif" font-size="21" font-weight="700" fill="#fff">ขั้นที่ 2 · กลุ่มผู้ลงนาม</text>
+  <text x="760" y="53" font-family="Tahoma,Arial,sans-serif" font-size="13" fill="#eaf3ff">กำหนดว่าใครทำงาน และทำตามลำดับใด</text>
+
+  <rect x="40" y="95" width="920" height="134" rx="10" fill="#fff" stroke="#cfdae7"/>
+  <circle cx="70" cy="125" r="18" fill="#1766bd"/><text x="70" y="131" text-anchor="middle" font-family="Tahoma,Arial" font-size="16" font-weight="700" fill="#fff">1</text>
+  <text x="102" y="130" font-family="Tahoma,Arial" font-size="14" font-weight="700" fill="#203047">เลือกกลุ่มที่บันทึกไว้</text>
+  <rect x="102" y="143" width="270" height="34" rx="5" fill="#fff" stroke="#bccada"/>
+  <text x="114" y="165" font-family="Tahoma,Arial" font-size="12" fill="#7b8795">ค้นหาชื่อกลุ่มผู้ลงนาม…</text>
+  <rect x="384" y="143" width="352" height="34" rx="5" fill="#fff" stroke="#bccada"/>
+  <text x="396" y="165" font-family="Tahoma,Arial" font-size="12" fill="#203047">กลุ่มจัดซื้อทั่วไป (5 คน / 5 WF) ⌄</text>
+  <rect x="750" y="143" width="150" height="34" rx="6" fill="#1766bd"/>
+  <text x="825" y="165" text-anchor="middle" font-family="Tahoma,Arial" font-size="12" font-weight="700" fill="#fff">＋ เลือกกลุ่ม</text>
+  <text x="102" y="207" font-family="Tahoma,Arial" font-size="11" fill="#637b73">ค้นหา → เลือกกลุ่ม → กดปุ่มเพื่อเพิ่มกลุ่มเข้าสู่งานปัจจุบัน</text>
+
+  <rect x="40" y="245" width="920" height="115" rx="10" fill="#fff" stroke="#cfdae7"/>
+  <circle cx="70" cy="276" r="18" fill="#2373ce"/><text x="70" y="282" text-anchor="middle" font-family="Tahoma,Arial" font-size="16" font-weight="700" fill="#fff">2</text>
+  <text x="102" y="281" font-family="Tahoma,Arial" font-size="14" font-weight="700" fill="#203047">หากยังไม่มีกลุ่ม ให้สร้างใหม่</text>
+  <rect x="102" y="294" width="315" height="31" rx="5" fill="#fff" stroke="#bccada"/>
+  <text x="114" y="315" font-family="Tahoma,Arial" font-size="12" fill="#7b8795">ชื่อกลุ่มผู้ลงนามใหม่</text>
+  <text x="435" y="314" font-family="Tahoma,Arial" font-size="12" fill="#52657a">จำนวน WF</text>
+  <rect x="512" y="294" width="70" height="31" rx="5" fill="#fff" stroke="#bccada"/>
+  <text x="547" y="315" text-anchor="middle" font-family="Tahoma,Arial" font-size="12" fill="#203047">5</text>
+  <rect x="600" y="294" width="170" height="31" rx="5" fill="#fff" stroke="#bccada"/>
+  <text x="612" y="315" font-family="Tahoma,Arial" font-size="12" fill="#203047">เห็นเฉพาะตัว ⌄</text>
+  <rect x="788" y="294" width="145" height="31" rx="6" fill="#2a7d55"/>
+  <text x="860" y="315" text-anchor="middle" font-family="Tahoma,Arial" font-size="12" font-weight="700" fill="#fff">＋ สร้างกลุ่มใหม่</text>
+  <text x="102" y="346" font-family="Tahoma,Arial" font-size="11" fill="#637b73">กำหนดจำนวนลำดับงาน (WF) และการมองเห็น: เฉพาะตัว / ทั้งหน่วยงาน / ทั้งหมด</text>
+
+  <rect x="40" y="376" width="920" height="151" rx="10" fill="#fff" stroke="#cfdae7"/>
+  <circle cx="70" cy="408" r="18" fill="#2373ce"/><text x="70" y="414" text-anchor="middle" font-family="Tahoma,Arial" font-size="16" font-weight="700" fill="#fff">3</text>
+  <text x="102" y="413" font-family="Tahoma,Arial" font-size="14" font-weight="700" fill="#203047">ตรวจรายชื่อและลำดับก่อนใช้</text>
+  <rect x="102" y="429" width="830" height="34" rx="5" fill="#eef5ff"/>
+  <text x="118" y="451" font-family="Tahoma,Arial" font-size="12" font-weight="700" fill="#145b9e">ลำดับ</text>
+  <text x="235" y="451" font-family="Tahoma,Arial" font-size="12" font-weight="700" fill="#145b9e">สมาชิก</text>
+  <text x="570" y="451" font-family="Tahoma,Arial" font-size="12" font-weight="700" fill="#145b9e">สิทธิ์/บทบาท</text>
+  <text x="775" y="451" font-family="Tahoma,Arial" font-size="12" font-weight="700" fill="#145b9e">ตรวจให้ตรงงาน</text>
+  <path d="M112 471H922M112 499H922" stroke="#e1e7ef"/>
+  <text x="118" y="490" font-family="Tahoma,Arial" font-size="12" fill="#203047">WF 1</text>
+  <text x="235" y="490" font-family="Tahoma,Arial" font-size="12" fill="#203047">ผู้ตรวจสอบ</text>
+  <text x="570" y="490" font-family="Tahoma,Arial" font-size="12" fill="#203047">ตรวจสอบ</text>
+  <text x="775" y="490" font-family="Tahoma,Arial" font-size="12" fill="#637b73">ชื่อและสิทธิ์</text>
+  <text x="118" y="519" font-family="Tahoma,Arial" font-size="12" fill="#203047">WF 2</text>
+  <text x="235" y="519" font-family="Tahoma,Arial" font-size="12" fill="#203047">ผู้ลงนาม / ผู้อนุมัติ</text>
+  <text x="570" y="519" font-family="Tahoma,Arial" font-size="12" fill="#203047">ลงนาม / อนุมัติ</text>
+  <text x="775" y="519" font-family="Tahoma,Arial" font-size="12" fill="#637b73">เรียงตามเส้นทางจริง</text>
+
+  <rect x="40" y="542" width="920" height="32" rx="6" fill="#fff4e5"/>
+  <text x="500" y="563" text-anchor="middle" font-family="Tahoma,Arial" font-size="12" font-weight="700" fill="#885c16">ตรวจสมาชิก ลำดับ WF และสิทธิ์ เพราะเป็นตัวกำหนดผู้รับงานและปุ่มที่แต่ละคนใช้ได้</text>
+</svg>

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="600" viewBox="0 0 1000 600" role="img" aria-labelledby="title desc">
+  <title id="title">คู่มือโปรไฟล์และ PIN</title>
+  <desc id="desc">เปิดโปรไฟล์ ตรวจสถานะ PIN ตั้ง PIN หกหลัก และส่งคำขอให้ผู้ดูแลปลดล็อกเมื่อลืม PIN</desc>
+  <rect width="1000" height="600" rx="18" fill="#f3f7fb"/>
+  <rect x="22" y="20" width="956" height="54" rx="10" fill="#1766bd"/>
+  <text x="48" y="55" font-family="Tahoma,Arial,sans-serif" font-size="21" font-weight="700" fill="#fff">โปรไฟล์ผู้ใช้ · ตั้งค่าและปลดล็อก PIN</text>
+
+  <rect x="38" y="92" width="420" height="448" rx="12" fill="#fff" stroke="#cfdae7"/>
+  <circle cx="70" cy="128" r="20" fill="#1766bd"/>
+  <text x="70" y="135" text-anchor="middle" font-family="Tahoma,Arial" font-size="18" fill="#fff">1</text>
+  <text x="104" y="134" font-family="Tahoma,Arial" font-size="15" font-weight="700" fill="#203047">เปิดโปรไฟล์</text>
+  <rect x="62" y="154" width="372" height="63" rx="8" fill="#eef5ff"/>
+  <text x="80" y="180" font-family="Tahoma,Arial" font-size="12" font-weight="700" fill="#145b9e">เมนูผู้ใช้ / รูปบัญชีด้านล่างของแถบเมนู</text>
+  <text x="80" y="200" font-family="Tahoma,Arial" font-size="11" fill="#52657a">เลือก “โปรไฟล์” เพื่อเปิดข้อมูลบัญชี</text>
+  <text x="62" y="244" font-family="Tahoma,Arial" font-size="13" font-weight="700" fill="#203047">ตรวจข้อมูลบัญชี</text>
+  <text x="78" y="270" font-family="Tahoma,Arial" font-size="12" fill="#52657a">ชื่อผู้ใช้ · หน่วยงาน · รหัสหน่วยงาน</text>
+  <text x="78" y="293" font-family="Tahoma,Arial" font-size="12" fill="#52657a">อีเมลสำหรับการติดต่อ (แก้ไขได้ถ้ามีปุ่ม)</text>
+  <rect x="62" y="314" width="372" height="195" rx="9" fill="#fafcff" stroke="#d6e0ea"/>
+  <text x="80" y="343" font-family="Tahoma,Arial" font-size="14" font-weight="700" fill="#145b9e">🔒 รหัส PIN ความปลอดภัย</text>
+  <text x="80" y="367" font-family="Tahoma,Arial" font-size="11" fill="#637b73">PIN 6 หลัก ใช้ยืนยันก่อนลงนาม</text>
+  <rect x="80" y="383" width="334" height="40" rx="6" fill="#edf8f1"/>
+  <text x="96" y="408" font-family="Tahoma,Arial" font-size="11" font-weight="700" fill="#286346">สถานะ: ยังไม่ได้ตั้ง PIN</text>
+  <rect x="80" y="438" width="141" height="31" rx="6" fill="#1766bd"/>
+  <text x="150" y="459" text-anchor="middle" font-family="Tahoma,Arial" font-size="11" font-weight="700" fill="#fff">ตั้ง PIN</text>
+  <text x="80" y="491" font-family="Tahoma,Arial" font-size="10" fill="#637b73">เมื่อตั้งแล้ว ระบบล็อกการแก้ไขเพื่อความปลอดภัย</text>
+
+  <rect x="478" y="92" width="484" height="202" rx="12" fill="#fff" stroke="#cfdae7"/>
+  <circle cx="510" cy="128" r="20" fill="#2373ce"/>
+  <text x="510" y="135" text-anchor="middle" font-family="Tahoma,Arial" font-size="18" fill="#fff">2</text>
+  <text x="544" y="134" font-family="Tahoma,Arial" font-size="15" font-weight="700" fill="#203047">ตั้ง PIN ครั้งแรก</text>
+  <rect x="510" y="154" width="422" height="42" rx="6" fill="#fafcff" stroke="#d6e0ea"/>
+  <text x="528" y="180" font-family="Tahoma,Arial" font-size="12" fill="#52657a">PIN ใหม่　　••••••　 (ตัวเลข 6 หลัก)</text>
+  <rect x="510" y="205" width="422" height="42" rx="6" fill="#fafcff" stroke="#d6e0ea"/>
+  <text x="528" y="231" font-family="Tahoma,Arial" font-size="12" fill="#52657a">ยืนยัน PIN อีกครั้ง　••••••</text>
+  <rect x="510" y="256" width="145" height="27" rx="6" fill="#1766bd"/>
+  <text x="582" y="275" text-anchor="middle" font-family="Tahoma,Arial" font-size="11" font-weight="700" fill="#fff">บันทึก PIN</text>
+  <text x="672" y="275" font-family="Tahoma,Arial" font-size="10" fill="#637b73">ต้องกรอกให้ตรงกัน</text>
+
+  <rect x="478" y="312" width="484" height="228" rx="12" fill="#fff" stroke="#e2c7a2"/>
+  <circle cx="510" cy="348" r="20" fill="#d97706"/>
+  <text x="510" y="355" text-anchor="middle" font-family="Tahoma,Arial" font-size="18" fill="#fff">3</text>
+  <text x="544" y="354" font-family="Tahoma,Arial" font-size="15" font-weight="700" fill="#203047">ลืม PIN หรือจำเป็นต้องเปลี่ยน</text>
+  <rect x="510" y="374" width="420" height="42" rx="7" fill="#fff4e5"/>
+  <text x="720" y="401" text-anchor="middle" font-family="Tahoma,Arial" font-size="11" font-weight="700" fill="#885c16">กด “ลืม PIN / ขอปลดล็อก” → ยืนยันคำขอ</text>
+  <path d="M720 419V439" stroke="#d97706" stroke-width="3" marker-end="url(#arrow)"/>
+  <rect x="510" y="444" width="420" height="37" rx="7" fill="#f7f9fc" stroke="#d6e0ea"/>
+  <text x="720" y="468" text-anchor="middle" font-family="Tahoma,Arial" font-size="11" fill="#52657a">ผู้ดูแลตรวจคำขอและปลดล็อกให้ตั้งใหม่ 1 ครั้ง</text>
+  <path d="M720 484V500" stroke="#d97706" stroke-width="3" marker-end="url(#arrow)"/>
+  <text x="720" y="523" text-anchor="middle" font-family="Tahoma,Arial" font-size="11" font-weight="700" fill="#286346">เปิดโปรไฟล์อีกครั้ง → ตั้งและยืนยัน PIN ใหม่</text>
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#d97706"/></marker></defs>
+  <text x="500" y="578" text-anchor="middle" font-family="Tahoma,Arial" font-size="12" font-weight="700" fill="#b23a2e">อย่าบอก PIN ให้ผู้อื่น และอย่าพิมพ์ PIN ในแชทหรือส่งให้ผู้ดูแล</text>
+</svg>

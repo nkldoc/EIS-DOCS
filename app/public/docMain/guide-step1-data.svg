@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="590" viewBox="0 0 1000 590" role="img" aria-labelledby="title desc">
+  <title id="title">ภาพตัวอย่างขั้นที่ 1 ข้อมูลหลัก</title>
+  <desc id="desc">แสดงการเลือกหรือสร้างรายการ กำหนดชนิดเอกสาร เลือก PR กรอกชื่อ และเลือกหัวข้อเอกสารจัดซื้อ</desc>
+  <rect width="1000" height="590" rx="18" fill="#f3f7fb"/>
+  <rect x="22" y="20" width="956" height="54" rx="10" fill="#1766bd"/>
+  <text x="48" y="55" font-family="Tahoma,Arial,sans-serif" font-size="21" font-weight="700" fill="#fff">ขั้นที่ 1 · ข้อมูลหลัก</text>
+  <text x="760" y="53" font-family="Tahoma,Arial,sans-serif" font-size="13" fill="#eaf3ff">กำหนดว่าเอกสารนี้คืออะไร</text>
+
+  <rect x="40" y="96" width="920" height="74" rx="10" fill="#fff" stroke="#cfdae7"/>
+  <circle cx="70" cy="132" r="18" fill="#1766bd"/><text x="70" y="138" text-anchor="middle" font-family="Tahoma,Arial" font-size="16" font-weight="700" fill="#fff">1</text>
+  <text x="102" y="122" font-family="Tahoma,Arial" font-size="14" font-weight="700" fill="#203047">ข้อมูลที่บันทึกใน EIS_DOCS</text>
+  <rect x="102" y="133" width="612" height="25" rx="5" fill="#f7f9fc" stroke="#bccada"/>
+  <text x="114" y="151" font-family="Tahoma,Arial" font-size="12" fill="#52657a">— สร้างรายการใหม่ —  |  เลือกรายการเดิมเพื่อแก้ไข</text>
+  <rect x="730" y="132" width="100" height="28" rx="6" fill="#eef5ff" stroke="#9bbbe0"/>
+  <text x="780" y="151" text-anchor="middle" font-family="Tahoma,Arial" font-size="12" font-weight="700" fill="#145b9e">＋ ใหม่</text>
+  <text x="842" y="150" font-family="Tahoma,Arial" font-size="11" fill="#637b73">รายการใหม่ / แก้ไข</text>
+
+  <rect x="40" y="184" width="444" height="147" rx="10" fill="#fff" stroke="#cfdae7"/>
+  <circle cx="70" cy="215" r="18" fill="#1766bd"/><text x="70" y="221" text-anchor="middle" font-family="Tahoma,Arial" font-size="16" font-weight="700" fill="#fff">2</text>
+  <text x="102" y="208" font-family="Tahoma,Arial" font-size="14" font-weight="700" fill="#203047">ชนิดเอกสาร</text>
+  <rect x="102" y="219" width="344" height="31" rx="5" fill="#fff" stroke="#bccada"/>
+  <text x="114" y="240" font-family="Tahoma,Arial" font-size="13" fill="#203047">PR - ใบขอซื้อ/ขอจ้าง　⌄</text>
+  <text x="102" y="280" font-family="Tahoma,Arial" font-size="13" font-weight="700" fill="#203047">เอกสาร PR</text>
+  <rect x="102" y="289" width="344" height="28" rx="5" fill="#fff" stroke="#bccada"/>
+  <text x="114" y="308" font-family="Tahoma,Arial" font-size="12" fill="#7b8795">ค้นหาเลข PR หรือชื่อเรื่อง</text>
+
+  <rect x="516" y="184" width="444" height="147" rx="10" fill="#fff" stroke="#cfdae7"/>
+  <circle cx="546" cy="215" r="18" fill="#1766bd"/><text x="546" y="221" text-anchor="middle" font-family="Tahoma,Arial" font-size="16" font-weight="700" fill="#fff">3</text>
+  <text x="578" y="208" font-family="Tahoma,Arial" font-size="14" font-weight="700" fill="#203047">ชื่อเอกสารลงนาม *</text>
+  <rect x="578" y="219" width="344" height="31" rx="5" fill="#fff" stroke="#bccada"/>
+  <text x="590" y="240" font-family="Tahoma,Arial" font-size="12" fill="#7b8795">เช่น ขออนุมัติจัดซื้อวัสดุสำนักงาน</text>
+  <text x="578" y="280" font-family="Tahoma,Arial" font-size="13" font-weight="700" fill="#203047">รายละเอียด (ถ้ามี)</text>
+  <rect x="578" y="289" width="344" height="28" rx="5" fill="#fff" stroke="#bccada"/>
+  <text x="590" y="308" font-family="Tahoma,Arial" font-size="12" fill="#7b8795">คำอธิบาย Template นี้</text>
+
+  <rect x="40" y="345" width="920" height="190" rx="10" fill="#fff" stroke="#cfdae7"/>
+  <circle cx="70" cy="378" r="18" fill="#1766bd"/><text x="70" y="384" text-anchor="middle" font-family="Tahoma,Arial" font-size="16" font-weight="700" fill="#fff">4</text>
+  <text x="102" y="383" font-family="Tahoma,Arial" font-size="14" font-weight="700" fill="#203047">การทำเอกสารจัดซื้อ · เลือกหลังจากระบุ PR</text>
+  <rect x="102" y="398" width="790" height="38" rx="6" fill="#eef5ff"/>
+  <text x="118" y="422" font-family="Tahoma,Arial" font-size="12" fill="#145b9e">ชุด Template ของฉัน / หน่วยงาน　[เลือกรายการเริ่มต้น / ชุดเดิม]　 ตรวจหัวข้อก่อนใช้</text>
+  <rect x="102" y="450" width="840" height="39" rx="5" fill="#fafcff" stroke="#d7e0eb"/>
+  <rect x="118" y="462" width="14" height="14" rx="2" fill="#1766bd"/>
+  <path d="M121 469l4 4 7-9" fill="none" stroke="#fff" stroke-width="2"/>
+  <text x="146" y="476" font-family="Tahoma,Arial" font-size="12" fill="#203047">หัวข้อเอกสารจัดซื้อที่เลือก</text>
+  <text x="600" y="476" font-family="Tahoma,Arial" font-size="11" fill="#637b73">ชุด / หน้า / จัดการ</text>
+  <text x="102" y="515" font-family="Tahoma,Arial" font-size="12" fill="#637b73">ตรวจรายการและเลขหน้า · หากไม่มี PR ให้เลือก “ไม่พบ PR” แล้วกรอกเลขอ้างอิงและชื่อรายการเอง</text>
+
+  <rect x="40" y="550" width="920" height="25" rx="6" fill="#e7f4ed"/>
+  <text x="500" y="568" text-anchor="middle" font-family="Tahoma,Arial" font-size="12" font-weight="700" fill="#286346">เสร็จแล้ว: ตรวจชื่อเอกสารและ PR → กด “ถัดไป” เพื่อเลือกกลุ่มผู้ลงนาม</text>
+</svg>
