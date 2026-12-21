@@ -35,7 +35,7 @@ try {
     foreach ($name in $names) {
         $entry=$null
         foreach ($candidate in $environment) { if ([string]$candidate['name'] -ieq $name) { $entry=$candidate; break } }
-        if ($null -eq $entry) { $entry=$environment.CreateElement('add'); $entry['name']=$name; $entry['value']=$values[$name]; $environment.Add($entry) }
+        if ($null -eq $entry) { $entry=$environment.CreateElement('add'); $entry['name']=$name; $entry['value']=$values[$name]; [void]$environment.Add($entry) }
         else { $entry['value']=$values[$name] }
     }
     try { $manager.CommitChanges() } catch { throw 'Cannot commit pool environment. No credential values printed; inspect IIS configuration locally.' }
