@@ -2922,7 +2922,7 @@
       docId: String(documents[0].pdfDocId), user_id: currentLoginUserId, name: documents[0].current,
       csrf: wfCsrf, view: 'sign', v: '20261006-signature-theme',
     });
-    $('#signaturePadFrame').src = `signature-pad.html?v=20261216-workflow-once#${params}`;
+    $('#signaturePadFrame').src = `signature-pad.html?v=20261221-assistant#${params}`;
     $('#activeSigningTitle').textContent = `ลงนาม ${documents.length} รายการด้วยลายเซ็นเดียว`;
     $('#reviewPadFrame').src = 'about:blank';
     $('#pendingReviewTab').disabled = true;
@@ -2994,8 +2994,8 @@
     const baseParams = {docs_id:String(doc.id), docId:doc.pdfDocId, user_id:currentLoginUserId, name:doc.current, csrf:wfCsrf, wf_order:String(doc.currentWfOrder), review_action:doc.currentReviewAction?'1':'0', sign_action:doc.currentSignAction?'1':'0', approve_action:doc.currentApproveAction?'1':'0', v:'20261006-signature-theme'};
     const reviewParams = new URLSearchParams({...baseParams, view:'review'});
     const signParams = new URLSearchParams({...baseParams, view:'sign'});
-    $("#reviewPadFrame").src = `signature-pad.html?v=20261216-workflow-once&${reviewParams}`;
-    $("#signaturePadFrame").src = `signature-pad.html?v=20261216-workflow-once&${signParams}`;
+    $("#reviewPadFrame").src = `signature-pad.html?v=20261221-assistant&${reviewParams}`;
+    $("#signaturePadFrame").src = `signature-pad.html?v=20261221-assistant&${signParams}`;
     $("#activeReviewTitle").textContent = `${doc.no} — ${doc.current}`;
     $("#activeSigningTitle").textContent = `${doc.no} — ${doc.current}`;
     $("#pendingSignTab").disabled = false;

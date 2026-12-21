@@ -1,0 +1,79 @@
+<?php
+declare(strict_types=1);
+// Run php -n scripts/Test-DocumentAssistant.php. No SQL/API/SMTP connections.
+require_once dirname(__DIR__) . '/app/src/AssistantEmail.php';
+$checks = 0;
+function assistantCheck(bool $ok, string $message): void {
+    global $checks;
+    if (!$ok) throw new RuntimeException($message);
+    $checks++;
+}
+function assistantFails(callable $fn, int $status): void {
+    try { $fn(); } catch (AssistantException $e) { assistantCheck($e->status === $status, 'Unexpected failure status'); return; }
+    throw new RuntimeException('Expected failure');
+}
+$state = [];
+$now = 10000;
+$pdf = '%PDF-1.7 test document';
+$captured = [];
+$generator = static function (array $payload) use (&$captured): string { $captured[] = $payload; return 'หน้า 1: ตรวจสอบวันที่ให้ตรงกับใบแนบ'; };
+$result = DocumentAssistant::review([], $state, 401, $pdf, 'วันที่ตรงกันหรือไม่', false, $generator, $now);
+assistantCheck($result['success'] && !$result['summary'], 'Question result');
+assistantCheck($captured[0]['contents'][0]['parts'][0]['inline_data']['data'] === base64_encode($pdf), 'Actual PDF must be included');
+DocumentAssistant::review([], $state, 401, $pdf, 'ต้องแก้ตรงไหน', false, $generator, $now+1);
+assistantCheck(count($captured[1]['contents']) === 5, 'Follow-up must include previous question and answer');
+DocumentAssistant::review([], $state, 401, $pdf.' changed', 'ตรวจใหม่', false, $generator, $now+2);
+assistantCheck(count($captured[2]['contents']) === 3, 'Changed PDF must reset context');
+assistantFails(static function () use (&$state, $pdf, $generator, $now) { DocumentAssistant::review([], $state, 401, $pdf, '', false, $generator, $now); }, 422);
+$bad = [];
+assistantFails(static function () use (&$bad, $pdf, $now) { DocumentAssistant::review([], $bad, 1, $pdf, 'test', false, static fn()=>'', $now); }, 502);
+for ($id=1; $id<=6; $id++) DocumentAssistant::review([], $state, $id, $pdf, 'test', false, $generator, $now+3);
+assistantCheck(count($state['documents']) === 5 && isset($state['documents'][6]) && !isset($state['documents'][1]), 'Bounded storage must preserve numeric document IDs');
+
+$email = 'owner@example.test';
+$sent = [];
+$sender = static function (string $to, string $subject, string $body) use (&$sent) { $sent[] = compact('to','subject','body'); };
+$state = [];
+AssistantEmail::issue($state, $email, $sender, $now);
+assistantCheck(count($sent) === 1 && $sent[0]['to'] === $email, 'OTP must go to profile address');
+preg_match('/[0-9]{6}/', $sent[0]['body'], $match); $code = $match[0];
+assistantCheck(!str_contains(json_encode($state), $code), 'OTP must not be stored in plain text');
+assistantFails(static function () use (&$state,$email,$sender,$now) { AssistantEmail::issue($state,$email,$sender,$now+1); },429);
+assistantFails(static function () use (&$state,$code,$now) { AssistantEmail::verify($state,'changed@example.test',$code,$now+2); },422);
+AssistantEmail::verify($state,$email,$code,$now+3);
+assistantCheck(AssistantEmail::verified($state,$email,$now+4), 'Valid OTP');
+assistantCheck(!AssistantEmail::verified($state,'changed@example.test',$now+4), 'Changing profile email invalidates grant');
+assistantCheck(!AssistantEmail::verified($state,$email,$now+1804), 'Verification must expire');
+assistantFails(static function () use (&$state,$email,$code,$now) { AssistantEmail::verify($state,$email,$code,$now+5); },422);
+DocumentAssistant::review([], $state, 401, $pdf, '', true, $generator, $now+6);
+AssistantEmail::summary($state,$email,401,hash('sha256',$pdf),'PR-TEST',$sender,$now+7);
+assistantCheck(count($sent) === 2 && str_contains($sent[1]['body'], 'หน้า 1'), 'Send actual server-side summary');
+assistantFails(static function () use (&$state,$email,$pdf,$sender,$now) { AssistantEmail::summary($state,$email,401,hash('sha256',$pdf),'PR-TEST',$sender,$now+8); },429);
+assistantFails(static function () use (&$state,$email,$sender,$now) { AssistantEmail::summary($state,$email,401,'changed','PR-TEST',$sender,$now+70); },409);
+assistantFails(static function () use (&$state,$pdf,$sender,$now) { AssistantEmail::summary($state,'changed@example.test',401,hash('sha256',$pdf),'PR-TEST',$sender,$now+70); },403);
+
+$attempts = [];
+AssistantEmail::issue($attempts,$email,$sender,$now);
+for ($i=0;$i<5;$i++) assistantFails(static function () use (&$attempts,$email,$now) { AssistantEmail::verify($attempts,$email,'not-a-code',$now+1); },422);
+assistantCheck($attempts['otp']['attempts'] === 5, 'OTP attempt limit');
+preg_match('/[0-9]{6}/', end($sent)['body'], $match);
+assistantFails(static function () use (&$attempts,$email,$match,$now) { AssistantEmail::verify($attempts,$email,$match[0],$now+2); },422);
+$expired = [];
+AssistantEmail::issue($expired,$email,$sender,$now);
+assistantFails(static function () use (&$expired,$email,$now) { AssistantEmail::verify($expired,$email,'123456',$now+601); },422);
+$failedSend = [];
+assistantFails(static function () use (&$failedSend,$email,$now) { AssistantEmail::issue($failedSend,$email,static function(){throw new AssistantException('SMTP failed',502);},$now); },502);
+assistantCheck(empty($failedSend['otp']['hash']), 'Failed delivery must not leave usable OTP');
+
+$directory = sys_get_temp_dir() . '/assistant-test-' . bin2hex(random_bytes(8));
+try {
+    assistantFails(static function () use ($directory) { AssistantState::transaction($directory,'test',static function (array &$s) { $s['attempts']=5; throw new AssistantException('wrong code'); }); },422);
+    $saved = AssistantState::transaction($directory,'test',static fn(array &$s)=>$s);
+    assistantCheck($saved['attempts'] === 5, 'Failed-attempt counter must persist');
+    AssistantState::transaction($directory,'test',static function (array &$s) use ($directory) {
+        assistantFails(static fn()=>AssistantState::transaction($directory,'test',static fn()=>null),409);
+    });
+    $other = AssistantState::transaction($directory,'other-user',static fn(array &$s)=>$s);
+    assistantCheck($other === [], 'User state isolation');
+} finally { foreach (glob($directory.'/*.json') as $file) unlink($file); if (is_dir($directory)) rmdir($directory); }
+echo "PASS: $checks document assistant/OTP checks; no external services called\n";

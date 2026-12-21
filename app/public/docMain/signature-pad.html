@@ -675,56 +675,7 @@
             const SIGN_ENDPOINT = 'sign-with-pin.php';
             // JSON (signatureFields) ที่ layout.html อัปโหลดขึ้นเซิร์ฟเวอร์ไว้คู่กับ docId ตอนกด "สร้าง PDF"
             const FIELDS_ENDPOINT = '../pdf/fields';
-            // Endpoint ฝั่งเซิร์ฟเวอร์ที่จะรับ docId + prompt แล้วไปเรียก Gemini API ต่อ (ต้อง implement เอง)
-            // สำคัญ: ห้ามเรียก Gemini API โดยตรงจากฝั่ง client เด็ดขาด เพราะจะต้องฝัง API key ไว้ใน HTML/JS
-            // ซึ่งใครก็ตามที่เปิดหน้านี้จะเห็น/ขโมย key ไปใช้ได้ทันที ต้อง proxy ผ่าน backend เสมอ
-            const AI_REVIEW_ENDPOINT = '../pdf/ai-review';
 
-            const aiPromptInput = document.getElementById('aiPromptInput');
-            const aiCheckBtn = document.getElementById('aiCheckBtn');
-            const aiCheckStatus = document.getElementById('aiCheckStatus');
-            const aiCheckResult = document.getElementById('aiCheckResult');
-
-            async function runAiDocumentCheck() {
-                const docId = docIdInput.value.trim();
-                const prompt = aiPromptInput.value.trim();
-                if (!docId) {
-                    aiCheckStatus.textContent = 'กรุณากรอก Document ID / Path ก่อนตรวจสอบด้วย AI';
-                    docIdInput.focus();
-                    return;
-                }
-                if (!prompt) {
-                    aiCheckStatus.textContent = 'กรุณาระบุคำสั่ง (prompt) ให้ AI ก่อน';
-                    aiPromptInput.focus();
-                    return;
-                }
-                aiCheckBtn.disabled = true;
-                aiCheckResult.classList.remove('visible');
-                aiCheckStatus.textContent = 'กำลังส่งเอกสารให้ AI ตรวจสอบ...';
-                try {
-                    const response = await fetch(AI_REVIEW_ENDPOINT, {
-                        method: 'POST',
-                        headers: {'Content-Type': 'application/json'},
-                        body: JSON.stringify({docId, prompt})
-                    });
-                    const contentType = response.headers.get('content-type') || '';
-                    const result = contentType.includes('application/json')
-                        ? await response.json().catch(() => ({}))
-                        : {message: await response.text().catch(() => '')};
-                    if (!response.ok) {
-                        throw new Error(result.message || `เซิร์ฟเวอร์ตอบกลับ ${response.status}`);
-                    }
-                    const answer = result.answer || result.text || result.message || 'AI ไม่ได้ส่งผลลัพธ์กลับมา';
-                    aiCheckResult.textContent = answer;
-                    aiCheckResult.classList.add('visible');
-                    aiCheckStatus.textContent = 'ตรวจสอบเสร็จสิ้น';
-                } catch (error) {
-                    aiCheckStatus.textContent = `ตรวจสอบด้วย AI ไม่สำเร็จ: ${error.message}`;
-                } finally {
-                    aiCheckBtn.disabled = false;
-                }
-            }
-            aiCheckBtn.addEventListener('click', runAiDocumentCheck);
 
             // ดึง signatureFields จากเซิร์ฟเวอร์ตาม docId — ใช้เมื่อเปิดหน้านี้จากคนละเครื่อง/เบราว์เซอร์
             // ที่ไม่มี Template อยู่ใน localStorage (ต่างจาก layout.html ที่ใช้เครื่องเดียวกัน)
@@ -1568,5 +1519,5 @@
             document.getElementById('docDate').textContent = `${today.getDate()} ${months[today.getMonth()]} ${today.getFullYear()}`;
         </script>
     <script src="signature-preview.js?v=20261008-auto-placement"></script>
-</body>
+<script src="document-assistant.js?v=20261221"></script></body>
 </html>

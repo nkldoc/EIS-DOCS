@@ -9,6 +9,8 @@ app/config/sql-console.*.local.php
 app/vendor/
 app/services/presence/node_modules/
 storage/presence/
+storage/assistant/
+app/config/assistant.*.local.php
 app/src/presence.config.php
 app/services/presence/server.config.json
 backend/target/

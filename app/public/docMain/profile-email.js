@@ -31,7 +31,7 @@
   cancel.addEventListener('click', () => { form.hidden = true; input.value = ''; message.textContent = ''; });
   form.addEventListener('submit', async event => {
     event.preventDefault(); button.disabled = true; message.textContent = 'กำลังบันทึก…';
-    try { render(await request('POST', input.value.trim())); message.textContent = 'บันทึกอีเมลแล้ว'; }
+    try { render(await request('POST', input.value.trim())); message.textContent = 'บันทึกอีเมลแล้ว'; document.dispatchEvent(new Event('EIS_PROFILE_EMAIL_SAVED')); }
     catch(error) { message.textContent = error.message; }
     finally { button.disabled = false; }
   });
