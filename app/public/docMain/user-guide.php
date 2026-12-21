@@ -10,7 +10,7 @@ Auth::requireLogin();
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>คู่มือ EIS-DOCS</title>
 <style>
-body{font-family:Tahoma,Arial,sans-serif;color:#203047;background:#f4f7fb;margin:0;line-height:1.75}header{background:#1766bd;color:white;padding:22px max(20px,calc((100vw - 960px)/2))}header h1{margin:0}main{max-width:960px;margin:24px auto;padding:0 18px 48px}nav,.card{background:white;border:1px solid #dce5ef;border-radius:12px;padding:20px;margin-bottom:18px}nav a{display:inline-block;margin:4px 18px 4px 0;color:#1260ad}h2{color:#145b9e;margin-top:0}a{color:#1260ad}li{margin:5px 0}.note{background:#eef5ff;padding:12px;border-radius:8px}.guide-image{display:block;width:100%;max-width:760px;height:auto;border:1px solid #dce5ef;border-radius:8px;margin:16px 0}.guide-caption{font-size:13px;color:#52657a}.ai-guide-download{display:inline-block;padding:10px 16px;border-radius:8px;background:#1766bd;color:white;text-decoration:none;font-weight:700}.ai-guide-download:hover{background:#145b9e}button{background:#1766bd;color:white;border:0;border-radius:7px;padding:9px 15px;cursor:pointer}@media print{header{background:white;color:#203047}nav,button,.ai-guide-download{display:none}body{background:white}.card{border:0;break-inside:avoid}}
+body{font-family:Tahoma,Arial,sans-serif;color:#203047;background:#f4f7fb;margin:0;line-height:1.75}header{background:#1766bd;color:white;padding:22px max(20px,calc((100vw - 960px)/2))}header h1{margin:0}main{max-width:960px;margin:24px auto;padding:0 18px 48px}nav,.card{background:white;border:1px solid #dce5ef;border-radius:12px;padding:20px;margin-bottom:18px}nav a{display:inline-block;margin:4px 18px 4px 0;color:#1260ad}h2{color:#145b9e;margin-top:0}a{color:#1260ad}li{margin:5px 0}.note{background:#eef5ff;padding:12px;border-radius:8px}.guide-image{display:block;width:100%;max-width:760px;height:auto;border:1px solid #dce5ef;border-radius:8px;margin:16px 0}.guide-caption{font-size:13px;color:#52657a}.ai-guide-frame{display:block;width:100%;height:720px;border:1px solid #dce5ef;border-radius:10px;background:white;margin-top:14px}button{background:#1766bd;color:white;border:0;border-radius:7px;padding:9px 15px;cursor:pointer}@media print{header{background:white;color:#203047}nav,button,.ai-guide-frame{display:none}body{background:white}.card{border:0;break-inside:avoid}}
 </style>
 <link rel="stylesheet" href="ui-typography.css?v=20261216-1"></head>
 <body>
@@ -65,8 +65,7 @@ body{font-family:Tahoma,Arial,sans-serif;color:#203047;background:#f4f7fb;margin
 <li>ตรวจคำตอบเปรียบเทียบกับ PDF และข้อมูลจริงทุกครั้ง เพราะ AI ไม่อนุมัติเอกสาร ไม่ลงนาม และไม่เปลี่ยน Workflow</li>
 <li>ห้ามใส่ PIN, รหัสผ่าน, OTP, API key หรือข้อมูลส่วนตัวและข้อมูลจัดซื้อที่เป็นความลับในคำถาม</li>
 </ol>
-<p><a href="ai-guide-download.php" class="ai-guide-download" download>📥 ดาวน์โหลดคู่มือใช้งาน AI EIS-DOCS.docx</a></p>
-<p class="guide-caption">คู่มือฉบับดาวน์โหลดมีตัวอย่าง Prompt ขั้นตอนแชท ตรวจ PDF ส่งสรุปทางอีเมล ข้อจำกัด และวิธีแก้ปัญหา</p>
+<iframe class="ai-guide-frame" src="ai-guide.html" title="คู่มือใช้งาน AI EIS-DOCS" loading="lazy"></iframe>
 </section>
 <section class="card" id="pin"><h2>5. PIN และการติดตาม</h2><p>ก่อนลงนาม ให้ตั้ง PIN 6 หลักในเมนูโปรไฟล์และเก็บเป็นความลับ หากลืม PIN ให้ใช้ปุ่ม <strong>ลืม PIN / ขอปลดล็อก</strong> ในโปรไฟล์ หลังดำเนินการ ให้กลับไปที่หน้าเอกสารเพื่อตรวจสถานะล่าสุด</p></section>
 <p><a href="index.php">← กลับไป EIS-DOCS</a></p>
