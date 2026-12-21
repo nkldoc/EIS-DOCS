@@ -10,13 +10,13 @@ Auth::requireLogin();
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>คู่มือ EIS-DOCS</title>
 <style>
-body{font-family:Tahoma,Arial,sans-serif;color:#203047;background:#f4f7fb;margin:0;line-height:1.75}header{background:#1766bd;color:white;padding:22px max(20px,calc((100vw - 960px)/2))}header h1{margin:0}main{max-width:960px;margin:24px auto;padding:0 18px 48px}nav,.card{background:white;border:1px solid #dce5ef;border-radius:12px;padding:20px;margin-bottom:18px}nav a{display:inline-block;margin:4px 18px 4px 0;color:#1260ad}h2{color:#145b9e;margin-top:0}a{color:#1260ad}li{margin:5px 0}.note{background:#eef5ff;padding:12px;border-radius:8px}.guide-image{display:block;width:100%;max-width:760px;height:auto;border:1px solid #dce5ef;border-radius:8px;margin:16px 0}.guide-caption{font-size:13px;color:#52657a}button{background:#1766bd;color:white;border:0;border-radius:7px;padding:9px 15px;cursor:pointer}@media print{header{background:white;color:#203047}nav,button{display:none}body{background:white}.card{border:0;break-inside:avoid}}
+body{font-family:Tahoma,Arial,sans-serif;color:#203047;background:#f4f7fb;margin:0;line-height:1.75}header{background:#1766bd;color:white;padding:22px max(20px,calc((100vw - 960px)/2))}header h1{margin:0}main{max-width:960px;margin:24px auto;padding:0 18px 48px}nav,.card{background:white;border:1px solid #dce5ef;border-radius:12px;padding:20px;margin-bottom:18px}nav a{display:inline-block;margin:4px 18px 4px 0;color:#1260ad}h2{color:#145b9e;margin-top:0}a{color:#1260ad}li{margin:5px 0}.note{background:#eef5ff;padding:12px;border-radius:8px}.guide-image{display:block;width:100%;max-width:760px;height:auto;border:1px solid #dce5ef;border-radius:8px;margin:16px 0}.guide-caption{font-size:13px;color:#52657a}.ai-guide-download{display:inline-block;padding:10px 16px;border-radius:8px;background:#1766bd;color:white;text-decoration:none;font-weight:700}.ai-guide-download:hover{background:#145b9e}button{background:#1766bd;color:white;border:0;border-radius:7px;padding:9px 15px;cursor:pointer}@media print{header{background:white;color:#203047}nav,button,.ai-guide-download{display:none}body{background:white}.card{border:0;break-inside:avoid}}
 </style>
 <link rel="stylesheet" href="ui-typography.css?v=20261216-1"></head>
 <body>
 <header><h1>คู่มือ EIS-DOCS</h1><div>ระบบสนับสนุนเอกสารและลงนาม</div></header>
 <main>
-<nav aria-label="สารบัญ"><a href="#create">จัดทำเอกสาร</a><a href="#update">อัปเดตเอกสาร</a><a href="#list">หน้าเอกสาร</a><a href="#pending">เอกสารที่รอเซ็น</a><a href="#pin">PIN และการติดตาม</a><button type="button" onclick="print()">พิมพ์คู่มือ</button></nav>
+<nav aria-label="สารบัญ"><a href="#create">จัดทำเอกสาร</a><a href="#list">หน้าเอกสาร</a><a href="#pending">เอกสารที่รอเซ็น</a><a href="#ai">AI</a><a href="#pin">PIN และการติดตาม</a><button type="button" onclick="print()">พิมพ์คู่มือ</button></nav>
 <section class="card" id="create">
 <h2>1. จัดทำเอกสาร</h2>
 <p>เลือกเมนู <strong>จัดทำเอกสาร</strong> ทางซ้าย หน้าจอ <strong>PR Document — Signature Template Setup</strong> แบ่งงานเป็น 4 ขั้น: ข้อมูลหลัก → กลุ่มผู้ลงนาม → วางตำแหน่ง → บันทึก ใช้ปุ่ม <strong>ถัดไป</strong> และ <strong>ย้อนกลับ</strong> ด้านล่างเพื่อเปลี่ยนขั้น</p>
@@ -31,14 +31,6 @@ body{font-family:Tahoma,Arial,sans-serif;color:#203047;background:#f4f7fb;margin
 <li>เลือกสถานะ Template: <strong>Draft</strong>, <strong>Active</strong> หรือ <strong>Inactive</strong> ให้ตรงกับการใช้งาน</li>
 <li>ในหัวข้อ <strong>การทำเอกสารจัดซื้อ</strong> เลือกหัวข้อเอกสารที่ต้องจัดทำ ตรวจจำนวนรายการและเลขหน้า หากมีชุดเดิมให้เลือก <strong>ชุด Template ของฉัน / หน่วยงาน</strong> แล้วตรวจหัวข้ออีกครั้ง สามารถบันทึกเป็นชุดใหม่หรืออัปเดตชุดเดิมตามสิทธิ์</li>
 </ol>
-<h3 id="update">อัปเดตเอกสารที่บันทึกไว้</h3>
-<ol>
-<li>ที่ส่วน <strong>ข้อมูลที่บันทึกใน EIS_DOCS</strong> เลือกเอกสารที่ต้องแก้ไขจากรายการที่มีอยู่ หรือกด <strong>＋ ใหม่</strong> หากต้องการสร้างรายการแยกใหม่</li>
-<li>ตรวจจำนวนหน้าและสถานะ Template ว่ายังคงตรงกับเอกสารฉบับปัจจุบัน จากนั้นแก้เลขเอกสาร ชื่อเอกสาร รายละเอียด หัวข้อจัดซื้อ หรือข้อมูลผู้ลงนามตามที่หน้าจออนุญาต</li>
-<li>กดปุ่มอัปเดตหรือบันทึกของหน้าจอ แล้วรอข้อความยืนยัน ห้ามออกจากหน้าขณะระบบกำลังสร้างหรืออัปเดต PDF</li>
-</ol>
-<img class="guide-image" src="guide-update-document.png" alt="ตัวอย่างหน้าจอเลือกข้อมูลและแก้ไขเอกสารในหน้าจัดทำเอกสาร">
-<p class="guide-caption">ตัวอย่างหน้าจอ <strong>ข้อมูลที่บันทึกใน EIS_DOCS</strong> สำหรับเลือกเอกสารเดิมก่อนอัปเดต ตรวจขั้นตอน 1 ถึง 4 และตำแหน่งลายเซ็นอีกครั้งหลังมีการแก้ไข</p>
 <h3>ขั้นที่ 2 กลุ่มผู้ลงนาม</h3>
 <ol>
 <li>ค้นหาชื่อกลุ่มผู้ลงนาม เลือกจากรายการ แล้วกด <strong>+ เลือกกลุ่ม</strong> หรือกรอกชื่อเพื่อ <strong>+ สร้างกลุ่มใหม่</strong> โดยกำหนดการมองเห็นเฉพาะตัว หน่วยงาน หรือทั้งหมด</li>
@@ -63,7 +55,20 @@ body{font-family:Tahoma,Arial,sans-serif;color:#203047;background:#f4f7fb;margin
 </section>
 <section class="card" id="list"><h2>2. หน้าเอกสาร</h2><p>ใช้ค้นหาเอกสาร ดูสถานะ ผู้ดำเนินการปัจจุบัน และรายการที่เสร็จแล้ว กด <strong>ดูรายละเอียด</strong> เพื่อตรวจเส้นทางเอกสาร เมื่อดำเนินการครบแล้วให้ใช้ปุ่ม <strong>ดู PDF ที่ลงนาม</strong> หากปรากฏ</p></section>
 <section class="card" id="pending"><h2>3. เอกสารที่รอเซ็น</h2><ol><li>เปิดแท็บ <strong>3.1 เอกสารที่รอเซ็น</strong> แล้วค้นหาด้วยเลขที่เอกสาร ชื่อรายการ หรือผู้ขอซื้อ</li><li>ใช้ตัวกรองชนิดเอกสาร และกด <strong>โหลดข้อมูลใหม่</strong> เมื่อรายการยังไม่ปรากฏ</li><li>เลือกรายการ เปิดรายละเอียดและ PDF แล้วตรวจเนื้อหาก่อนดำเนินการตามสิทธิ์ที่แสดง</li><li>หากข้อมูลไม่ถูกต้อง ให้ทักท้วงหรือส่งกลับพร้อมเหตุผลตามปุ่มบนหน้าจอ</li></ol><p>แท็บ <strong>3.2 เอกสารที่ต้องตรวจสอบ</strong> และ <strong>3.3 เซ็นเอกสาร</strong> จะเปิดใช้งานตามรายการและขั้นตอนที่เลือก</p></section>
-<section class="card" id="pin"><h2>4. PIN และการติดตาม</h2><p>ก่อนลงนาม ให้ตั้ง PIN 6 หลักในเมนูโปรไฟล์และเก็บเป็นความลับ หากลืม PIN ให้ใช้ปุ่ม <strong>ลืม PIN / ขอปลดล็อก</strong> ในโปรไฟล์ หลังดำเนินการ ให้กลับไปที่หน้าเอกสารเพื่อตรวจสถานะล่าสุด</p></section>
+<section class="card" id="ai">
+<h2>4. AI</h2>
+<p>EIS-DOCS มีผู้ช่วย <strong>แชท AI</strong> สำหรับร่างอีเมล สรุปข้อความ และปรับภาษาไทยทางการ และ <strong>ผู้ช่วยตรวจเอกสาร AI</strong> สำหรับถามหรือสรุปจุดแก้ไขจาก PDF เอกสารที่มีสิทธิ์เข้าถึง</p>
+<ol>
+<li>เลือกเมนู <strong>แชท AI</strong> เมื่อไม่ต้องแนบหรือเปิด PDF ในหน้าจออื่น</li>
+<li>เลือกตัวอย่างคำถาม ร่างอีเมล สรุปข้อความ หรือปรับภาษา แล้วแก้เนื้อหาก่อนกดส่ง</li>
+<li>เพื่อให้ AI อ่านเอกสาร ให้เปิดเอกสารจากหน้าตรวจเอกสาร แล้วใช้ <strong>ผู้ช่วยตรวจเอกสาร AI</strong></li>
+<li>ตรวจคำตอบเปรียบเทียบกับ PDF และข้อมูลจริงทุกครั้ง เพราะ AI ไม่อนุมัติเอกสาร ไม่ลงนาม และไม่เปลี่ยน Workflow</li>
+<li>ห้ามใส่ PIN, รหัสผ่าน, OTP, API key หรือข้อมูลส่วนตัวและข้อมูลจัดซื้อที่เป็นความลับในคำถาม</li>
+</ol>
+<p><a href="ai-guide-download.php" class="ai-guide-download" download>📥 ดาวน์โหลดคู่มือใช้งาน AI EIS-DOCS.docx</a></p>
+<p class="guide-caption">คู่มือฉบับดาวน์โหลดมีตัวอย่าง Prompt ขั้นตอนแชท ตรวจ PDF ส่งสรุปทางอีเมล ข้อจำกัด และวิธีแก้ปัญหา</p>
+</section>
+<section class="card" id="pin"><h2>5. PIN และการติดตาม</h2><p>ก่อนลงนาม ให้ตั้ง PIN 6 หลักในเมนูโปรไฟล์และเก็บเป็นความลับ หากลืม PIN ให้ใช้ปุ่ม <strong>ลืม PIN / ขอปลดล็อก</strong> ในโปรไฟล์ หลังดำเนินการ ให้กลับไปที่หน้าเอกสารเพื่อตรวจสถานะล่าสุด</p></section>
 <p><a href="index.php">← กลับไป EIS-DOCS</a></p>
 </main>
 </body>
