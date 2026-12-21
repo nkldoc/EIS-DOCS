@@ -11,7 +11,9 @@ import java.util.*;
 import java.util.stream.Collectors;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.security.MessageDigest;
 import javax.imageio.ImageIO;
 
 import com.google.gson.*;
@@ -78,6 +80,10 @@ public class PdfManagerServlet extends HttpServlet {
                 handleViewDocument(req, resp);
                 break;
             default:
+                if (path.startsWith("/merge/file/")) {
+                    handleMergeFile(req, resp, path.substring("/merge/file/".length()));
+                    break;
+                }
                 resp.sendError(404, "Not Found");
         }
     }
@@ -93,6 +99,9 @@ public class PdfManagerServlet extends HttpServlet {
                 "GET /pdf/bookmarks",
                 "GET /pdf/fields?docId=...",
                 "GET /pdf/view?docId=...",
+                "GET /pdf/merge/file/{mergeId}",
+                "POST /pdf/merge/inspect",
+                "POST /pdf/merge/create",
                 "POST /pdf/uploadTemplate",
                 "POST /pdf/generate",
                 "POST /pdf/edit",
@@ -111,6 +120,12 @@ public class PdfManagerServlet extends HttpServlet {
             path = "";
         }
         switch (path) {
+            case "/merge/inspect":
+                handleMergeInspect(req, resp);
+                break;
+            case "/merge/create":
+                handleMergeCreate(req, resp);
+                break;
             case "/uploadTemplate":
                 handleUploadTemplate(req, resp);
                 break;
@@ -128,6 +143,208 @@ public class PdfManagerServlet extends HttpServlet {
                 break;
             default:
                 resp.sendError(404, "Not Found");
+        }
+    }
+
+    @Override
+    protected void doDelete(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        addCorsHeaders(resp);
+        String path = req.getPathInfo();
+        String prefix = "/merge/file/";
+        if (path == null || !path.startsWith(prefix)) {
+            resp.sendError(404, "Not Found");
+            return;
+        }
+        if (!authorizeMergeService(req, resp)) return;
+        String mergeId = path.substring(prefix.length());
+        if (!mergeId.matches("(?i)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")) {
+            resp.sendError(400, "Invalid merge ID");
+            return;
+        }
+        Path mergeDirectory = Path.of(UPLOAD_DIR).toAbsolutePath().normalize().resolve("merged-sets").normalize();
+        Path pdf = mergeDirectory.resolve(mergeId + ".pdf").normalize();
+        if (!pdf.getParent().equals(mergeDirectory)) {
+            resp.sendError(400, "Invalid merge ID");
+            return;
+        }
+        Files.deleteIfExists(pdf);
+        resp.setStatus(HttpServletResponse.SC_NO_CONTENT);
+    }
+
+    private boolean authorizeMergeService(HttpServletRequest req, HttpServletResponse resp)
+            throws IOException {
+        String expected = System.getenv("EIS_DOCS_PDF_MERGE_TOKEN");
+        if (expected == null || expected.length() < 32) {
+            writeJsonError(resp, 503, "PDF merge internal token is not configured");
+            return false;
+        }
+        String provided = req.getHeader("X-EIS-DOCS-PDF-MERGE-TOKEN");
+        if (provided == null || !MessageDigest.isEqual(
+                expected.getBytes(StandardCharsets.UTF_8),
+                provided.getBytes(StandardCharsets.UTF_8))) {
+            writeJsonError(resp, 403, "ไม่มีสิทธิ์เรียกใช้ PDF merge service");
+            return false;
+        }
+        return true;
+    }
+
+    private void handleMergeFile(HttpServletRequest req, HttpServletResponse resp, String mergeId)
+            throws IOException {
+        if (!authorizeMergeService(req, resp)) return;
+        if (mergeId == null || !mergeId.matches("(?i)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")) {
+            resp.sendError(400, "Invalid merge ID");
+            return;
+        }
+        Path mergeDirectory = Path.of(UPLOAD_DIR).toAbsolutePath().normalize().resolve("merged-sets").normalize();
+        Path pdf = mergeDirectory.resolve(mergeId + ".pdf").normalize();
+        if (!pdf.getParent().equals(mergeDirectory) || !Files.isRegularFile(pdf)) {
+            resp.sendError(404, "Merged PDF not found");
+            return;
+        }
+        resp.setContentType("application/pdf");
+        resp.setHeader("Cache-Control", "no-store, private");
+        resp.setHeader("Content-Length", Long.toString(Files.size(pdf)));
+        Files.copy(pdf, resp.getOutputStream());
+    }
+
+    private JsonObject readMergeRequest(HttpServletRequest req) throws IOException {
+        JsonElement element = JsonParser.parseReader(req.getReader());
+        if (element == null || !element.isJsonObject()) throw new IOException("รูปแบบคำขอไม่ถูกต้อง");
+        return element.getAsJsonObject();
+    }
+
+    private List<PdfSetMergeService.SourceDocument> resolveMergeSources(JsonArray ids)
+            throws IOException {
+        if (ids == null || ids.isEmpty() || ids.size() > PdfSetMergeService.MAX_SOURCES) {
+            throw new IOException("ระบุ PDF ต้นทาง 1–200 ฉบับ");
+        }
+        List<PdfSetMergeService.SourceDocument> sources = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        for (JsonElement element : ids) {
+            if (element == null || !element.isJsonPrimitive()) throw new IOException("docId ไม่ถูกต้อง");
+            String docId = element.getAsString().trim();
+            if (docId.isEmpty() || docId.length() > 512 || !seen.add(docId)) {
+                throw new IOException("docId ว่าง ซ้ำ หรือยาวเกินกำหนด");
+            }
+            File source = resolveDocumentFile(docId);
+            if (!source.isFile()) throw new IOException("ไม่พบ PDF ต้นทาง " + docId);
+            sources.add(new PdfSetMergeService.SourceDocument(docId, source.toPath()));
+        }
+        return sources;
+    }
+
+    private void handleMergeInspect(HttpServletRequest req, HttpServletResponse resp)
+            throws IOException {
+        resp.setHeader("Cache-Control", "no-store");
+        if (!authorizeMergeService(req, resp)) return;
+        try {
+            JsonObject body = readMergeRequest(req);
+            List<PdfSetMergeService.SourceInfo> sources =
+                    PdfSetMergeService.inspect(resolveMergeSources(body.getAsJsonArray("docIds")));
+            List<Map<String, Object>> results = new ArrayList<>();
+            for (PdfSetMergeService.SourceInfo source : sources) {
+                List<Map<String, Object>> bookmarks = new ArrayList<>();
+                for (PdfSetMergeService.Bookmark bookmark : source.bookmarks()) {
+                    Map<String, Object> item = new LinkedHashMap<>();
+                    item.put("title", bookmark.title());
+                    item.put("pageIndex", bookmark.pageIndex());
+                    item.put("level", bookmark.level());
+                    bookmarks.add(item);
+                }
+                Map<String, Object> item = new LinkedHashMap<>();
+                item.put("docId", source.docId());
+                item.put("pageCount", source.pageCount());
+                item.put("bookmarks", bookmarks);
+                results.add(item);
+            }
+            Map<String, Object> result = new LinkedHashMap<>();
+            result.put("success", true);
+            result.put("sources", results);
+            writeJson(resp, 200, result);
+        } catch (IOException | RuntimeException e) {
+            writeJsonError(resp, 400, e.getMessage() == null ? "ตรวจ PDF ต้นทางไม่สำเร็จ" : e.getMessage());
+        }
+    }
+
+    private void handleMergeCreate(HttpServletRequest req, HttpServletResponse resp)
+            throws IOException {
+        resp.setHeader("Cache-Control", "no-store");
+        if (!authorizeMergeService(req, resp)) return;
+        Path temporaryOutput = null;
+        try {
+            JsonObject body = readMergeRequest(req);
+            String mergeId = jsonString(body, "mergeId");
+            if (!mergeId.matches("(?i)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")) {
+                throw new IOException("รหัสไฟล์รวมไม่ถูกต้อง");
+            }
+            String fileName = jsonString(body, "fileName").trim();
+            if (fileName.isEmpty() || fileName.length() > 250 || fileName.matches(".*[\\\\/:*?\"<>|\\p{Cntrl}].*")) {
+                throw new IOException("ชื่อไฟล์รวมไม่ถูกต้อง");
+            }
+            List<PdfSetMergeService.SourceDocument> sources =
+                    resolveMergeSources(body.getAsJsonArray("docIds"));
+            Set<String> allowedSourceIds = new HashSet<>();
+            for (PdfSetMergeService.SourceDocument source : sources) allowedSourceIds.add(source.docId());
+
+            JsonArray inputPages = body.getAsJsonArray("pages");
+            if (inputPages == null || inputPages.isEmpty()
+                    || inputPages.size() > PdfSetMergeService.MAX_PAGES) {
+                throw new IOException("ต้องระบุหน้า PDF รวม 1–2,000 หน้า");
+            }
+            List<PdfSetMergeService.PageSpec> pages = new ArrayList<>();
+            for (JsonElement element : inputPages) {
+                if (element == null || !element.isJsonObject()) throw new IOException("ข้อมูลหน้า PDF ไม่ถูกต้อง");
+                JsonObject page = element.getAsJsonObject();
+                if ("blank".equals(jsonString(page, "type"))) {
+                    pages.add(PdfSetMergeService.PageSpec.blankPage());
+                    continue;
+                }
+                String docId = jsonString(page, "docId");
+                int pageIndex = jsonInt(page, "pageIndex", -1);
+                if (!allowedSourceIds.contains(docId) || pageIndex < 0) {
+                    throw new IOException("แหล่งที่มาหรือเลขหน้า PDF ไม่ถูกต้อง");
+                }
+                pages.add(new PdfSetMergeService.PageSpec(docId, pageIndex, false));
+            }
+
+            JsonArray inputBookmarks = body.getAsJsonArray("bookmarks");
+            if (inputBookmarks == null || inputBookmarks.size() > PdfSetMergeService.MAX_BOOKMARKS) {
+                throw new IOException("Bookmark ต้องมีไม่เกิน 1,000 รายการ");
+            }
+            List<PdfSetMergeService.OutputBookmark> bookmarks = new ArrayList<>();
+            for (JsonElement element : inputBookmarks) {
+                if (element == null || !element.isJsonObject()) throw new IOException("ข้อมูล Bookmark ไม่ถูกต้อง");
+                JsonObject bookmark = element.getAsJsonObject();
+                String title = jsonString(bookmark, "title").trim();
+                int pageNumber = jsonInt(bookmark, "page", 0);
+                int level = jsonInt(bookmark, "level", 0);
+                if (title.isEmpty() || title.length() > 250 || pageNumber < 1
+                        || pageNumber > pages.size() || level < 0 || level > 5) {
+                    throw new IOException("ชื่อ Bookmark หรือเลขหน้าไม่ถูกต้อง");
+                }
+                bookmarks.add(new PdfSetMergeService.OutputBookmark(title, pageNumber, level));
+            }
+
+            Path mergeDirectory = Path.of(UPLOAD_DIR).toAbsolutePath().normalize().resolve("merged-sets").normalize();
+            temporaryOutput = mergeDirectory.resolve(mergeId + ".pdf");
+            int pageCount = PdfSetMergeService.merge(sources, pages, bookmarks, fileName, temporaryOutput);
+            Map<String, Object> result = new LinkedHashMap<>();
+            result.put("success", true);
+            result.put("mergeId", mergeId);
+            result.put("pageCount", pageCount);
+            writeJson(resp, 200, result);
+        } catch (java.nio.file.FileAlreadyExistsException e) {
+            writeJsonError(resp, 409, "ไฟล์ PDF รวมนี้มีอยู่แล้ว");
+        } catch (IOException | RuntimeException e) {
+            if (temporaryOutput != null) {
+                try {
+                    Files.deleteIfExists(temporaryOutput);
+                } catch (IOException cleanupError) {
+                    e.addSuppressed(cleanupError);
+                    getServletContext().log("Unable to clean failed merged PDF " + temporaryOutput, cleanupError);
+                }
+            }
+            writeJsonError(resp, 400, e.getMessage() == null ? "สร้าง PDF รวมไม่สำเร็จ" : e.getMessage());
         }
     }
 

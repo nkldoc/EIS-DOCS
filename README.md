@@ -59,6 +59,20 @@ EIS-DOCS/
 ค่าเริ่มต้นจัดเก็บไฟล์ที่ `D:/EIS-DOCS/storage/pdf/` และเปลี่ยนได้ด้วย
 environment variable `EIS_DOCS_PDF_STORAGE`
 
+### รวม PDF จากชุดเอกสาร
+
+ใช้ปุ่มจัดการ PDF รวมในแถบ 2.3 เพื่อเรียงหน้า เพิ่มหน้าว่าง และจัด Bookmark
+ก่อนบันทึกไฟล์รวมด้วยชื่อใหม่ ลิงก์ที่คัดลอกเป็นลิงก์ดูอย่างเดียวแบบใช้ token
+หมดอายุใน 7 วัน และสามารถยกเลิกหรือออกใหม่ได้จากหน้าเดิม
+
+ก่อนเปิดใช้ ให้รัน migration `database/EIS_DOCS/022_merged_document_sets.sql`
+ตามขั้นตอน deployment ของฐานข้อมูล และตั้ง `EIS_DOCS_PDF_MERGE_TOKEN` เป็น secret
+สุ่มอย่างน้อย 32 ตัวอักษร โดยกำหนดค่าเดียวกันให้ IIS/PHP และ Tomcat
+ห้าม commit secret ลง repository; หากไม่ได้ตั้งค่าระบบจะแจ้งว่า PDF merge ยังไม่พร้อม
+ไฟล์รวมจัดเก็บใต้ `merged-sets` ใน `EIS_DOCS_PDF_STORAGE` โดยให้ Tomcat เขียนได้
+และ PHP อ่าน environment token เดียวกันเพื่อขอ Java stream ไฟล์ผ่าน share endpoint;
+ไม่ต้องเปิดโฟลเดอร์จัดเก็บให้ IIS อ่านโดยตรง แต่ PHP ต้องเขียนไฟล์ชั่วคราวใน system temp ได้
+
 สามารถเรียกผ่าน friendly URL `/eis-docs/pdf/*` ได้เช่นกัน เช่น
 `http://localhost/eis-docs/pdf/` และ `http://localhost/eis-docs/pdf/serverFiles`
 

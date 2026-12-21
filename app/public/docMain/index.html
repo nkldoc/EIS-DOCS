@@ -47,12 +47,21 @@
       border-radius: 12px;
       box-shadow: 0 2px 8px rgba(15, 30, 45, .04);
     }
+    .pdf-merge-bookmark-row {
+      display: grid;
+      grid-template-columns: minmax(140px, 2fr) minmax(170px, 1fr) 90px auto;
+      gap: 8px;
+      margin: 8px 0;
+    }
     @media (max-width: 860px) {
       .main-content > .app-view > .content-wrap { padding: 12px; }
       .main-content > .app-view > .content-wrap > .card.main-card {
         padding: 18px;
         min-height: calc(100dvh - 186px);
       }
+    }
+    @media (max-width: 640px) {
+      .pdf-merge-bookmark-row { grid-template-columns: 1fr; }
     }
     @media (max-width: 480px) {
       .main-content > .app-view > .content-wrap { padding: 10px; }
@@ -468,6 +477,36 @@
               <button id="saveDocumentSet" class="btn btn-primary" type="button">บันทึกชุดเอกสาร</button>
               <p id="documentSetMessage" role="status"></p>
               <h3>ชุดเอกสารที่บันทึกไว้</h3><div id="savedDocumentSets"></div>
+              <section id="pdfMergeEditor" hidden style="margin-top:20px;padding:18px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc" aria-labelledby="pdfMergeTitle">
+                <h3 id="pdfMergeTitle">จัดหน้าและรวม PDF</h3>
+                <p id="pdfMergeSetName"></p>
+                <label for="pdfMergeFileName">ชื่อไฟล์ PDF ใหม่</label>
+                <input id="pdfMergeFileName" class="list-search" maxlength="250" placeholder="เอกสารชุดส่งเบิก.pdf">
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
+                  <button id="pdfMergeBlankBefore" class="btn btn-subtle" type="button">แทรกหน้าว่างก่อนหน้าที่เลือก</button>
+                  <button id="pdfMergeBlankAfter" class="btn btn-subtle" type="button">แทรกหน้าว่างหลังหน้าที่เลือก</button>
+                  <button id="pdfMergeBlankEnd" class="btn btn-subtle" type="button">เพิ่มหน้าว่างท้ายสุด</button>
+                </div>
+                <h4>ลำดับหน้า (ใช้ปุ่มขึ้น/ลงเพื่อจัดตำแหน่ง)</h4>
+                <ol id="pdfMergePages" style="padding-left:24px"></ol>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                  <h4 style="margin:8px 0">Bookmark / สารบัญใน PDF</h4>
+                  <button id="pdfMergeAddBookmark" class="btn btn-subtle" type="button">เพิ่ม Bookmark ที่หน้าที่เลือก</button>
+                </div>
+                <div id="pdfMergeBookmarks"></div>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:16px">
+                  <button id="pdfMergeCreate" class="btn btn-primary" type="button">รวม PDF และสร้างลิงก์</button>
+                  <button id="pdfMergeClose" class="btn btn-subtle" type="button">ปิดตัวจัดการ</button>
+                </div>
+                <p id="pdfMergeMessage" role="status" aria-live="polite"></p>
+                <div id="pdfMergeShare" hidden>
+                  <label for="pdfMergeShareUrl">ลิงก์อ่านอย่างเดียว (หมดอายุใน 7 วัน)</label>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap">
+                    <input id="pdfMergeShareUrl" class="list-search" readonly>
+                    <button id="pdfMergeCopyLink" class="btn btn-subtle" type="button">คัดลอกลิงก์</button>
+                  </div>
+                </div>
+              </section>
             </div>
             <p id="documentSelectionCount" aria-live="polite">เลือกแล้ว 0 รายการ</p>
 
@@ -659,7 +698,7 @@
 
   <script src="ap-select.js?v=20260910-1"></script>
   <script src="signature-defaults.js?v=20261216-1"></script>
-  <script src="app.js?v=20261221-assistant"></script>
+  <script src="app.js?v=pdf-merge-1"></script>
   <script src="procurement-fullscreen.js?v=20261216-1"></script>
   <script src="layout-fullscreen.js?v=20261216-1"></script>
   <script src="profile-email.js?v=20261221-assistant"></script>
