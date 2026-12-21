@@ -36,6 +36,43 @@ final class AssistantState
         $bucket['count']++;
         $state['limits'][$name] = $bucket;
     }
+
+    public static function pending(array $state, string $channel): bool
+    {
+        return ($state['work'][$channel]['expires'] ?? 0) > time();
+    }
+
+    public static function work(string $directory, string $scope, string $channel, callable $operation): mixed
+    {
+        $token = bin2hex(random_bytes(16));
+        $snapshot = self::transaction($directory, $scope, static function (array &$state) use ($channel, $token): array {
+            if (self::pending($state, $channel)) throw new AssistantException('AI กำลังตอบคำขอก่อนหน้า กรุณารอผลก่อนส่งซ้ำ', 409);
+            self::limit($state, 'review', 3600, 30, time());
+            $state['work'][$channel] = ['token'=>$token, 'expires'=>time()+180];
+            return $state;
+        });
+        try {
+            // The external service runs without holding the state-file lock.
+            $result = $operation($snapshot);
+            self::transaction($directory, $scope, static function (array &$state) use ($channel, $token, $snapshot): void {
+                if (($state['work'][$channel]['token'] ?? '') !== $token) throw new AssistantException('คำขอนี้หมดอายุ กรุณาโหลดผลล่าสุด', 409);
+                if ($channel === 'chat') $state['chat'] = $snapshot['chat'];
+                else {
+                    $id = substr($channel, strlen('document:'));
+                    unset($state['documents'][$id]);
+                    $state['documents'][$id] = $snapshot['documents'][$id];
+                    if (count($state['documents']) > 5) unset($state['documents'][array_key_first($state['documents'])]);
+                }
+                unset($state['work'][$channel]);
+            });
+            return $result;
+        } catch (Throwable $error) {
+            self::transaction($directory, $scope, static function (array &$state) use ($channel, $token): void {
+                if (($state['work'][$channel]['token'] ?? '') === $token) unset($state['work'][$channel]);
+            });
+            throw $error;
+        }
+    }
 }
 
 final class DocumentAssistant
@@ -91,11 +128,11 @@ final class DocumentAssistant
         return $bytes;
     }
 
-    public static function review(array $config, array &$state, int $id, string $pdf, string $question, bool $summary, callable $generate, int $now): array
+    public static function review(array $config, array &$state, int $id, string $pdf, string $question, bool $summary, callable $generate, int $now, bool $limit = true): array
     {
         $question = trim($question);
         if (!$summary && ($question === '' || strlen($question) > 8000)) throw new AssistantException('กรุณาระบุคำถามไม่เกิน 2,000 ตัวอักษร');
-        AssistantState::limit($state, 'review', 3600, 30, $now);
+        if ($limit) AssistantState::limit($state, 'review', 3600, 30, $now);
         $hash = hash('sha256', $pdf);
         $conversation = $state['documents'][(string)$id] ?? [];
         if (($conversation['hash'] ?? '') !== $hash || ($conversation['expires'] ?? 0) < $now) $conversation = ['hash'=>$hash, 'history'=>[]];
@@ -122,11 +159,11 @@ final class DocumentAssistant
         return ['success'=>true, 'answer'=>$answer, 'summary'=>$summary];
     }
 
-    public static function chat(array &$state, string $question, callable $generate, int $now): array
+    public static function chat(array &$state, string $question, callable $generate, int $now, bool $limit = true): array
     {
         $question = trim($question);
         if ($question === '' || strlen($question) > 8000) throw new AssistantException('กรุณาระบุคำถามไม่เกิน 2,000 ตัวอักษร');
-        AssistantState::limit($state, 'review', 3600, 30, $now);
+        if ($limit) AssistantState::limit($state, 'review', 3600, 30, $now);
         $chat = $state['chat'] ?? [];
         $history = ($chat['expires'] ?? 0) > $now ? ($chat['history'] ?? []) : [];
         $contents = array_slice($history, -8);

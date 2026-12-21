@@ -46,18 +46,21 @@ try {
         try { $document = DocumentAssistant::document($db, (int)$id, $userId, $admin); }
         finally { sqlsrv_close($db); $db = null; }
     }
-    $result = AssistantState::transaction($config['state_directory'], $scope, static function (array &$state) use ($config, $action, $body, $document, $email, $csrf, $impersonating): array {
+    $operation = static function (array &$state) use ($config, $action, $body, $document, $email, $csrf, $impersonating): array {
         $now = time();
         $send = static fn(string $to, string $subject, string $text) => AssistantEmail::send($config, $to, $subject, $text);
         if ($action === 'status') return ['success'=>true, 'csrf'=>$csrf, 'email'=>$email, 'verified'=>AssistantEmail::verified($state, $email, $now), 'ai_ready'=>!empty($config['api_key']) && !empty($config['model']), 'mail_ready'=>AssistantEmail::ready($config), 'impersonating'=>$impersonating];
         if ($action === 'otp-send') { AssistantEmail::issue($state, $email, $send, $now); return ['success'=>true, 'message'=>'ส่งรหัสไปยังอีเมลในโปรไฟล์แล้ว ใช้ได้ 10 นาที']; }
         if ($action === 'otp-verify') { AssistantEmail::verify($state, $email, trim((string)($body['code'] ?? '')), $now); return ['success'=>true, 'verified'=>true, 'message'=>'ยืนยันอีเมลแล้ว ใช้ส่งสรุปได้ภายใน 30 นาที']; }
-        if ($action === 'chat-history') return ['success'=>true, 'history'=>($state['chat']['expires'] ?? 0)>$now ? ($state['chat']['history'] ?? []) : [], 'ai_ready'=>!empty($config['api_key']) && !empty($config['model'])];
-        if ($action === 'chat-reset') { unset($state['chat']); return ['success'=>true]; }
+        if ($action === 'chat-history') return ['success'=>true, 'history'=>($state['chat']['expires'] ?? 0)>$now ? ($state['chat']['history'] ?? []) : [], 'ai_ready'=>!empty($config['api_key']) && !empty($config['model']), 'pending'=>AssistantState::pending($state, 'chat')];
+        if ($action === 'chat-reset') {
+            if (AssistantState::pending($state, 'chat')) throw new AssistantException('AI กำลังตอบอยู่ กรุณารอผลก่อนเริ่มบทสนทนาใหม่', 409);
+            unset($state['chat']); return ['success'=>true];
+        }
         if ($action === 'chat') {
             if (!function_exists('curl_init')) throw new AssistantException('PHP server ยังไม่เปิด cURL', 503);
             if (empty($config['api_key']) || empty($config['model'])) throw new AssistantException('ผู้ดูแลยังไม่ได้ตั้งค่า Gemini API key และ model', 503);
-            return DocumentAssistant::chat($state, (string)($body['question'] ?? ''), static fn(array $payload) => DocumentAssistant::generate($config, $payload), $now);
+            return DocumentAssistant::chat($state, (string)($body['question'] ?? ''), static fn(array $payload) => DocumentAssistant::generate($config, $payload), $now, false);
         }
         $id = (int)$document['docs_id'];
         if ($action === 'history') {
@@ -69,11 +72,15 @@ try {
         if ($action !== 'send-summary' && (empty($config['api_key']) || empty($config['model']))) throw new AssistantException('ผู้ดูแลยังไม่ได้ตั้งค่า Gemini API key และ model', 503);
         $pdf = DocumentAssistant::pdf($config, $document);
         if ($action === 'send-summary') {
+            if (AssistantState::pending($state, 'document:'.$id)) throw new AssistantException('กำลังตรวจเอกสาร กรุณารอผลก่อนส่งสรุป', 409);
             AssistantEmail::summary($state, $email, $id, hash('sha256', $pdf), (string)$document['doc_no'], $send, $now);
             return ['success'=>true, 'message'=>'ส่งสรุปไปยังอีเมลที่ยืนยันในโปรไฟล์แล้ว'];
         }
-        return DocumentAssistant::review($config, $state, $id, $pdf, (string)($body['question'] ?? ''), $action === 'summary', static fn(array $payload) => DocumentAssistant::generate($config, $payload), $now);
-    });
+        return DocumentAssistant::review($config, $state, $id, $pdf, (string)($body['question'] ?? ''), $action === 'summary', static fn(array $payload) => DocumentAssistant::generate($config, $payload), $now, false);
+    };
+    $result = in_array($action, ['chat','question','summary'], true)
+        ? AssistantState::work($config['state_directory'], $scope, $action === 'chat' ? 'chat' : 'document:'.$document['docs_id'], $operation)
+        : AssistantState::transaction($config['state_directory'], $scope, $operation);
     echo json_encode($result, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
 } catch (Throwable $e) {
     if ($e instanceof AssistantException) { http_response_code($e->status); $message = $e->getMessage(); }

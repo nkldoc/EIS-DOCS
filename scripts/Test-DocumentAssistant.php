@@ -81,6 +81,23 @@ assistantCheck(empty($failedSend['otp']['hash']), 'Failed delivery must not leav
 
 $directory = sys_get_temp_dir() . '/assistant-test-' . bin2hex(random_bytes(8));
 try {
+    $workResult=AssistantState::work($directory,'work-test','chat',static function (array &$snapshot) use ($directory): string {
+        // A status/OTP request must remain possible while the AI operation runs.
+        AssistantState::transaction($directory,'work-test',static function (array &$live): void {
+            assistantCheck(AssistantState::pending($live,'chat'),'Pending work must be visible without waiting');
+            $live['email_verified']=['email'=>'verified@example.test','expires'=>time()+60];
+        });
+        assistantFails(static fn()=>AssistantState::work($directory,'work-test','chat',static fn()=>null),409);
+        $snapshot['chat']=['history'=>[['role'=>'model','parts'=>[['text'=>'done']]]],'expires'=>time()+3600];
+        return 'done';
+    });
+    $workSaved=AssistantState::transaction($directory,'work-test',static fn(array &$s)=>$s);
+    assistantCheck($workResult==='done' && isset($workSaved['chat']), 'AI result must be committed');
+    assistantCheck(isset($workSaved['email_verified']) && !AssistantState::pending($workSaved,'chat'), 'Completion must preserve concurrent OTP updates and release pending state');
+    assistantCheck($workSaved['limits']['review']['count']===1,'Work must reserve rate limit once');
+    assistantFails(static fn()=>AssistantState::work($directory,'work-fail','chat',static function(){throw new AssistantException('provider failed',502);}),502);
+    $failureSaved=AssistantState::transaction($directory,'work-fail',static fn(array &$s)=>$s);
+    assistantCheck(!AssistantState::pending($failureSaved,'chat'),'Failed provider must clear pending work');
     assistantFails(static function () use ($directory) { AssistantState::transaction($directory,'test',static function (array &$s) { $s['attempts']=5; throw new AssistantException('wrong code'); }); },422);
     $saved = AssistantState::transaction($directory,'test',static fn(array &$s)=>$s);
     assistantCheck($saved['attempts'] === 5, 'Failed-attempt counter must persist');
