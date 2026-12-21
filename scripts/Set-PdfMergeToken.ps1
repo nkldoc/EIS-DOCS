@@ -4,7 +4,7 @@
 param(
     [string]$SiteName = 'doc-eis.nmu.ac.th',
     [string]$ApplicationPath = '/eis-docs',
-    [string]$ExpectedAppPoolName = 'doc-eis.nmu.ac.th',
+    [string]$ExpectedAppPoolName = 'EIS-DOCS-Backup',
     [string]$TomcatServiceName = 'tomcat9',
     [switch]$Apply
 )
@@ -49,7 +49,7 @@ if (-not $Apply) {
     return
 }
 
-$tomcatService = Get-CimInstance -ClassName Win32_Service -Filter "Name='$TomcatServiceName'"
+$tomcatService = Get-WmiObject -Class Win32_Service -Filter "Name='$TomcatServiceName'"
 if ($null -eq $tomcatService) {
     throw "Windows service '$TomcatServiceName' was not found."
 }
