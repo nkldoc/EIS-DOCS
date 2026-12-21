@@ -2,23 +2,29 @@ package com.eis.pdf;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.text.BreakIterator;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
 import org.apache.pdfbox.io.MemoryUsageSetting;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
+import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.apache.pdfbox.pdmodel.interactive.documentnavigation.destination.PDPageFitDestination;
 import org.apache.pdfbox.pdmodel.interactive.documentnavigation.outline.PDDocumentOutline;
 import org.apache.pdfbox.pdmodel.interactive.documentnavigation.outline.PDOutlineItem;
+import org.apache.pdfbox.pdmodel.font.PDFont;
+import org.apache.pdfbox.pdmodel.font.PDType0Font;
 
 final class PdfSetMergeService {
     static final int MAX_SOURCES = 200;
@@ -30,8 +36,18 @@ final class PdfSetMergeService {
     record SourceDocument(String docId, Path path) {}
     record Bookmark(String title, int pageIndex, int level) {}
     record SourceInfo(String docId, int pageCount, List<Bookmark> bookmarks) {}
-    record PageSpec(String docId, int pageIndex, boolean blank) {
-        static PageSpec blankPage() { return new PageSpec(null, -1, true); }
+    record PageSpec(String docId, int pageIndex, boolean blank, String text, int fontSize,
+                    String alignment, String paperSize, String orientation) {
+        PageSpec(String docId, int pageIndex, boolean blank) {
+            this(docId, pageIndex, blank, "", 14, "left", "A4", "portrait");
+        }
+        static PageSpec blankPage() {
+            return blankPage("", 14, "left", "A4", "portrait");
+        }
+        static PageSpec blankPage(String text, int fontSize, String alignment,
+                                  String paperSize, String orientation) {
+            return new PageSpec(null, -1, true, text, fontSize, alignment, paperSize, orientation);
+        }
     }
     record OutputBookmark(String title, int pageNumber, int level) {}
 
@@ -61,6 +77,12 @@ final class PdfSetMergeService {
 
     static int merge(List<SourceDocument> sources, List<PageSpec> pages,
                      List<OutputBookmark> bookmarks, String title, Path target) throws IOException {
+        return merge(sources, pages, bookmarks, title, target, null);
+    }
+
+    static int merge(List<SourceDocument> sources, List<PageSpec> pages,
+                     List<OutputBookmark> bookmarks, String title, Path target,
+                     InputStream thaiFontStream) throws IOException {
         validateSources(sources);
         if (pages == null || pages.isEmpty() || pages.size() > MAX_PAGES) {
             throw new IOException("ต้องมีหน้า PDF รวม 1–2,000 หน้า");
@@ -71,6 +93,7 @@ final class PdfSetMergeService {
 
         Map<String, SourceDocument> sourceById = new HashMap<>();
         for (SourceDocument source : sources) sourceById.put(source.docId(), source);
+        for (PageSpec page : pages) validatePageSpec(page);
         Map<String, PDDocument> loaded = new HashMap<>();
         long totalBytes = 0;
         try {
@@ -111,15 +134,18 @@ final class PdfSetMergeService {
         }
         Path temporary = parent.resolve(normalizedTarget.getFileName() + ".tmp-" + UUID.randomUUID());
         try (PDDocument merged = new PDDocument(MemoryUsageSetting.setupTempFileOnly())) {
+            boolean hasTextPage = pages.stream().anyMatch(page -> page.blank() && !page.text().isBlank());
+            PDFont thaiFont = null;
+            if (hasTextPage) {
+                if (thaiFontStream == null) throw new IOException("ไม่พบฟอนต์สำหรับข้อความในหน้าแทรก");
+                thaiFont = PDType0Font.load(merged, thaiFontStream, true);
+            }
             for (int i = 0; i < pages.size(); i++) {
                 PageSpec page = pages.get(i);
                 if (page.blank()) {
-                    PDPage blank = new PDPage(blankPageSize(merged, pages, i, loaded, sourceById));
-                    PDPage reference = merged.getNumberOfPages() > 0
-                            ? merged.getPage(merged.getNumberOfPages() - 1)
-                            : nextSourcePage(pages, i, loaded, sourceById);
-                    if (reference != null) blank.setRotation(reference.getRotation());
+                    PDPage blank = new PDPage(blankPageSize(page));
                     merged.addPage(blank);
+                    if (!page.text().isBlank()) drawTextPage(merged, blank, page, thaiFont);
                     continue;
                 }
                 SourceDocument source = sourceById.get(page.docId());
@@ -157,6 +183,108 @@ final class PdfSetMergeService {
             Files.deleteIfExists(temporary);
         }
         return pages.size();
+    }
+
+    private static void validatePageSpec(PageSpec page) throws IOException {
+        if (page == null) throw new IOException("ข้อมูลหน้า PDF ไม่ถูกต้อง");
+        if (!page.blank()) return;
+        if (page.text() == null || page.text().length() > 5000
+                || page.fontSize() < 8 || page.fontSize() > 48
+                || !List.of("left", "center", "right").contains(page.alignment())
+                || !List.of("A4", "LETTER").contains(page.paperSize())
+                || !List.of("portrait", "landscape").contains(page.orientation())) {
+            throw new IOException("ข้อความหรือรูปแบบหน้าแทรกไม่ถูกต้อง");
+        }
+    }
+
+    private static PDRectangle blankPageSize(PageSpec page) {
+        PDRectangle base = "LETTER".equals(page.paperSize()) ? PDRectangle.LETTER : PDRectangle.A4;
+        return "landscape".equals(page.orientation())
+                ? new PDRectangle(base.getHeight(), base.getWidth())
+                : new PDRectangle(base.getWidth(), base.getHeight());
+    }
+
+    private static void drawTextPage(PDDocument document, PDPage page, PageSpec spec, PDFont font)
+            throws IOException {
+        String normalized = spec.text().replace("\r\n", "\n").replace('\r', '\n').replace("\t", "    ");
+        normalized = normalized.replaceAll("[\\p{Cntrl}&&[^\\n]]", "");
+        float fontSize = spec.fontSize();
+        float margin = 36;
+        float maxWidth = page.getMediaBox().getWidth() - margin * 2;
+        float leading = fontSize * 1.35f;
+        List<String> lines = wrapText(normalized, font, fontSize, maxWidth);
+        float y = page.getMediaBox().getHeight() - margin - fontSize;
+        if (y - Math.max(0, lines.size() - 1) * leading < margin) {
+            throw new IOException("ข้อความยาวเกินหนึ่งหน้า กรุณาลดข้อความหรือขนาดตัวอักษร");
+        }
+        try (PDPageContentStream stream = new PDPageContentStream(document, page)) {
+            for (String line : lines) {
+                float textWidth = font.getStringWidth(line) / 1000f * fontSize;
+                float x = switch (spec.alignment()) {
+                    case "center" -> Math.max(margin, (page.getMediaBox().getWidth() - textWidth) / 2);
+                    case "right" -> Math.max(margin, page.getMediaBox().getWidth() - margin - textWidth);
+                    default -> margin;
+                };
+                stream.beginText();
+                stream.setFont(font, fontSize);
+                stream.newLineAtOffset(x, y);
+                stream.showText(line);
+                stream.endText();
+                y -= leading;
+            }
+        }
+    }
+
+    private static List<String> wrapText(String text, PDFont font, float fontSize, float maxWidth)
+            throws IOException {
+        List<String> lines = new ArrayList<>();
+        for (String paragraph : text.split("\\n", -1)) {
+            if (paragraph.isEmpty()) {
+                lines.add("");
+                continue;
+            }
+            BreakIterator words = BreakIterator.getLineInstance(Locale.forLanguageTag("th-TH"));
+            words.setText(paragraph);
+            StringBuilder line = new StringBuilder();
+            int start = words.first();
+            for (int end = words.next(); end != BreakIterator.DONE; start = end, end = words.next()) {
+                String part = paragraph.substring(start, end);
+                if (line.length() > 0 && textWidth(font, line + part, fontSize) > maxWidth) {
+                    lines.add(line.toString().stripTrailing());
+                    line.setLength(0);
+                }
+                if (textWidth(font, part, fontSize) > maxWidth) {
+                    if (line.length() > 0) {
+                        lines.add(line.toString().stripTrailing());
+                        line.setLength(0);
+                    }
+                    wrapLongPart(part, font, fontSize, maxWidth, line, lines);
+                } else {
+                    line.append(part);
+                }
+            }
+            if (line.length() > 0) lines.add(line.toString().stripTrailing());
+        }
+        return lines;
+    }
+
+    private static void wrapLongPart(String part, PDFont font, float fontSize, float maxWidth,
+                                     StringBuilder line, List<String> lines) throws IOException {
+        BreakIterator characters = BreakIterator.getCharacterInstance(Locale.forLanguageTag("th-TH"));
+        characters.setText(part);
+        int start = characters.first();
+        for (int end = characters.next(); end != BreakIterator.DONE; start = end, end = characters.next()) {
+            String character = part.substring(start, end);
+            if (line.length() > 0 && textWidth(font, line + character, fontSize) > maxWidth) {
+                lines.add(line.toString().stripTrailing());
+                line.setLength(0);
+            }
+            line.append(character);
+        }
+    }
+
+    private static float textWidth(PDFont font, String text, float fontSize) throws IOException {
+        return font.getStringWidth(text) / 1000f * fontSize;
     }
 
     private static void validateSources(List<SourceDocument> sources) throws IOException {
@@ -200,32 +328,6 @@ final class PdfSetMergeService {
             if (document.getPage(i).getCOSObject() == target.getCOSObject()) return i;
         }
         return -1;
-    }
-
-    private static PDRectangle blankPageSize(PDDocument merged, List<PageSpec> pages, int index,
-                                             Map<String, PDDocument> loaded,
-                                             Map<String, SourceDocument> sourceById) throws IOException {
-        PDPage reference = merged.getNumberOfPages() > 0
-                ? merged.getPage(merged.getNumberOfPages() - 1)
-                : nextSourcePage(pages, index, loaded, sourceById);
-        if (reference == null) return PDRectangle.A4;
-        PDRectangle box = reference.getMediaBox();
-        return new PDRectangle(box.getWidth(), box.getHeight());
-    }
-
-    private static PDPage nextSourcePage(List<PageSpec> pages, int index,
-                                         Map<String, PDDocument> loaded,
-                                         Map<String, SourceDocument> sourceById) throws IOException {
-        for (int i = index + 1; i < pages.size(); i++) {
-            PageSpec candidate = pages.get(i);
-            if (candidate.blank()) continue;
-            PDDocument document = loaded.get(candidate.docId());
-            if (document != null && candidate.pageIndex() >= 0
-                    && candidate.pageIndex() < document.getNumberOfPages()) {
-                return document.getPage(candidate.pageIndex());
-            }
-        }
-        return null;
     }
 
     private static void addBookmarks(PDDocument document, List<OutputBookmark> bookmarks)

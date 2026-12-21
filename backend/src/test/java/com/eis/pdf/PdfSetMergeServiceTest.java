@@ -2,6 +2,7 @@ package com.eis.pdf;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -46,7 +47,7 @@ class PdfSetMergeServiceTest {
             assertTrue(pageText(merged, 2).contains("second page 1"));
             assertEquals(0, pageText(merged, 3).length());
             assertTrue(pageText(merged, 4).contains("first page 1"));
-            assertEquals(PDRectangle.LETTER.getWidth(), merged.getPage(2).getMediaBox().getWidth());
+            assertEquals(PDRectangle.A4.getWidth(), merged.getPage(2).getMediaBox().getWidth());
             PDOutlineItem root = merged.getDocumentCatalog().getDocumentOutline().getFirstChild();
             assertEquals("Reordered page", root.getTitle());
             assertEquals("Child", root.getFirstChild().getTitle());
@@ -76,6 +77,28 @@ class PdfSetMergeServiceTest {
                 List.of(new PdfSetMergeService.PageSpec("source", 1, false)),
                 List.of(), "invalid", output));
         assertFalse(Files.exists(output));
+    }
+
+    @Test
+    void rendersThaiTextOnAnA4PortraitInsertedPage() throws Exception {
+        Path source = createSource("source.pdf", List.of("source page"), false);
+        Path font = Path.of("src/main/webapp/lib/tcpdf/fonts/THSarabun.ttf");
+        Path output = directory.resolve("text-page.pdf");
+
+        try (InputStream thaiFont = Files.newInputStream(font)) {
+            PdfSetMergeService.merge(
+                    List.of(new PdfSetMergeService.SourceDocument("source", source)),
+                    List.of(
+                            new PdfSetMergeService.PageSpec("source", 0, false),
+                            PdfSetMergeService.PageSpec.blankPage("ทดสอบข้อความ", 14, "left", "A4", "portrait")),
+                    List.of(), "text-page", output, thaiFont);
+        }
+
+        try (PDDocument merged = PDDocument.load(output.toFile())) {
+            assertEquals(2, merged.getNumberOfPages());
+            assertEquals(PDRectangle.A4.getWidth(), merged.getPage(1).getMediaBox().getWidth());
+            assertTrue(pageText(merged, 2).contains("ทดสอบข้อความ"));
+        }
     }
 
     private Path createSource(String name, List<String> pages, boolean withBookmark) throws Exception {

@@ -296,7 +296,13 @@ public class PdfManagerServlet extends HttpServlet {
                 if (element == null || !element.isJsonObject()) throw new IOException("ข้อมูลหน้า PDF ไม่ถูกต้อง");
                 JsonObject page = element.getAsJsonObject();
                 if ("blank".equals(jsonString(page, "type"))) {
-                    pages.add(PdfSetMergeService.PageSpec.blankPage());
+                    String text = jsonString(page, "text");
+                    pages.add(PdfSetMergeService.PageSpec.blankPage(
+                            text,
+                            jsonInt(page, "fontSize", 14),
+                            defaultJsonString(page, "alignment", "left"),
+                            defaultJsonString(page, "paperSize", "A4"),
+                            defaultJsonString(page, "orientation", "portrait")));
                     continue;
                 }
                 String docId = jsonString(page, "docId");
@@ -327,7 +333,16 @@ public class PdfManagerServlet extends HttpServlet {
 
             Path mergeDirectory = Path.of(UPLOAD_DIR).toAbsolutePath().normalize().resolve("merged-sets").normalize();
             temporaryOutput = mergeDirectory.resolve(mergeId + ".pdf");
-            int pageCount = PdfSetMergeService.merge(sources, pages, bookmarks, fileName, temporaryOutput);
+            boolean hasTextPage = pages.stream().anyMatch(page -> page.blank() && !page.text().isBlank());
+            int pageCount;
+            if (hasTextPage) {
+                try (InputStream thaiFont = getServletContext().getResourceAsStream("/lib/tcpdf/fonts/THSarabun.ttf")) {
+                    if (thaiFont == null) throw new IOException("ไม่พบฟอนต์สำหรับข้อความในหน้าแทรก");
+                    pageCount = PdfSetMergeService.merge(sources, pages, bookmarks, fileName, temporaryOutput, thaiFont);
+                }
+            } else {
+                pageCount = PdfSetMergeService.merge(sources, pages, bookmarks, fileName, temporaryOutput);
+            }
             Map<String, Object> result = new LinkedHashMap<>();
             result.put("success", true);
             result.put("mergeId", mergeId);
@@ -1333,6 +1348,11 @@ public class PdfManagerServlet extends HttpServlet {
             }
         }
         return "";
+    }
+
+    private String defaultJsonString(JsonObject object, String key, String defaultValue) {
+        String value = jsonString(object, key).trim();
+        return value.isEmpty() ? defaultValue : value;
     }
 
     private boolean jsonBoolean(JsonObject object, String key, boolean defaultValue) {

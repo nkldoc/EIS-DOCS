@@ -26,7 +26,9 @@ function mergeJavaRequest(string $path, array $payload): array
 {
     if (!function_exists('curl_init')) throw new RuntimeException('PHP server ยังไม่เปิด cURL');
     $token = (string) (getenv('EIS_DOCS_PDF_MERGE_TOKEN') ?: '');
-    if (strlen($token) < 32) throw new RuntimeException('ยังไม่ได้ตั้งค่า PDF merge service token');
+    if (strlen($token) < 32) {
+        throw new RuntimeException('ยังไม่ได้ตั้งค่า EIS_DOCS_PDF_MERGE_TOKEN ให้กำหนดค่าเดียวกันใน IIS/PHP และ Tomcat แล้ว recycle บริการที่เกี่ยวข้อง');
+    }
     $base = rtrim((string) (getenv('JAVA_API_BASE_URL') ?: 'http://127.0.0.1:8080'), '/');
     $curl = curl_init($base . '/eis-docs/api/pdf' . $path);
     curl_setopt_array($curl, [

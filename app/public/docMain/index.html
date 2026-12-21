@@ -53,6 +53,30 @@
       gap: 8px;
       margin: 8px 0;
     }
+    .pdf-merge-page-row {
+      padding: 10px;
+      margin: 8px 0;
+      background: #fff;
+      border: 1px solid #dbe3ee;
+      border-radius: 8px;
+    }
+    .pdf-merge-page-tools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .pdf-merge-page-text {
+      display: block;
+      box-sizing: border-box;
+      width: 100%;
+      min-height: 120px;
+      margin-top: 8px;
+      padding: 10px;
+      resize: vertical;
+      font: inherit;
+    }
     @media (max-width: 860px) {
       .main-content > .app-view > .content-wrap { padding: 12px; }
       .main-content > .app-view > .content-wrap > .card.main-card {
@@ -483,11 +507,12 @@
                 <label for="pdfMergeFileName">ชื่อไฟล์ PDF ใหม่</label>
                 <input id="pdfMergeFileName" class="list-search" maxlength="250" placeholder="เอกสารชุดส่งเบิก.pdf">
                 <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
-                  <button id="pdfMergeBlankBefore" class="btn btn-subtle" type="button">แทรกหน้าว่างก่อนหน้าที่เลือก</button>
-                  <button id="pdfMergeBlankAfter" class="btn btn-subtle" type="button">แทรกหน้าว่างหลังหน้าที่เลือก</button>
-                  <button id="pdfMergeBlankEnd" class="btn btn-subtle" type="button">เพิ่มหน้าว่างท้ายสุด</button>
+                  <button id="pdfMergeBlankBefore" class="btn btn-subtle" type="button">แทรกหน้าใหม่ก่อนหน้าที่เลือก</button>
+                  <button id="pdfMergeBlankAfter" class="btn btn-subtle" type="button">แทรกหน้าใหม่หลังหน้าที่เลือก</button>
+                  <button id="pdfMergeBlankEnd" class="btn btn-subtle" type="button">เพิ่มหน้าใหม่ท้ายสุด</button>
                 </div>
-                <h4>ลำดับหน้า (ใช้ปุ่มขึ้น/ลงเพื่อจัดตำแหน่ง)</h4>
+                <p>เลือก checkbox เพื่อระบุหน้าที่จะรวม ทุกหน้าถูกเลือกไว้เป็นค่าเริ่มต้น ปรับลำดับด้วยปุ่มขึ้น/ลงได้</p>
+                <h4>ลำดับหน้า</h4>
                 <ol id="pdfMergePages" style="padding-left:24px"></ol>
                 <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
                   <h4 style="margin:8px 0">Bookmark / สารบัญใน PDF</h4>

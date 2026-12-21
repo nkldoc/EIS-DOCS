@@ -2618,15 +2618,86 @@
     list.replaceChildren();
     pdfMergeEditor.pages.forEach((page, index) => {
       const row = document.createElement('li');
-      row.style.cssText = 'padding:8px;margin:6px 0;background:#fff;border:1px solid #dbe3ee;border-radius:8px';
-      const label = document.createElement('span');
-      label.textContent = `${pdfMergePageTitle(page)} `;
-      row.append(label);
+      row.className = 'pdf-merge-page-row';
+      const includeLabel = document.createElement('label');
+      const include = document.createElement('input');
+      include.type = 'checkbox';
+      include.checked = page.included !== false;
+      include.setAttribute('aria-label', `รวม ${pdfMergePageTitle(page)}`);
+      include.onchange = () => {
+        page.included = include.checked;
+        const selectedCount = pdfMergeEditor.pages.filter(item => item.included !== false).length;
+        $('#pdfMergeMessage').textContent = `เลือกแล้ว ${selectedCount} จาก ${pdfMergeEditor.pages.length} หน้า`;
+        renderPdfMergePages();
+        renderPdfMergeBookmarks();
+      };
+      includeLabel.append(include, document.createTextNode(` รวมหน้านี้ — ${pdfMergePageTitle(page)} `));
+      row.append(includeLabel);
       if (page.type === 'blank') {
-        const blank = document.createElement('strong');
-        blank.textContent = '(เพิ่มโดยผู้ใช้)';
-        row.append(blank, document.createTextNode(' '));
+        const editor = document.createElement('textarea');
+        editor.className = 'pdf-merge-page-text';
+        editor.maxLength = 5000;
+        editor.placeholder = 'พิมพ์ข้อความที่จะปรากฏในหน้า PDF (สูงสุด 5,000 ตัวอักษร)';
+        editor.setAttribute('aria-label', 'ข้อความในหน้าแทรก');
+        editor.value = page.text || '';
+        editor.oninput = () => { page.text = editor.value; };
+        row.append(editor);
+        const tools = document.createElement('div');
+        tools.className = 'pdf-merge-page-tools';
+        const paperSize = document.createElement('select');
+        paperSize.className = 'list-select';
+        paperSize.setAttribute('aria-label', 'ขนาดกระดาษหน้าใหม่');
+        [['A4', 'A4'], ['LETTER', 'Letter']].forEach(([value, label]) => {
+          const option = document.createElement('option');
+          option.value = value;
+          option.textContent = `กระดาษ ${label}`;
+          option.selected = (page.paperSize || 'A4') === value;
+          paperSize.append(option);
+        });
+        paperSize.onchange = () => { page.paperSize = paperSize.value; };
+        const orientation = document.createElement('select');
+        orientation.className = 'list-select';
+        orientation.setAttribute('aria-label', 'แนวกระดาษหน้าใหม่');
+        [['portrait', 'แนวตั้ง'], ['landscape', 'แนวนอน']].forEach(([value, label]) => {
+          const option = document.createElement('option');
+          option.value = value;
+          option.textContent = label;
+          option.selected = (page.orientation || 'portrait') === value;
+          orientation.append(option);
+        });
+        orientation.onchange = () => { page.orientation = orientation.value; };
+        const fontSizeLabel = document.createElement('label');
+        fontSizeLabel.textContent = 'ขนาดตัวอักษร (pt) ';
+        const fontSize = document.createElement('input');
+        fontSize.type = 'number';
+        fontSize.min = '8';
+        fontSize.max = '48';
+        fontSize.step = '1';
+        fontSize.value = String(page.fontSize || 14);
+        fontSize.style.width = '72px';
+        fontSize.setAttribute('aria-label', 'ขนาดตัวอักษรเป็นพอยต์');
+        fontSize.onchange = () => {
+          page.fontSize = Math.max(8, Math.min(48, Number(fontSize.value) || 14));
+          fontSize.value = String(page.fontSize);
+        };
+        fontSizeLabel.append(fontSize);
+        const alignment = document.createElement('select');
+        alignment.className = 'list-select';
+        alignment.setAttribute('aria-label', 'จัดแนวข้อความ');
+        [['left', 'ชิดซ้าย'], ['center', 'กึ่งกลาง'], ['right', 'ชิดขวา']].forEach(([value, label]) => {
+          const option = document.createElement('option');
+          option.value = value;
+          option.textContent = label;
+          option.selected = (page.alignment || 'left') === value;
+          alignment.append(option);
+        });
+        alignment.onchange = () => { page.alignment = alignment.value; };
+        tools.append(paperSize, orientation, fontSizeLabel, alignment);
+        row.append(tools);
       }
+      const label = document.createElement('span');
+      label.textContent = page.type === 'blank' ? 'หน้าใหม่ (พิมพ์ข้อความได้)' : '';
+      row.append(label);
       const select = document.createElement('button');
       select.type = 'button';
       select.className = 'row-action';
@@ -2658,9 +2729,10 @@
   function renderPdfMergeBookmarks() {
     const list = $('#pdfMergeBookmarks');
     list.replaceChildren();
-    const pageIds = new Set(pdfMergeEditor.pages.map(page => page.id));
+    const includedPages = pdfMergeEditor.pages.filter(page => page.included !== false);
+    const pageIds = new Set(includedPages.map(page => page.id));
     pdfMergeEditor.bookmarks.forEach((bookmark, index) => {
-      if (!pageIds.has(bookmark.pageId)) bookmark.pageId = pdfMergeEditor.pages[0]?.id || '';
+      if (!pageIds.has(bookmark.pageId)) bookmark.pageId = includedPages[0]?.id || '';
       const row = document.createElement('div');
       row.className = 'pdf-merge-bookmark-row';
       const title = document.createElement('input');
@@ -2674,7 +2746,7 @@
       const page = document.createElement('select');
       page.className = 'list-select';
       page.setAttribute('aria-label', 'หน้าปลายทาง Bookmark');
-      pdfMergeEditor.pages.forEach((item, pageIndex) => {
+      includedPages.forEach((item, pageIndex) => {
         const option = document.createElement('option');
         option.value = item.id;
         option.textContent = `หน้า ${pageIndex + 1} — ${pdfMergePageTitle(item)}`;
@@ -2715,6 +2787,12 @@
     }
     const index = position === 'end' ? pdfMergeEditor.pages.length : Math.max(0, selectedIndex + (position === 'after' ? 1 : 0));
     const page = { id: `merge-page-${pdfMergeEditor.nextPageId++}`, type: 'blank' };
+    page.included = true;
+    page.text = '';
+    page.fontSize = 14;
+    page.alignment = 'left';
+    page.paperSize = 'A4';
+    page.orientation = 'portrait';
     pdfMergeEditor.pages.splice(index, 0, page);
     pdfMergeEditor.selectedPageId = page.id;
     renderPdfMergePages();
@@ -2750,7 +2828,7 @@
       for (const source of pdfMergeEditor.sources) {
         const sourcePages = [];
         for (let pageIndex = 0; pageIndex < source.pageCount; pageIndex++) {
-          const page = { id: `merge-page-${pdfMergeEditor.nextPageId++}`, type: 'source', docId: source.docId, pageIndex };
+          const page = { id: `merge-page-${pdfMergeEditor.nextPageId++}`, type: 'source', docId: source.docId, pageIndex, included: true };
           sourcePages.push(page);
           pdfMergeEditor.pages.push(page);
         }
@@ -2830,12 +2908,21 @@
       message.textContent = 'รวมได้ไม่เกิน 2,000 หน้า';
       return;
     }
-    const pages = pdfMergeEditor.pages.map(page => page.type === 'blank'
-      ? { type: 'blank' }
+    const includedPages = pdfMergeEditor.pages.filter(page => page.included !== false);
+    if (!includedPages.length) {
+      message.textContent = 'เลือกอย่างน้อยหนึ่งหน้าที่ต้องการรวม';
+      return;
+    }
+    const pages = includedPages.map(page => page.type === 'blank'
+      ? {
+          type: 'blank', text: page.text || '', fontSize: Number(page.fontSize) || 14,
+          alignment: page.alignment || 'left', paperSize: page.paperSize || 'A4',
+          orientation: page.orientation || 'portrait'
+        }
       : { type: 'source', docId: page.docId, pageIndex: page.pageIndex });
     const bookmarks = pdfMergeEditor.bookmarks.map(bookmark => ({
       title: bookmark.title.trim(),
-      page: pdfMergeEditor.pages.findIndex(page => page.id === bookmark.pageId) + 1,
+      page: includedPages.findIndex(page => page.id === bookmark.pageId) + 1,
       level: Number(bookmark.level)
     })).filter(bookmark => bookmark.title && bookmark.page > 0);
     button.disabled = true;

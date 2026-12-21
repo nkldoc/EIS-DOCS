@@ -61,14 +61,17 @@ environment variable `EIS_DOCS_PDF_STORAGE`
 
 ### รวม PDF จากชุดเอกสาร
 
-ใช้ปุ่มจัดการ PDF รวมในแถบ 2.3 เพื่อเรียงหน้า เพิ่มหน้าว่าง และจัด Bookmark
+ใช้ปุ่มจัดการ PDF รวมในแถบ 2.3 เพื่อเลือก/เรียงหน้าจาก PDF หลายไฟล์ แทรกหน้าใหม่
+พร้อมพิมพ์ข้อความไทยและกำหนด A4/Letter แนวกระดาษ ขนาดตัวอักษร และจัด Bookmark
 ก่อนบันทึกไฟล์รวมด้วยชื่อใหม่ ลิงก์ที่คัดลอกเป็นลิงก์ดูอย่างเดียวแบบใช้ token
 หมดอายุใน 7 วัน และสามารถยกเลิกหรือออกใหม่ได้จากหน้าเดิม
 
 ก่อนเปิดใช้ ให้รัน migration `database/EIS_DOCS/022_merged_document_sets.sql`
 ตามขั้นตอน deployment ของฐานข้อมูล และตั้ง `EIS_DOCS_PDF_MERGE_TOKEN` เป็น secret
 สุ่มอย่างน้อย 32 ตัวอักษร โดยกำหนดค่าเดียวกันให้ IIS/PHP และ Tomcat
-ห้าม commit secret ลง repository; หากไม่ได้ตั้งค่าระบบจะแจ้งว่า PDF merge ยังไม่พร้อม
+ไฟล์ `.env.example` เป็นตัวอย่างเท่านั้น ไม่ได้ถูกโหลดอัตโนมัติ จึงต้องกำหนดตัวแปร
+ใน environment ของ IIS/FastCGI และ Tomcat แล้ว recycle App Pool/บริการ Tomcat ที่เกี่ยวข้อง
+ห้าม commit หรือส่ง secret ให้ผู้อื่น; หากไม่ได้ตั้งค่า ระบบจะแจ้งวิธีแก้ในตัวจัดหน้า
 ไฟล์รวมจัดเก็บใต้ `merged-sets` ใน `EIS_DOCS_PDF_STORAGE` โดยให้ Tomcat เขียนได้
 และ PHP อ่าน environment token เดียวกันเพื่อขอ Java stream ไฟล์ผ่าน share endpoint;
 ไม่ต้องเปิดโฟลเดอร์จัดเก็บให้ IIS อ่านโดยตรง แต่ PHP ต้องเขียนไฟล์ชั่วคราวใน system temp ได้
