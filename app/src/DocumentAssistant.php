@@ -197,12 +197,12 @@ final class DocumentAssistant
         $clock ??= static fn(): float => microtime(true);
         $sleep ??= static fn(int $milliseconds) => usleep($milliseconds * 1000);
         $deadline = $clock() + 90;
-        for ($attempt=0; $attempt<3; $attempt++) {
+        for ($attempt=0; $attempt<5; $attempt++) {
             $remaining = max(1, (int)floor($deadline - $clock()));
             $result = $request($remaining);
             // Retry only an explicit upstream UNAVAILABLE response, not an
             // ambiguous timeout, authentication error or quota/billing failure.
-            if ($result['errno'] !== 0 || $result['status'] !== 503 || $attempt === 2) return $result;
+            if ($result['errno'] !== 0 || $result['status'] !== 503 || $attempt === 4) return $result;
             $delay = 1000 * (2 ** $attempt) + random_int(0, 250);
             if ($deadline - $clock() <= $delay / 1000 + 1) return $result;
             $sleep($delay);

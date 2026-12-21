@@ -19,10 +19,10 @@ $state = [];
 $retryNow=0.0; $retryCalls=0; $timeouts=[];
 $retryResult=DocumentAssistant::requestWithRetry(static function (int $timeout) use (&$retryCalls,&$timeouts): array {
     $timeouts[]=$timeout; $retryCalls++;
-    return ['raw'=>'{}','errno'=>0,'status'=>$retryCalls<3?503:200];
+    return ['raw'=>'{}','errno'=>0,'status'=>$retryCalls<5?503:200];
 }, static function () use (&$retryNow): float {return $retryNow;}, static function (int $ms) use (&$retryNow): void {$retryNow+=$ms/1000;});
-assistantCheck($retryCalls===3 && $retryResult['status']===200,'Transient 503 must retry at most twice');
-assistantCheck($timeouts[2]<$timeouts[0],'Retries must share a total time budget');
+assistantCheck($retryCalls===5 && $retryResult['status']===200,'Transient 503 must recover within four retries');
+assistantCheck($timeouts[4]<$timeouts[0],'Retries must share a total time budget');
 foreach ([400,403,404,429] as $noRetry) {
     $calls=0;
     DocumentAssistant::requestWithRetry(static function () use (&$calls,$noRetry): array {$calls++;return ['raw'=>'{}','errno'=>0,'status'=>$noRetry];});
