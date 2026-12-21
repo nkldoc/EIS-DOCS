@@ -13,7 +13,7 @@ header('Cache-Control: no-store, private');
 <meta name="app-csrf" content="<?=$csrf?>"><title>แชท AI · EIS-DOCS</title>
 <link rel="stylesheet" href="ai-chat.css?v=20261221"></head>
 <body><main class="ai-chat-page">
-<header><a href="index">← กลับ EIS-DOCS</a><h1>แชท AI</h1><p>ถามตอบ ช่วยเขียน และสรุปข้อความ</p></header>
+<header><a href="index.php">← กลับ EIS-DOCS</a><h1>แชท AI</h1><p>ถามตอบ ช่วยเขียน และสรุปข้อความ</p></header>
 <p class="ai-chat-note">ห้องนี้ใช้เฉพาะข้อความที่คุณพิมพ์ หากต้องการให้ AI อ่าน PDF ให้เปิดเอกสารในเมนูตรวจสอบเอกสาร ข้อความที่ส่งจะประมวลผลผ่าน Gemini</p>
 <div class="ai-chat-toolbar"><span id="chat-status" role="status">กำลังโหลดบทสนทนา…</span><button type="button" id="chat-reset">เริ่มบทสนทนาใหม่</button></div>
 <section id="chat-log" class="ai-chat-log" role="log" aria-label="บทสนทนากับ AI" aria-live="polite"></section>
