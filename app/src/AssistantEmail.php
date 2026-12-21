@@ -41,8 +41,12 @@ final class AssistantEmail
             curl_setopt($curl, CURLOPT_USERNAME, (string)$config['smtp_user']);
             curl_setopt($curl, CURLOPT_PASSWORD, (string)($config['smtp_password'] ?? ''));
         }
-        $ok = curl_exec($curl); $code = (int)curl_getinfo($curl, CURLINFO_RESPONSE_CODE); curl_close($curl);
-        if ($ok === false || $code < 200 || $code >= 300) throw new AssistantException('ส่งอีเมลไม่สำเร็จ กรุณาตรวจ SMTP หรือสอบถามผู้ดูแลก่อนส่งซ้ำ', 502);
+        $ok = curl_exec($curl); $errno = curl_errno($curl); $code = (int)curl_getinfo($curl, CURLINFO_RESPONSE_CODE); curl_close($curl);
+        if ($ok === false || $code < 200 || $code >= 300) {
+            // Numeric diagnostics only: never log the SMTP transcript or credentials.
+            error_log("Assistant SMTP failed: curl=$errno smtp=$code");
+            throw new AssistantException("ส่งอีเมลไม่สำเร็จ (curl=$errno, SMTP=$code) กรุณาแจ้งผู้ดูแลก่อนส่งซ้ำ", 502);
+        }
     }
 
     public static function verified(array $state, string $email, int $now): bool
