@@ -27,5 +27,5 @@ header('Content-Type: text/html; charset=utf-8');
 <?=$card?>
 <button type="button" data-user-action="profile" id="bridgeProfileLoad" hidden>โหลดโปรไฟล์</button></div></main>
 <script>window.EISProfileEndpoints={email:'api.php?kind=email',pin:'api.php?kind=pin',assistant:'api.php?kind=assistant'};</script>
-<script src="../docMain/profile-email.js?v=20261221-profile-bridge"></script><script src="../docMain/profile-pin.js?v=20261221-profile-bridge"></script><script src="../docMain/document-assistant.js?v=20261221-profile-bridge"></script>
+<script src="../docMain/profile-email.js?v=20261221-profile-bridge-dual-endpoint"></script><script src="../docMain/profile-pin.js?v=20261221-profile-bridge"></script><script src="../docMain/document-assistant.js?v=20261221-profile-bridge"></script>
 <script>document.getElementById('bridgeProfileClose').onclick=function(){parent.postMessage({type:'EIS_PROFILE_CLOSE'},<?=json_encode($origin,JSON_HEX_TAG|JSON_HEX_AMP)?>);};document.getElementById('bridgeProfileLoad').click();</script></body></html>

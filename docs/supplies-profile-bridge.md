@@ -16,6 +16,8 @@ Supplies ออก ticket อายุ 60 วินาทีจาก session �
 
 Session โปรไฟล์แยก cookie/path `/eis-docs/profile/` จาก EIS-DOCS หลัก ไม่สลับผู้ใช้ที่กำลังเปิด EIS-DOCS และไม่ให้สิทธิ์อ่านเอกสารหรือเรียก AI ผ่าน bridge นี้ ตรวจบัญชีกลางยังเปิดใช้งานทุก request และตรวจ source-session revocation ใน private presence directory หาก Messenger revocation ถูกเปิดใช้งาน การหมดอายุ 15 นาทีไม่ต่ออัตโนมัติ ให้ปิดและเปิดเมนูใหม่
 
+หน้าโปรไฟล์ EIS-DOCS ปกติใช้ `profile-email.php` และ `document-assistant.php`; หน้า Bridge กำหนด `api.php?kind=email` และ `api.php?kind=assistant` ผ่าน `EISProfileEndpoints` ทั้งสองหน้าใช้โค้ด UI ชุดเดียว แต่ OTP และสิทธิ์ยืนยันแยกตาม session การยืนยันใน Bridge ไม่ได้อนุญาตส่งสรุปจาก session EIS-DOCS และกลับกัน ต้องขอ/กรอกรหัสในช่องทางที่ต้องการใช้งาน
+
 ขณะสวมสิทธิ์ใน Supplies จะปฏิเสธการออก ticket ให้กลับบัญชีจริงก่อน Session โปรไฟล์นี้ไม่ใช่การยืนยันอีเมลแทนบุคคลอื่น
 
 Production ยอมให้ frame เฉพาะ `https://eis.nmu.ac.th` ส่วน dev ใช้ origin ที่ระบุไว้ใน `profile/bootstrap.php` **web.config ยกเลิก X-Frame-Options เฉพาะโฟลเดอร์ profile** แล้วจำกัดด้วย CSP frame-ancestors ที่ PHP ส่ง ไม่เปลี่ยน SAMEORIGIN ของ EIS-DOCS ส่วนอื่น Browser ต้องยอมรับ session cookie ของสอง subdomains

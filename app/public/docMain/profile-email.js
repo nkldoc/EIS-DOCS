@@ -13,7 +13,11 @@
   let loading = false;
   async function request(method = 'GET', email, action = 'save') {
     const response = await fetch(window.EISProfileEndpoints?.email || 'profile-email.php', {method, credentials:'same-origin', cache:'no-store', headers:{'Content-Type':'application/json','X-CSRF-Token':document.querySelector('meta[name="app-csrf"]').content}, ...(method === 'POST' ? {body:JSON.stringify({email,action})} : {})});
-    const result = await response.json();
+    const result = await response.json().catch(() => null);
+    if (!result) {
+      if (!response.ok) throw new Error(`บริการโปรไฟล์ตอบกลับ HTTP ${response.status}`);
+      throw new Error('บริการโปรไฟล์ส่งข้อมูลไม่ถูกต้อง');
+    }
     if (!response.ok || !result.success) throw new Error(result.message || 'โหลดอีเมลไม่สำเร็จ');
     return result;
   }
