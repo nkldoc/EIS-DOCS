@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__.'/ProfileContext.php';
 
 final class ProfileEmail
 {
@@ -19,7 +20,7 @@ final class ProfileEmail
     }
     private static function canSet(): bool
     {
-        return !Auth::impersonating() || (int)($_SESSION['impersonation_admin']['user_type'] ?? 0) === 2;
+        return !ProfileContext::impersonating() || (int)($_SESSION['impersonation_admin']['user_type'] ?? 0) === 2;
     }
     private static function employee($db, string $userId, bool $lock = false): array
     {
@@ -37,14 +38,14 @@ final class ProfileEmail
     }
     public static function profile($db): array
     {
-        $employee = self::employee($db, DocumentAccess::userId());
-        $request = self::request($db, DocumentAccess::userId(), $employee);
+        $employee = self::employee($db, ProfileContext::userId());
+        $request = self::request($db, ProfileContext::userId(), $employee);
         $status = $request['status'] ?? null;
         $canSave = self::canSet() && ($employee['c_email'] === '' || $status === 'APPROVED');
         return ['email'=>$employee['c_email'], 'email_version'=>$employee['version'], 'can_save'=>$canSave,
             'locked'=>!$canSave, 'request_status'=>$status,
-            'can_request'=>!Auth::impersonating() && $employee['c_email'] !== '' && !in_array($status,['PENDING','APPROVED'],true),
-            'setting_as_admin'=>Auth::impersonating() && self::canSet()];
+            'can_request'=>!ProfileContext::impersonating() && $employee['c_email'] !== '' && !in_array($status,['PENDING','APPROVED'],true),
+            'setting_as_admin'=>ProfileContext::impersonating() && self::canSet()];
     }
     public static function save($db, string $email): void
     {
@@ -53,7 +54,7 @@ final class ProfileEmail
         if (!self::canSet()) {http_response_code(403);throw new RuntimeException('ไม่มีสิทธิ์ตั้งอีเมลขณะสวมสิทธิ์');}
         if (!sqlsrv_begin_transaction($db)) throw new RuntimeException('เริ่มบันทึกอีเมลไม่สำเร็จ');
         try {
-            $uid = DocumentAccess::userId();
+            $uid = ProfileContext::userId();
             $employee = self::employee($db,$uid,true);
             $request = self::request($db,$uid,$employee);
             if ($employee['c_email'] !== '' && ($request['status'] ?? '') !== 'APPROVED') {
@@ -72,10 +73,10 @@ final class ProfileEmail
     }
     public static function requestReset($db): void
     {
-        if (Auth::impersonating()) {http_response_code(403);throw new RuntimeException('ไม่สามารถขอปลดล็อกอีเมลขณะสวมสิทธิ์');}
+        if (ProfileContext::impersonating()) {http_response_code(403);throw new RuntimeException('ไม่สามารถขอปลดล็อกอีเมลขณะสวมสิทธิ์');}
         if (!sqlsrv_begin_transaction($db)) throw new RuntimeException('ส่งคำขอไม่สำเร็จ');
         try {
-            $uid = DocumentAccess::userId(); $employee = self::employee($db,$uid,true);
+            $uid = ProfileContext::userId(); $employee = self::employee($db,$uid,true);
             $request = self::request($db,$uid,$employee);
             if ($employee['c_email']==='' || ($request['status']??'')==='APPROVED') throw new RuntimeException('คุณสามารถบันทึกอีเมลได้อยู่แล้ว');
             if (($request['status']??'')!=='PENDING') {
@@ -97,12 +98,12 @@ final class ProfileEmail
             if ((int)$employee['dc_emp_id']!==(int)$request['employee_id'] || $employee['c_email']!==$request['original_email'] || $employee['version']!==(int)$request['email_version']) {
                 http_response_code(409);throw new RuntimeException('ข้อมูลบัญชีหรืออีเมลเปลี่ยนแล้ว ให้ผู้ใช้ส่งคำขอใหม่');
             }
-            $changed=self::execute($db,"UPDATE dbo.DOCS_EMAIL_RESET_REQUEST SET status='APPROVED',approved_by=?,approved_at=SYSDATETIME() WHERE request_id=? AND status='PENDING'",[DocumentAccess::userId(),$id]);
+            $changed=self::execute($db,"UPDATE dbo.DOCS_EMAIL_RESET_REQUEST SET status='APPROVED',approved_by=?,approved_at=SYSDATETIME() WHERE request_id=? AND status='PENDING'",[ProfileContext::userId(),$id]);
             if ($changed!==1) {http_response_code(409);throw new RuntimeException('คำขอนี้ดำเนินการแล้ว');}
             self::execute($db,"UPDATE dbo.DOCS_NOTIFICATION SET read_at=COALESCE(read_at,SYSDATETIME()) WHERE email_request_id=? AND notification_type='EMAIL_RESET_REQUEST'",[$id]);
             self::execute($db,"INSERT dbo.DOCS_NOTIFICATION(user_id,docs_id,notification_type,title,message,email_request_id) VALUES (?,NULL,'EMAIL_RESET_APPROVED',N'ปลดล็อกอีเมลแล้ว',N'admin อนุญาตให้แก้อีเมลได้หนึ่งครั้ง เปิดโปรไฟล์เพื่อบันทึกอีเมลใหม่และยืนยัน OTP อีกครั้ง',?)",[(string)$request['user_id'],$id]);
             if (!sqlsrv_commit($db)) throw new RuntimeException('ปลดล็อกอีเมลไม่สำเร็จ');
-            error_log('Email reset approved: admin='.DocumentAccess::userId().' request='.$id.' user='.$request['user_id']);
+            error_log('Email reset approved: admin='.ProfileContext::userId().' request='.$id.' user='.$request['user_id']);
         } catch (Throwable $e) {sqlsrv_rollback($db);throw $e;}
     }
 }

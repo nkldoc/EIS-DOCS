@@ -1,0 +1,32 @@
+      <div id="profilePanel" class="user-panel-content">
+        <div class="profile-hero">
+          <span class="profile-avatar">{{USER_INITIAL}}</span>
+          <div><strong>{{USER_FULL_NAME}}</strong><small>{{USER_ROLE}}</small></div>
+        </div>
+        <dl class="profile-detail-list">
+          <dt>ชื่อผู้ใช้</dt><dd>{{USER_NAME}}</dd>
+          <dt>หน่วยงาน</dt><dd>{{USER_ROLE}}</dd>
+          <dt>รหัสหน่วยงาน</dt><dd>{{USER_COST_CODE}}</dd>
+          <dt>อีเมล</dt><dd style="overflow-wrap:anywhere"><span id="profileEmailValue">—</span> <button type="button" id="profileEmailEdit" class="btn btn-subtle btn-sm" hidden>แก้ไข</button></dd>
+        </dl>
+        <form id="profileEmailForm" hidden style="margin-top:16px">
+          <label for="profileEmailInput">อีเมลพนักงาน</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+            <input id="profileEmailInput" type="email" maxlength="254" autocomplete="email" required placeholder="name@example.com" style="flex:1;min-width:160px;padding:10px" />
+            <button type="submit" class="btn btn-primary">บันทึกอีเมล</button>
+            <button type="button" id="profileEmailCancel" class="btn btn-subtle">ยกเลิก</button>
+          </div>
+        </form>
+        <p id="profileEmailMessage" role="status" aria-live="polite"></p>
+        <section class="pin-card" aria-label="ตั้งค่ารหัส PIN">
+        <div class="pin-card-heading"><span class="pin-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></span><div><strong>รหัส PIN ความปลอดภัย</strong><p class="pin-caption">รหัส 6 หลัก สำหรับยืนยันก่อนลงนาม</p></div></div>
+        <p id="profilePinStatus" class="pin-card-state">—</p>
+        <div class="pin-card-actions"><button type="button" id="profilePinEdit" class="btn btn-primary btn-sm" hidden>ตั้ง PIN</button><button type="button" id="profilePinForgot" class="btn btn-subtle btn-sm" hidden>ลืม PIN / ขอปลดล็อก</button></div>
+        <form id="profilePinForm" hidden>
+          <label class="pin-field" for="profileNewPin">PIN ใหม่<input class="pin-input" id="profileNewPin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" placeholder="••••••" required /></label>
+          <label class="pin-field" for="profileConfirmPin">ยืนยัน PIN อีกครั้ง<input class="pin-input" id="profileConfirmPin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" placeholder="••••••" required /></label>
+          <p class="pin-caption">เมื่อบันทึกแล้ว หากต้องการเปลี่ยนรหัสต้องขอให้ admin ปลดล็อก</p>
+          <div class="pin-form-actions"><button type="submit" class="btn btn-primary">บันทึก PIN</button><button type="button" id="profilePinCancel" class="btn btn-subtle">ยกเลิก</button></div>
+        </form><p id="profilePinMessage" role="status" aria-live="polite"></p></section>
+      </div>
+

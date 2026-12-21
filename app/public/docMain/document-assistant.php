@@ -86,6 +86,6 @@ try {
 } catch (Throwable $e) {
     if ($e instanceof AssistantException) { http_response_code($e->status); $message = $e->getMessage(); }
     elseif ($e instanceof JsonException) { http_response_code(400); $message = 'รูปแบบข้อมูลไม่ถูกต้อง'; }
-    else { http_response_code(500); error_log('Document assistant failed: ' . get_class($e)); $message = 'บริการผู้ช่วยยังไม่พร้อม กรุณาติดต่อผู้ดูแล'; }
+    else { http_response_code(500); error_log('Document assistant failed: ' . get_class($e) . ' ' . basename($e->getFile()) . ':' . $e->getLine()); $message = 'บริการผู้ช่วยยังไม่พร้อม กรุณาติดต่อผู้ดูแล'; }
     echo json_encode(['success'=>false, 'message'=>$message], JSON_UNESCAPED_UNICODE);
 } finally { if ($db !== null) sqlsrv_close($db); }

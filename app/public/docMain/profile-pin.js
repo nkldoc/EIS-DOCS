@@ -8,7 +8,7 @@
   const confirmPinInput = document.getElementById('profileConfirmPin');
   let hasPin = false, settingAsAdmin = false;
   async function request(body) {
-    const response = await fetch('profile-pin.php', {method:body ? 'POST' : 'GET', credentials:'same-origin', cache:'no-store', headers:{'Content-Type':'application/json','X-CSRF-Token':document.querySelector('meta[name="app-csrf"]').content}, ...(body ? {body:JSON.stringify(body)} : {})});
+    const response = await fetch(window.EISProfileEndpoints?.pin || 'profile-pin.php', {method:body ? 'POST' : 'GET', credentials:'same-origin', cache:'no-store', headers:{'Content-Type':'application/json','X-CSRF-Token':document.querySelector('meta[name="app-csrf"]').content}, ...(body ? {body:JSON.stringify(body)} : {})});
     const result = await response.json();
     if (!response.ok || !result.success) throw new Error(result.message || 'โหลด PIN ไม่สำเร็จ');
     return result;

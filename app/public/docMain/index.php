@@ -13,6 +13,9 @@ $runtime = require dirname(__DIR__, 2) . '/config/runtime.php';
 $webSocketUrl = trim((string) getenv('EIS_DOCS_WS_URL'));
 if ($webSocketUrl === '') $webSocketUrl = $runtime['websocket_url'];
 $template = file_get_contents(__DIR__ . '/index.html');
+$profileCard = file_get_contents(dirname(__DIR__,2) . '/templates/profile-card.html');
+if ($template !== false && $profileCard !== false) $template = str_replace('{{PROFILE_CARD}}', $profileCard, $template);
+elseif ($profileCard === false) {http_response_code(503);exit('ไฟล์โปรไฟล์ยังอัปเดตไม่ครบ');}
 if ($template !== false && $runtime['environment'] === 'production') {
     $template = str_replace('{{DEPARTMENT_CONFIG_MENU}}', '<a class="menu-item" href="https://eis.nmu.ac.th/supplies/" target="_blank" rel="noopener"><span class="menu-item-icon">↗</span><span class="menu-item-text"><span class="menu-item-title">ระบบพัสดุ Supplies</span></span></a>{{DEPARTMENT_CONFIG_MENU}}', $template);
 }

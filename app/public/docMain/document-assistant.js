@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   let csrf = '', profile = null;
-  const endpoint = 'document-assistant.php';
+  const endpoint = window.EISProfileEndpoints?.assistant || 'document-assistant.php';
   const element = (tag, text) => { const node = document.createElement(tag); if (text) node.textContent = text; return node; };
   async function status() {
     const response = await fetch(endpoint, {credentials:'same-origin', cache:'no-store'});

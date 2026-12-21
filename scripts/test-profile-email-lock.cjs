@@ -4,7 +4,7 @@ function node(){return {hidden:false,value:'',disabled:false,textContent:'',list
 const ids=Object.fromEntries(['profileEmailValue','profileEmailForm','profileEmailInput','profileEmailMessage','profileEmailEdit','profileEmailCancel'].map(id=>[id,node()]));
 const submit=node(),profile=node(),requests=[],events=[];let response;
 ids.profileEmailForm.querySelector=()=>submit;
-vm.runInNewContext(source,{document:{getElementById:id=>ids[id],createElement:node,querySelector:()=>({content:'csrf'}),querySelectorAll:()=>[profile],dispatchEvent:event=>events.push(event.type)},Event:class{constructor(type){this.type=type;}},confirm:()=>true,fetch:async(url,options)=>{requests.push(options);return {ok:true,json:async()=>response};}});
+vm.runInNewContext(source,{window:{},document:{getElementById:id=>ids[id],createElement:node,querySelector:()=>({content:'csrf'}),querySelectorAll:()=>[profile],dispatchEvent:event=>events.push(event.type)},Event:class{constructor(type){this.type=type;}},confirm:()=>true,fetch:async(url,options)=>{requests.push(options);return {ok:true,json:async()=>response};}});
 (async()=>{
   response={success:true,email:'saved@example.test',can_save:false,can_request:true};await profile.listeners.click();
   const reset=ids.profileEmailMessage.afterNode;
