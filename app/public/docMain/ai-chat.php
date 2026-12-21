@@ -19,4 +19,4 @@ header('Cache-Control: no-store, private');
 <section id="chat-log" class="ai-chat-log" role="log" aria-label="บทสนทนากับ AI" aria-live="polite"></section>
 <div class="ai-chat-examples" aria-label="ตัวอย่างคำถาม"><button type="button" data-example="ช่วยร่างอีเมลทางการเพื่อขอข้อมูลเพิ่มเติม โดยถามรายละเอียดที่จำเป็นจากฉันก่อน">ร่างอีเมล</button><button type="button" data-example="ช่วยสรุปข้อความที่ฉันจะส่งต่อไปเป็นประเด็นสำคัญและรายการที่ต้องดำเนินการ">สรุปข้อความ</button><button type="button" data-example="ช่วยปรับข้อความที่ฉันจะส่งต่อไปให้เป็นภาษาไทยทางการ โดยคงความหมายเดิม">ปรับภาษา</button></div>
 <form id="chat-form"><label for="chat-question">ข้อความของคุณ</label><textarea id="chat-question" rows="4" maxlength="2000" required placeholder="พิมพ์คำถามหรือข้อความที่ต้องการให้ช่วย…"></textarea><div class="ai-chat-submit"><small>จำบริบท 4 คู่ถามตอบล่าสุดภายใน 1 ชั่วโมง · โปรดตรวจทานคำตอบก่อนใช้</small><button id="chat-send" type="submit" disabled>ส่งข้อความ</button></div></form>
-</main><script src="ai-chat.js?v=20261221-work-state"></script></body></html>
+</main><script src="ai-chat.js?v=20261221-poll-recovery"></script></body></html>

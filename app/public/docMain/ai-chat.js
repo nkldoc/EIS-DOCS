@@ -5,6 +5,7 @@
   const csrf=document.querySelector('meta[name="app-csrf"]').content;
   let busy=false,ready=false,pending=false,pollTimer=null,polls=0;
   function controls(value){busy=value||pending;send.disabled=busy||!ready;reset.disabled=busy;input.disabled=busy;}
+  function nextPollDelay(){const delay=Math.min(15000,2000*Math.pow(1.5,Math.min(polls,6)));polls++;return delay;}
   function append(role,text){
     log.querySelector('.ai-chat-empty')?.remove();
     const entry=document.createElement('article'),label=document.createElement('strong'),body=document.createElement('div');
@@ -39,8 +40,7 @@
       const data=await request('chat-history');ready=!!data.ai_ready;pending=!!data.pending;
       empty();data.history.forEach(turn=>append(turn.role,turn.parts.map(part=>part.text||'').join('\n')));
       status.textContent=pending?'AI กำลังตอบคำขอก่อนหน้า หน้านี้จะโหลดผลให้อัตโนมัติ':ready?'พร้อมถามตอบ':'ผู้ดูแลยังไม่ได้ตั้งค่า Gemini API key/model';
-      if(pending && ++polls<100)pollTimer=setTimeout(loadHistory,2000);
-      else if(pending)status.textContent='รอผลนานเกินกำหนด กรุณาโหลดหน้าใหม่เพื่อตรวจสอบ';
+      if(pending)pollTimer=setTimeout(loadHistory,nextPollDelay());
       else polls=0;
     }catch(error){pending=false;status.textContent=error.message;}
     finally{controls(false);}

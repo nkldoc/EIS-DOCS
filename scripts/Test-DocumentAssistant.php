@@ -101,6 +101,8 @@ assistantCheck(empty($failedSend['otp']['hash']), 'Failed delivery must not leav
 
 $directory = sys_get_temp_dir() . '/assistant-test-' . bin2hex(random_bytes(8));
 try {
+    assistantCheck(AssistantState::pending(['work'=>['chat'=>['expires'=>time()+1]]],'chat'),'Live work must remain pending');
+    assistantCheck(!AssistantState::pending(['work'=>['chat'=>['expires'=>time()-1]]],'chat'),'Expired work must no longer block a conversation');
     $workResult=AssistantState::work($directory,'work-test','chat',static function (array &$snapshot) use ($directory): string {
         // A status/OTP request must remain possible while the AI operation runs.
         AssistantState::transaction($directory,'work-test',static function (array &$live): void {
