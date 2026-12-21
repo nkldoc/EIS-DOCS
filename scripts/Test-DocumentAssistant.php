@@ -12,6 +12,9 @@ function assistantFails(callable $fn, int $status): void {
     try { $fn(); } catch (AssistantException $e) { assistantCheck($e->status === $status, 'Unexpected failure status'); return; }
     throw new RuntimeException('Expected failure');
 }
+$sanitized = DocumentAssistant::failureCode(0, 400, json_encode(['error'=>['status'=>'INVALID_ARGUMENT','message'=>'secret-value-do-not-display','details'=>[['reason'=>'API_KEY_INVALID'],['reason'=>'secret-value-do-not-display']]]]));
+assistantCheck(str_contains($sanitized,'API_KEY_INVALID') && !str_contains($sanitized,'secret-value'), 'Diagnostics must exclude raw messages and non-status values');
+assistantCheck(str_contains(DocumentAssistant::failureCode(60,0,'<html>private data</html>'),'status=UNKNOWN'), 'Handle non-JSON transport errors safely');
 $state = [];
 $now = 10000;
 $pdf = '%PDF-1.7 test document';

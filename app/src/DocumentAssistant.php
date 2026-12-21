@@ -141,6 +141,20 @@ final class DocumentAssistant
         return ['success'=>true, 'answer'=>$answer];
     }
 
+    public static function failureCode(int $errno, int $status, string $raw): string
+    {
+        // Only machine-readable status identifiers, never provider messages/URLs/keys.
+        $body = json_decode($raw, true);
+        $providerStatus = $body['error']['status'] ?? '';
+        if (!is_string($providerStatus) || !preg_match('/^[A-Z_]{1,64}$/D', $providerStatus)) $providerStatus = 'UNKNOWN';
+        $reasons = [];
+        foreach (($body['error']['details'] ?? []) as $detail) {
+            $reason = is_array($detail) ? ($detail['reason'] ?? '') : '';
+            if (is_string($reason) && preg_match('/^[A-Z_]{1,80}$/D', $reason)) $reasons[] = $reason;
+        }
+        return "curl=$errno, HTTP=$status, status=$providerStatus" . ($reasons ? ', reason=' . implode(',', array_slice(array_unique($reasons), 0, 3)) : '');
+    }
+
     public static function generate(array $config, array $payload): string
     {
         if (empty($config['api_key']) || empty($config['model'])) throw new AssistantException('ผู้ดูแลยังไม่ได้ตั้งค่า Gemini API key และ model', 503);
@@ -148,8 +162,12 @@ final class DocumentAssistant
         $curl = curl_init('https://generativelanguage.googleapis.com/v1beta/models/' . $config['model'] . ':generateContent');
         curl_setopt_array($curl, [CURLOPT_POST=>true, CURLOPT_POSTFIELDS=>json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), CURLOPT_RETURNTRANSFER=>true, CURLOPT_CONNECTTIMEOUT=>10, CURLOPT_TIMEOUT=>90,
             CURLOPT_HTTPHEADER=>['Content-Type: application/json', 'x-goog-api-key: ' . $config['api_key']]]);
-        $raw = curl_exec($curl); $status = (int)curl_getinfo($curl, CURLINFO_HTTP_CODE); curl_close($curl);
-        if ($raw === false || $status < 200 || $status >= 300) throw new AssistantException($status === 429 ? 'บริการ AI จำกัดจำนวนคำขอ กรุณารอแล้วลองใหม่' : 'ติดต่อบริการ AI ไม่สำเร็จ กรุณาตรวจ API key/model และเครือข่าย', $status === 429 ? 429 : 502);
+        $raw = curl_exec($curl); $errno = curl_errno($curl); $status = (int)curl_getinfo($curl, CURLINFO_HTTP_CODE); curl_close($curl);
+        if ($raw === false || $status < 200 || $status >= 300) {
+            $diagnostic = self::failureCode($errno, $status, $raw === false ? '' : $raw);
+            error_log('Assistant AI failed: ' . $diagnostic);
+            throw new AssistantException(($status === 429 ? 'บริการ AI จำกัดจำนวนคำขอ กรุณาตรวจ quota/billing' : 'ติดต่อบริการ AI ไม่สำเร็จ') . ' (' . $diagnostic . ')', $status === 429 ? 429 : 502);
+        }
         try { $result = json_decode($raw, true, 64, JSON_THROW_ON_ERROR); }
         catch (JsonException $e) { throw new AssistantException('บริการ AI ตอบข้อมูลไม่สมบูรณ์ กรุณาลองใหม่', 502); }
         $candidate = $result['candidates'][0] ?? [];
