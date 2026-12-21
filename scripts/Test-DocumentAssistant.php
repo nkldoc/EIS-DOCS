@@ -16,6 +16,21 @@ $sanitized = DocumentAssistant::failureCode(0, 400, json_encode(['error'=>['stat
 assistantCheck(str_contains($sanitized,'API_KEY_INVALID') && !str_contains($sanitized,'secret-value'), 'Diagnostics must exclude raw messages and non-status values');
 assistantCheck(str_contains(DocumentAssistant::failureCode(60,0,'<html>private data</html>'),'status=UNKNOWN'), 'Handle non-JSON transport errors safely');
 $state = [];
+$retryNow=0.0; $retryCalls=0; $timeouts=[];
+$retryResult=DocumentAssistant::requestWithRetry(static function (int $timeout) use (&$retryCalls,&$timeouts): array {
+    $timeouts[]=$timeout; $retryCalls++;
+    return ['raw'=>'{}','errno'=>0,'status'=>$retryCalls<3?503:200];
+}, static function () use (&$retryNow): float {return $retryNow;}, static function (int $ms) use (&$retryNow): void {$retryNow+=$ms/1000;});
+assistantCheck($retryCalls===3 && $retryResult['status']===200,'Transient 503 must retry at most twice');
+assistantCheck($timeouts[2]<$timeouts[0],'Retries must share a total time budget');
+foreach ([400,403,404,429] as $noRetry) {
+    $calls=0;
+    DocumentAssistant::requestWithRetry(static function () use (&$calls,$noRetry): array {$calls++;return ['raw'=>'{}','errno'=>0,'status'=>$noRetry];});
+    assistantCheck($calls===1,'Do not retry client/quota failures');
+}
+$retryNow=0.0; $retryCalls=0;
+DocumentAssistant::requestWithRetry(static function () use (&$retryNow,&$retryCalls): array {$retryNow+=89;$retryCalls++;return ['raw'=>'{}','errno'=>0,'status'=>503];},static function () use (&$retryNow): float {return $retryNow;},static function(){throw new RuntimeException('No budget for retry');});
+assistantCheck($retryCalls===1,'Do not exceed total retry budget');
 $now = 10000;
 $pdf = '%PDF-1.7 test document';
 $captured = [];

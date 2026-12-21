@@ -192,18 +192,42 @@ final class DocumentAssistant
         return "curl=$errno, HTTP=$status, status=$providerStatus" . ($reasons ? ', reason=' . implode(',', array_slice(array_unique($reasons), 0, 3)) : '');
     }
 
+    public static function requestWithRetry(callable $request, ?callable $clock = null, ?callable $sleep = null): array
+    {
+        $clock ??= static fn(): float => microtime(true);
+        $sleep ??= static fn(int $milliseconds) => usleep($milliseconds * 1000);
+        $deadline = $clock() + 90;
+        for ($attempt=0; $attempt<3; $attempt++) {
+            $remaining = max(1, (int)floor($deadline - $clock()));
+            $result = $request($remaining);
+            // Retry only an explicit upstream UNAVAILABLE response, not an
+            // ambiguous timeout, authentication error or quota/billing failure.
+            if ($result['errno'] !== 0 || $result['status'] !== 503 || $attempt === 2) return $result;
+            $delay = 1000 * (2 ** $attempt) + random_int(0, 250);
+            if ($deadline - $clock() <= $delay / 1000 + 1) return $result;
+            $sleep($delay);
+        }
+        return $result;
+    }
+
     public static function generate(array $config, array $payload): string
     {
         if (empty($config['api_key']) || empty($config['model'])) throw new AssistantException('ผู้ดูแลยังไม่ได้ตั้งค่า Gemini API key และ model', 503);
         if (!preg_match('/^[a-zA-Z0-9._-]+$/D', $config['model'])) throw new AssistantException('ชื่อโมเดล AI ไม่ถูกต้อง', 503);
-        $curl = curl_init('https://generativelanguage.googleapis.com/v1beta/models/' . $config['model'] . ':generateContent');
-        curl_setopt_array($curl, [CURLOPT_POST=>true, CURLOPT_POSTFIELDS=>json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), CURLOPT_RETURNTRANSFER=>true, CURLOPT_CONNECTTIMEOUT=>10, CURLOPT_TIMEOUT=>90,
-            CURLOPT_HTTPHEADER=>['Content-Type: application/json', 'x-goog-api-key: ' . $config['api_key']]]);
-        $raw = curl_exec($curl); $errno = curl_errno($curl); $status = (int)curl_getinfo($curl, CURLINFO_HTTP_CODE); curl_close($curl);
+        $encoded = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+        $transport = self::requestWithRetry(static function (int $timeout) use ($config, $encoded): array {
+            $curl = curl_init('https://generativelanguage.googleapis.com/v1beta/models/' . $config['model'] . ':generateContent');
+            curl_setopt_array($curl, [CURLOPT_POST=>true, CURLOPT_POSTFIELDS=>$encoded, CURLOPT_RETURNTRANSFER=>true, CURLOPT_CONNECTTIMEOUT=>min(10, $timeout), CURLOPT_TIMEOUT=>$timeout,
+                CURLOPT_HTTPHEADER=>['Content-Type: application/json', 'x-goog-api-key: ' . $config['api_key']]]);
+            $raw = curl_exec($curl); $errno = curl_errno($curl); $status = (int)curl_getinfo($curl, CURLINFO_HTTP_CODE); curl_close($curl);
+            return compact('raw','errno','status');
+        });
+        ['raw'=>$raw, 'errno'=>$errno, 'status'=>$status] = $transport;
         if ($raw === false || $status < 200 || $status >= 300) {
             $diagnostic = self::failureCode($errno, $status, $raw === false ? '' : $raw);
             error_log('Assistant AI failed: ' . $diagnostic);
-            throw new AssistantException(($status === 429 ? 'บริการ AI จำกัดจำนวนคำขอ กรุณาตรวจ quota/billing' : 'ติดต่อบริการ AI ไม่สำเร็จ') . ' (' . $diagnostic . ')', $status === 429 ? 429 : 502);
+            $message = $status === 503 ? 'Gemini ไม่พร้อมให้บริการชั่วคราว กรุณาลองใหม่ภายหลัง' : ($status === 429 ? 'บริการ AI จำกัดจำนวนคำขอ กรุณาตรวจ quota/billing' : 'ติดต่อบริการ AI ไม่สำเร็จ');
+            throw new AssistantException($message . ' (' . $diagnostic . ')', in_array($status, [429,503], true) ? $status : 502);
         }
         try { $result = json_decode($raw, true, 64, JSON_THROW_ON_ERROR); }
         catch (JsonException $e) { throw new AssistantException('บริการ AI ตอบข้อมูลไม่สมบูรณ์ กรุณาลองใหม่', 502); }
