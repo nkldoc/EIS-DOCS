@@ -21,7 +21,18 @@ WHERE (h.c_code LIKE ? OR EXISTS (SELECT 1 FROM dbo.sp_check_period_dtl d WHERE 
  AND (?=1 OR h.dc_user_create_id=?)
 ORDER BY h.sp_check_period_hdr_id DESC
 SQL;
- $stmt=sqlsrv_query($db,$sql,[$pattern,$pattern,$pattern,...DocumentAccess::params()]);if(!$stmt)throw new RuntimeException('ค้นหาเลขตรวจรับไม่สำเร็จ');
+ $stmt=sqlsrv_query($db,$sql,[$pattern,$pattern,$pattern,...DocumentAccess::params()]);
+ if(!$stmt) {
+  error_log('AP search query failed: '.json_encode(sqlsrv_errors(),JSON_UNESCAPED_UNICODE));
+  throw new RuntimeException('ค้นหาเลขตรวจรับไม่สำเร็จ กรุณาตรวจ DB_ERP และสิทธิ์อ่านข้อมูลตรวจรับบนเครื่อง Production');
+ }
  $rows=[];while($r=sqlsrv_fetch_array($stmt,SQLSRV_FETCH_ASSOC))$rows[]=$r;
+ sqlsrv_free_stmt($stmt);
+ sqlsrv_close($db);
  echo json_encode(['success'=>true,'rows'=>$rows],JSON_UNESCAPED_UNICODE);
-}catch(Throwable $e){http_response_code(400);echo json_encode(['success'=>false,'message'=>$e->getMessage()],JSON_UNESCAPED_UNICODE);}
+}catch(Throwable $e){
+ if(isset($stmt) && $stmt) sqlsrv_free_stmt($stmt);
+ if(isset($db) && $db) sqlsrv_close($db);
+ http_response_code($e instanceof RuntimeException && str_starts_with($e->getMessage(),'ค้นหาเลขตรวจรับไม่สำเร็จ') ? 500 : 400);
+ echo json_encode(['success'=>false,'message'=>$e->getMessage()],JSON_UNESCAPED_UNICODE);
+}

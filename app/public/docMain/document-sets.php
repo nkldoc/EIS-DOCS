@@ -150,17 +150,38 @@ try {
         $apId=$data['ap_id']??null;
         if($apId!==null && $apId!=='') {
             if(!ctype_digit((string)$apId))throw new RuntimeException('เลขตรวจรับไม่ถูกต้อง');
+            $erpDb = null;
+            $apStmt = null;
+            try {
+                $erpDb = Database::connect('erp');
+            } catch (Throwable $e) {
+                throw new RuntimeException(
+                    'เชื่อมต่อฐานข้อมูลตรวจรับไม่สำเร็จ กรุณาตรวจ DB_ERP และสิทธิ์ของ IIS App Pool บนเครื่อง Production',
+                    0,
+                    $e
+                );
+            }
             $apSql=<<<'SQL'
 SELECT h.sp_check_period_hdr_id,h.c_code,n.c_name,h.f_total_add_vat_amt amount,c.c_code contract_code
-FROM NMU_ERP.dbo.sp_check_period_hdr h
-LEFT JOIN NMU_ERP.dbo.sp_tor_contract c ON c.sp_tor_contract_id=h.sp_tor_contract_id
+FROM dbo.sp_check_period_hdr h
+LEFT JOIN dbo.sp_tor_contract c ON c.sp_tor_contract_id=h.sp_tor_contract_id
 OUTER APPLY (SELECT STUFF((SELECT N' / '+CONVERT(nvarchar(max),d.c_name)
- FROM NMU_ERP.dbo.sp_check_period_dtl d WHERE d.sp_check_period_hdr_id=h.sp_check_period_hdr_id
+ FROM dbo.sp_check_period_dtl d WHERE d.sp_check_period_hdr_id=h.sp_check_period_hdr_id
  ORDER BY d.sp_check_period_dtl_id FOR XML PATH(''),TYPE).value('.','nvarchar(max)'),1,3,N'') c_name) n
 WHERE h.sp_check_period_hdr_id=? AND (?=1 OR h.dc_user_create_id=?)
 SQL;
-            $apStmt=sqlsrv_query($db,$apSql,[$apId,...DocumentAccess::params()]);
-            if(!$apStmt || !($ap=sqlsrv_fetch_array($apStmt,SQLSRV_FETCH_ASSOC)))throw new RuntimeException('ไม่พบเลขตรวจรับที่เลือก');
+            try {
+                $apStmt = sqlsrv_query($erpDb, $apSql, [$apId, ...DocumentAccess::params()]);
+                if (!$apStmt) {
+                    error_log('AP verification query failed: ' . json_encode(sqlsrv_errors(), JSON_UNESCAPED_UNICODE));
+                    throw new RuntimeException('ตรวจสอบเลขตรวจรับไม่สำเร็จ กรุณาตรวจ DB_ERP และสิทธิ์อ่านข้อมูลตรวจรับ');
+                }
+                $ap = sqlsrv_fetch_array($apStmt, SQLSRV_FETCH_ASSOC);
+                if (!$ap) throw new RuntimeException('ไม่พบเลขตรวจรับที่เลือก หรือบัญชีนี้ไม่มีสิทธิ์เข้าถึง');
+            } finally {
+                if ($apStmt) sqlsrv_free_stmt($apStmt);
+                sqlsrv_close($erpDb);
+            }
         }
         $stmt=sqlsrv_query($db,'INSERT dbo.DOCS_SET(set_name,document_ids,created_by,ap_id,ap_code,ap_name,ap_amount,contract_code) VALUES (?,?,?,?,?,?,?,?)',[$name,json_encode($ids),(string)Auth::user()['user_id'],$ap['sp_check_period_hdr_id']??null,$ap['c_code']??null,$ap['c_name']??null,$ap['amount']??null,$ap['contract_code']??null]);
         if(!$stmt)throw new RuntimeException('บันทึกชุดเอกสารไม่สำเร็จ');
