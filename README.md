@@ -56,6 +56,11 @@ EIS-DOCS/
 - `GET /eis-docs/api/pdf/serverFiles` แสดงรายการ PDF
 - `POST /eis-docs/api/pdf/sign` ลงนามตาม user ID
 
+การดู PDF และ signature fields ผ่าน IIS ต้องมี session EIS-DOCS และสิทธิ์เป็นผู้ร่วม
+ใน workflow ของเอกสารหรือผู้ดูแล การสร้าง PDF ตรวจสิทธิ์จัดทำเอกสาร ส่วนการแก้ไข
+และเปลี่ยน template จำกัดเฉพาะผู้ดูแล คำขอ POST ต้องแนบ CSRF token จากหน้าแอป
+Tomcat ปฏิเสธคำขอไปยัง endpoints เหล่านี้ที่ไม่ได้มาจาก local proxy
+
 ค่าเริ่มต้นจัดเก็บไฟล์ที่ `D:/EIS-DOCS/storage/pdf/` และเปลี่ยนได้ด้วย
 environment variable `EIS_DOCS_PDF_STORAGE`
 

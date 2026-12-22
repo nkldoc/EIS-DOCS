@@ -2223,8 +2223,13 @@
                         const formData = new FormData();
                         formData.append('pdfFile', layoutSnapshot.file, layoutSnapshot.file.name || 'document.pdf');
                         formData.append('payload', JSON.stringify(body));
+                        const csrfToken = window.parent !== window
+                            ? (window.parent.document.querySelector('meta[name="app-csrf"]')?.content || '')
+                            : '';
                         const response = await fetch(GENERATE_PDF_ENDPOINT, {
                             method: 'POST',
+                            credentials: 'same-origin',
+                            headers: {'X-CSRF-Token': csrfToken},
                             body: formData
                         });
                         if (!response.ok) {

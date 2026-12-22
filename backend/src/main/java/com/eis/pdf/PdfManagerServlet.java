@@ -13,6 +13,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.net.InetAddress;
+import java.net.UnknownHostException;
 import java.security.MessageDigest;
 import javax.imageio.ImageIO;
 
@@ -74,9 +76,11 @@ public class PdfManagerServlet extends HttpServlet {
                 handleServeTemplate(resp);
                 break;
             case "/fields":
+                if (!requireLocalProxy(req, resp)) return;
                 handleGetFields(req, resp);
                 break;
             case "/view":
+                if (!requireLocalProxy(req, resp)) return;
                 handleViewDocument(req, resp);
                 break;
             default:
@@ -119,6 +123,8 @@ public class PdfManagerServlet extends HttpServlet {
         if (path == null) {
             path = "";
         }
+        if (Arrays.asList("/generate", "/uploadTemplate", "/edit", "/deletePages", "/sign").contains(path)
+                && !requireLocalProxy(req, resp)) return;
         switch (path) {
             case "/merge/inspect":
                 handleMergeInspect(req, resp);
@@ -144,6 +150,16 @@ public class PdfManagerServlet extends HttpServlet {
             default:
                 resp.sendError(404, "Not Found");
         }
+    }
+
+    private boolean requireLocalProxy(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        try {
+            if (InetAddress.getByName(req.getRemoteAddr()).isLoopbackAddress()) return true;
+        } catch (UnknownHostException ignored) {
+            // Treat an unresolvable remote address as an external request.
+        }
+        resp.sendError(HttpServletResponse.SC_FORBIDDEN, "PDF API must be accessed through the authenticated application");
+        return false;
     }
 
     @Override
