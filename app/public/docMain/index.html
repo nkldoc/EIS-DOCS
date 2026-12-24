@@ -10,7 +10,7 @@
   <base href="/eis-docs/docMain/" />
   <title>EIS-DOCS — ระบบสนับสนุนเอกสารและลงนาม</title>
   <link rel="icon" type="image/svg+xml" href="eis-docs-logo.svg" />
-  <link rel="stylesheet" href="style.css?v=20261216-bookmark-editor" />
+  <link rel="stylesheet" href="style.css?v=20261224-pdf-preview" />
   <link rel="stylesheet" href="mobile-account-menu.css?v=20261007-header-menu" />
   <link rel="stylesheet" href="brand.css?v=20261216-home" />
   <style>
@@ -512,6 +512,9 @@
                   <button id="pdfMergeBlankEnd" class="btn btn-subtle" type="button">เพิ่มหน้าใหม่ท้ายสุด</button>
                 </div>
                 <p>เลือก checkbox เพื่อระบุหน้าที่จะรวม ทุกหน้าถูกเลือกไว้เป็นค่าเริ่มต้น ปรับลำดับด้วยปุ่มขึ้น/ลงได้</p>
+                <h4>ตัวอย่างหน้าที่เลือก</h4>
+                <p>เลือกหน้าจากรายการด้านล่างเพื่อดู PDF ต้นฉบับ ตัวอย่างข้อความหน้าใหม่เป็นการแสดงผลเบื้องต้น โปรดตรวจไฟล์ PDF หลังรวมอีกครั้ง</p>
+                <div id="pdfMergePreview" aria-label="ตัวอย่างหน้าที่เลือก"></div>
                 <h4>ลำดับหน้า</h4>
                 <ol id="pdfMergePages" style="padding-left:24px"></ol>
                 <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
@@ -692,7 +695,7 @@
 
   <script src="ap-select.js?v=20261222-production-ap"></script>
   <script src="signature-defaults.js?v=20261216-1"></script>
-  <script src="app.js?v=pdf-merge-2"></script>
+  <script src="app.js?v=20261224-pdf-preview"></script>
   <script src="procurement-fullscreen.js?v=20261216-1"></script>
   <script src="layout-fullscreen.js?v=20261216-1"></script>
   <script src="profile-email.js?v=20261221-email-lock-dual-endpoint"></script>

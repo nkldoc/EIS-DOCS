@@ -2599,7 +2599,7 @@
     });
     if(!ids.length)list.textContent='ยังไม่ได้เลือกเอกสาร';
   }
-  const pdfMergeEditor = { setId: null, setName: '', sources: [], pages: [], bookmarks: [], selectedPageId: null, nextPageId: 1 };
+  const pdfMergeEditor = { setId: null, setName: '', sources: [], pages: [], bookmarks: [], selectedPageId: null, nextPageId: 1, requestId: 0, ready: false };
   const pdfMergeCsrf = () => document.querySelector('meta[name="app-csrf"]')?.content || wfCsrf;
   async function pdfMergeRequest(action, payload = {}) {
     const response = await fetch('document-set-merges.php', {
@@ -2617,12 +2617,40 @@
     const source = pdfMergeEditor.sources.find(item => item.docId === page.docId);
     return `${source?.docNo || page.docId} — หน้า ${page.pageIndex + 1}`;
   }
+  function renderPdfMergePreview() {
+    const target = $('#pdfMergePreview');
+    const page = pdfMergeEditor.pages.find(item => item.id === pdfMergeEditor.selectedPageId);
+    if (!page) { target.replaceChildren(); delete target.dataset.url; return; }
+    if (page.type === 'source') {
+      const url = new URL('../api/pdf/view', location.href);
+      url.searchParams.set('docId', page.docId);
+      url.hash = `page=${page.pageIndex + 1}&view=FitH`;
+      if (target.dataset.url === url.href) return;
+      const frame = document.createElement('iframe');
+      frame.title = pdfMergePageTitle(page);
+      frame.src = url.href;
+      target.replaceChildren(frame);
+      target.dataset.url = url.href;
+    } else {
+      delete target.dataset.url;
+      const paper = document.createElement('div');
+      paper.className = 'pdf-merge-blank-preview';
+      const size = page.paperSize === 'LETTER' ? [612, 792] : [595, 842];
+      if (page.orientation === 'landscape') size.reverse();
+      paper.style.aspectRatio = `${size[0]} / ${size[1]}`;
+      paper.style.textAlign = page.alignment || 'left';
+      paper.style.fontSize = `${Number(page.fontSize) || 14}pt`;
+      paper.textContent = page.text || ' ';
+      target.replaceChildren(paper);
+    }
+  }
   function renderPdfMergePages() {
     const list = $('#pdfMergePages');
     list.replaceChildren();
     pdfMergeEditor.pages.forEach((page, index) => {
       const row = document.createElement('li');
       row.className = 'pdf-merge-page-row';
+      row.classList.toggle('selected', page.id === pdfMergeEditor.selectedPageId);
       const includeLabel = document.createElement('label');
       const include = document.createElement('input');
       include.type = 'checkbox';
@@ -2644,7 +2672,7 @@
         editor.placeholder = 'พิมพ์ข้อความที่จะปรากฏในหน้า PDF (สูงสุด 5,000 ตัวอักษร)';
         editor.setAttribute('aria-label', 'ข้อความในหน้าแทรก');
         editor.value = page.text || '';
-        editor.oninput = () => { page.text = editor.value; };
+        editor.oninput = () => { page.text = editor.value; renderPdfMergePreview(); };
         row.append(editor);
         const tools = document.createElement('div');
         tools.className = 'pdf-merge-page-tools';
@@ -2658,7 +2686,7 @@
           option.selected = (page.paperSize || 'A4') === value;
           paperSize.append(option);
         });
-        paperSize.onchange = () => { page.paperSize = paperSize.value; };
+        paperSize.onchange = () => { page.paperSize = paperSize.value; renderPdfMergePreview(); };
         const orientation = document.createElement('select');
         orientation.className = 'list-select';
         orientation.setAttribute('aria-label', 'แนวกระดาษหน้าใหม่');
@@ -2669,7 +2697,7 @@
           option.selected = (page.orientation || 'portrait') === value;
           orientation.append(option);
         });
-        orientation.onchange = () => { page.orientation = orientation.value; };
+        orientation.onchange = () => { page.orientation = orientation.value; renderPdfMergePreview(); };
         const fontSizeLabel = document.createElement('label');
         fontSizeLabel.textContent = 'ขนาดตัวอักษร (pt) ';
         const fontSize = document.createElement('input');
@@ -2683,6 +2711,7 @@
         fontSize.onchange = () => {
           page.fontSize = Math.max(8, Math.min(48, Number(fontSize.value) || 14));
           fontSize.value = String(page.fontSize);
+          renderPdfMergePreview();
         };
         fontSizeLabel.append(fontSize);
         const alignment = document.createElement('select');
@@ -2695,7 +2724,7 @@
           option.selected = (page.alignment || 'left') === value;
           alignment.append(option);
         });
-        alignment.onchange = () => { page.alignment = alignment.value; };
+        alignment.onchange = () => { page.alignment = alignment.value; renderPdfMergePreview(); };
         tools.append(paperSize, orientation, fontSizeLabel, alignment);
         row.append(tools);
       }
@@ -2728,6 +2757,7 @@
       });
       list.append(row);
     });
+    renderPdfMergePreview();
     if (!pdfMergeEditor.pages.length) list.textContent = 'ไม่มีหน้า PDF กรุณาตรวจสอบเอกสารต้นทาง';
   }
   function renderPdfMergeBookmarks() {
@@ -2746,7 +2776,7 @@
       title.value = bookmark.title;
       title.placeholder = 'ชื่อ Bookmark';
       title.setAttribute('aria-label', 'ชื่อ Bookmark');
-      title.onchange = () => { pdfMergeEditor.bookmarks[index].title = title.value; };
+      title.oninput = () => { pdfMergeEditor.bookmarks[index].title = title.value; };
       const page = document.createElement('select');
       page.className = 'list-select';
       page.setAttribute('aria-label', 'หน้าปลายทาง Bookmark');
@@ -2780,6 +2810,7 @@
     if (!pdfMergeEditor.bookmarks.length) list.textContent = 'ยังไม่มี Bookmark';
   }
   function insertPdfMergeBlank(position) {
+    if (!pdfMergeEditor.ready) return;
     if (pdfMergeEditor.pages.length >= 2000) {
       $('#pdfMergeMessage').textContent = 'รวมได้ไม่เกิน 2,000 หน้า';
       return;
@@ -2803,6 +2834,8 @@
     renderPdfMergeBookmarks();
   }
   async function openPdfMergeEditor(setId, setName) {
+    const requestId = ++pdfMergeEditor.requestId;
+    pdfMergeEditor.ready = false;
     const editor = $('#pdfMergeEditor');
     const message = $('#pdfMergeMessage');
     editor.hidden = false;
@@ -2821,6 +2854,7 @@
     $('#pdfMergeFileName').value = `${setName}.pdf`;
     try {
       const result = await pdfMergeRequest('inspect', { set_id: pdfMergeEditor.setId });
+      if (requestId !== pdfMergeEditor.requestId) return;
       pdfMergeEditor.sources = result.sources || [];
       const totalPages = pdfMergeEditor.sources.reduce((total, source) => total + Number(source.pageCount || 0), 0);
       const totalBookmarks = pdfMergeEditor.sources.reduce((total, source) => total + 1 + (source.bookmarks || []).length, 0);
@@ -2847,10 +2881,13 @@
       pdfMergeEditor.selectedPageId = pdfMergeEditor.pages[0]?.id || null;
       renderPdfMergePages();
       renderPdfMergeBookmarks();
+      if (!pdfMergeEditor.pages.length) throw new Error('ไม่พบหน้า PDF ในชุดเอกสาร');
+      pdfMergeEditor.ready = true;
       $('#pdfMergeCreate').disabled = false;
       message.textContent = `ตรวจสอบแล้ว ${pdfMergeEditor.sources.length} ไฟล์ต้นทาง และ ${pdfMergeEditor.pages.length} หน้า`;
       editor.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (error) {
+      if (requestId !== pdfMergeEditor.requestId) return;
       message.textContent = `เปิดตัวจัดหน้าไม่สำเร็จ: ${error.message}`;
     }
   }
@@ -2904,7 +2941,7 @@
     const button = $('#pdfMergeCreate');
     const message = $('#pdfMergeMessage');
     const fileName = $('#pdfMergeFileName').value.trim();
-    if (!pdfMergeEditor.setId || !fileName || !pdfMergeEditor.pages.length) {
+    if (!pdfMergeEditor.ready || !pdfMergeEditor.setId || !fileName || !pdfMergeEditor.pages.length) {
       message.textContent = 'ระบุชื่อไฟล์และตรวจสอบว่ามีหน้า PDF ที่ต้องการรวม';
       return;
     }
@@ -3078,7 +3115,7 @@
       renderPdfMergeBookmarks();
     });
     $('#pdfMergeCreate').addEventListener('click', createMergedPdf);
-    $('#pdfMergeClose').addEventListener('click', () => { $('#pdfMergeEditor').hidden = true; });
+    $('#pdfMergeClose').addEventListener('click', () => { ++pdfMergeEditor.requestId; pdfMergeEditor.ready = false; $('#pdfMergeEditor').hidden = true; $('#pdfMergePreview').replaceChildren(); delete $('#pdfMergePreview').dataset.url; });
     $('#pdfMergeCopyLink').addEventListener('click', copyPdfMergeLink);
     $$("#view-list .list-tab").forEach(tab => {
       tab.addEventListener("click", () => {

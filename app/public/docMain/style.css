@@ -1091,3 +1091,10 @@ dialog.procurement-fullscreen { position: fixed; inset: 0; width: 100%; max-widt
   .wf-member-editor { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .wf-selected-user { min-width: 0; }
 }
+
+#pdfMergeEditor[hidden], #pdfMergeShare[hidden], #documentSetPanel[hidden], #signedPdfPanel[hidden], #signedPdfTab[hidden] { display: none !important; }
+#pdfMergePreview { max-height: 75vh; overflow: auto; background: #e2e8f0; border-radius: 8px; margin-bottom: 16px; }
+#pdfMergePreview:empty { display: none; }
+#pdfMergePreview iframe { display: block; width: 100%; height: 70vh; min-height: 360px; border: 0; }
+.pdf-merge-blank-preview { box-sizing: border-box; width: min(100%, 794px); margin: 16px auto; padding: 48px; background: white; color: black; white-space: pre-wrap; overflow-wrap: anywhere; font-family: Tahoma, sans-serif; }
+.pdf-merge-page-row.selected { border-color: #216fcd; box-shadow: 0 0 0 1px #216fcd; }
