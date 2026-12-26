@@ -1,7 +1,7 @@
 #Requires -RunAsAdministrator
 [CmdletBinding()]
 param(
-    [string]$TomcatHome = 'D:\tomcat9',
+    [string]$TomcatHome = 'C:\Program Files\Apache Software Foundation\Tomcat 11.0',
     [string]$IisSite = 'Default Web Site'
 )
 
@@ -35,7 +35,7 @@ if ($LASTEXITCODE -ne 0) {
 if ($LASTEXITCODE -ne 0) { throw 'IIS application configuration failed.' }
 
 Restart-Service -Name W3SVC
-$tomcatService = Get-CimInstance Win32_Service | Where-Object { $_.PathName -like "$TomcatHome*" } | Select-Object -First 1
+$tomcatService = Get-CimInstance Win32_Service | Where-Object { $_.PathName.TrimStart('"') -like "$TomcatHome\bin\*" } | Select-Object -First 1
 if ($null -eq $tomcatService) { throw "Tomcat service for $TomcatHome was not found." }
 Restart-Service -Name $tomcatService.Name
 

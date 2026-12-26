@@ -1,12 +1,12 @@
 #Requires -RunAsAdministrator
 $ErrorActionPreference = 'Stop'
-$serviceName = 'tomcat9'
-$tomcatHome = (Resolve-Path -LiteralPath 'D:\tomcat9').Path
+$serviceName = 'Tomcat11'
+$tomcatHome = (Resolve-Path -LiteralPath 'C:\Program Files\Apache Software Foundation\Tomcat 11.0').Path
 $webappsPath = (Resolve-Path -LiteralPath (Join-Path $tomcatHome 'webapps')).Path
 $explodedPath = Join-Path $webappsPath 'eis-docs'
 $warPath = Join-Path $webappsPath 'eis-docs.war'
 
-if ($explodedPath -ne 'D:\tomcat9\webapps\eis-docs') {
+if ($explodedPath -ne 'C:\Program Files\Apache Software Foundation\Tomcat 11.0\webapps\eis-docs') {
     throw "Unexpected deployment path: $explodedPath"
 }
 if (-not (Test-Path -LiteralPath $warPath -PathType Leaf)) {
