@@ -51,7 +51,7 @@ function mergeJavaRequest(string $path, array $payload): array
     if ($status < 200 || $status >= 300 || !is_array($result) || empty($result['success'])) {
         $message = (string) ($result['message'] ?? 'PDF merge service ตอบกลับผิดพลาด');
         if ($status === 400 || $status === 409) throw new InvalidArgumentException($message);
-        throw new RuntimeException($message);
+        throw new RuntimeException($message);ไ
     }
     return $result;
 }
