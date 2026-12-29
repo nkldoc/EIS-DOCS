@@ -14,6 +14,7 @@ app/config/assistant.*.local.php
 app/src/presence.config.php
 app/services/presence/server.config.json
 backend/target/
+/output/
 app/public/assets/extjs/
 
 # Exclude PDF documents and archives

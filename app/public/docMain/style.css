@@ -206,8 +206,38 @@ body {
 .user-quick-actions button:hover { color: var(--accent); background: var(--accent-light); }
 .user-quick-actions .quick-logout { color: var(--danger); }
 .user-quick-actions .quick-logout:hover { background: var(--danger-light); }
-.user-panel-box { width: min(480px, calc(100% - 32px)); }
-.user-panel-content { padding-top: 18px; }
+#userPanelModal { padding: 16px; }
+#userPanelModal .user-panel-box {
+  width: 100%; max-width: 560px;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.user-panel-box > .modal-head { flex-shrink: 0; margin-bottom: 0; }
+.user-panel-box > .modal-head > div { min-width: 0; overflow-wrap: anywhere; }
+.user-panel-box .modal-close { flex-shrink: 0; }
+.user-panel-content {
+  min-height: 0; min-width: 0; padding: 18px 4px 8px;
+  overflow-y: auto; overscroll-behavior-y: contain;
+  scrollbar-gutter: stable; overflow-wrap: anywhere;
+}
+.user-panel-content[hidden] { display: none; }
+.profile-hero > div { min-width: 0; }
+.profile-avatar { flex-shrink: 0; }
+.profile-detail-list dd { min-width: 0; }
+@media (max-width: 480px) {
+  #userPanelModal { padding: 8px; }
+  #userPanelModal .user-panel-box {
+    max-height: calc(100vh - 16px);
+    max-height: calc(100dvh - 16px);
+    padding: 16px 12px 12px;
+  }
+  .user-panel-content .profile-detail-list { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .user-panel-content .profile-detail-list dd { margin-bottom: 10px; }
+  .user-panel-content .pin-card-heading > div { min-width: 0; }
+  .user-panel-content .pin-card-actions > button,
+  .user-panel-content .pin-form-actions > button { flex: 1 1 120px; white-space: normal; }
+}
 .profile-hero { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 12px; background: var(--accent-light); }
 .profile-avatar { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: #fff; font-size: 22px; font-weight: 700; }
 .profile-hero strong, .profile-hero small { display: block; }
