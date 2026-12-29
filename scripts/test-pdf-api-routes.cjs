@@ -1,5 +1,13 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const vm = require('node:vm');
+const layout = fs.readFileSync('app/public/docMain/layout.html', 'utf8');
+const endpointDeclaration = layout.match(/const GENERATE_PDF_ENDPOINT\s*=\s*[^;]+;/);
+assert.ok(endpointDeclaration, 'Generation endpoint must be declared');
+const endpoint = vm.runInNewContext(`${endpointDeclaration[0]} GENERATE_PDF_ENDPOINT;`);
+const generationUrl = new URL(endpoint, 'https://example.org/eis-docs/docMain/layout.html');
+assert.equal(generationUrl.pathname, '/eis-docs/docMain/pdf-api.php', 'Generation must reach the authenticated PHP proxy without IIS rewrite');
+assert.equal(generationUrl.searchParams.get('route'), 'generate');
 const config = fs.readFileSync('app/public/web.config', 'utf8');
 const rules = [...config.matchAll(/<rule\b[^>]*>[\s\S]*?<\/rule>/g)].map(match => {
   const text = match[0];
