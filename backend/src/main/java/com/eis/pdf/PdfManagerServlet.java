@@ -863,6 +863,7 @@ public class PdfManagerServlet extends HttpServlet {
             document.save(output);
             generatedPdf = output.toByteArray();
         } catch (Exception e) {
+            getServletContext().log("PDF generation failed", e);
             writeJsonError(resp, 500, "สร้าง PDF ไม่สำเร็จ: " + e.getMessage());
             return;
         }
@@ -898,7 +899,7 @@ public class PdfManagerServlet extends HttpServlet {
                 return;
             } catch (IOException e) {
                 // Do not report success unless the server copy and metadata were saved.
-                getServletContext().log("บันทึกสำเนาเอกสารสำหรับ docId '" + rawDocId + "' ไม่สำเร็จ: " + e.getMessage());
+                getServletContext().log("บันทึกสำเนาเอกสารสำหรับ docId '" + rawDocId + "' ไม่สำเร็จ", e);
                 writeJsonError(resp, 500, "บันทึก PDF ไม่สำเร็จ");
                 return;
             }

@@ -9,6 +9,8 @@ const generationUrl = new URL(endpoint, 'https://example.org/eis-docs/docMain/la
 assert.equal(generationUrl.pathname, '/eis-docs/docMain/pdf-api.php', 'Generation must reach the authenticated PHP proxy without IIS rewrite');
 assert.equal(generationUrl.searchParams.get('route'), 'generate');
 const config = fs.readFileSync('app/public/web.config', 'utf8');
+assert.match(config, /<location\s+path="docMain\/pdf-api\.php">\s*<system\.webServer>\s*<httpErrors\s+existingResponse="PassThrough"\s*\/>/,
+  'IIS must preserve JSON errors from the PDF proxy');
 const rules = [...config.matchAll(/<rule\b[^>]*>[\s\S]*?<\/rule>/g)].map(match => {
   const text = match[0];
   return {

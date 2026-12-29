@@ -107,6 +107,23 @@ function pdfApiForward(string $endpoint): never
         pdfApiReply(502, 'ติดต่อ PDF service ไม่สำเร็จ');
     }
 
+    if ($status >= 500) {
+        $errorId = bin2hex(random_bytes(8));
+        $upstream = json_decode($body, true);
+        $detail = is_array($upstream) && is_string($upstream['message'] ?? null)
+            ? $upstream['message'] : 'PDF service returned a non-JSON error';
+        error_log('PDF API upstream error: ' . json_encode([
+            'errorId' => $errorId, 'endpoint' => $endpoint, 'status' => $status,
+            'message' => substr($detail, 0, 2000),
+        ], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE));
+        header('X-Pdf-Error-Id: ' . $errorId);
+        // Tomcat may return an HTML error page for failures outside its JSON handler.
+        // Keep that page internal and provide a reference to the server log instead.
+        if (!is_array($upstream) || !is_string($upstream['message'] ?? null)) {
+            pdfApiReply($status, 'บริการ PDF ประมวลผลไม่สำเร็จ รหัสตรวจสอบ ' . $errorId);
+        }
+    }
+
     http_response_code($status);
     foreach ($responseHeaders as $header) {
         if (str_contains($header, ': ')) header($header, false);
