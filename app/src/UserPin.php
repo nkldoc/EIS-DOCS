@@ -29,10 +29,10 @@ final class UserPin
     public static function profile($db): array {
         $s=self::query($db,"SELECT p.reset_allowed,(SELECT TOP 1 r.status FROM dbo.DOCS_PIN_RESET_REQUEST r WHERE r.user_id=p.user_id ORDER BY request_id DESC) request_status FROM dbo.DOCS_USER_PIN p WHERE p.user_id=?",[ProfileContext::userId()]);
         $row=sqlsrv_fetch_array($s,SQLSRV_FETCH_ASSOC); sqlsrv_free_stmt($s);
-        return ['has_pin'=>(bool)$row,'can_edit'=>self::canSetPin() && (!$row || (bool)$row['reset_allowed']), 'can_request'=>!ProfileContext::impersonating() && (bool)$row && !$row['reset_allowed'] && ($row['request_status']??'')!=='PENDING', 'request_status'=>$row['request_status']??null,'setting_as_admin'=>ProfileContext::impersonating() && self::canSetPin()];
+        return ['has_pin'=>(bool)$row,'can_edit'=>self::canSetPin() && (!$row || (bool)$row['reset_allowed']), 'can_request'=>self::canSetPin() && (bool)$row && !$row['reset_allowed'] && ($row['request_status']??'')!=='PENDING', 'request_status'=>$row['request_status']??null,'setting_as_admin'=>ProfileContext::impersonating() && self::canSetPin()];
     }
     public static function requestReset($db): void {
-        if(ProfileContext::impersonating()) {http_response_code(403); throw new RuntimeException('ไม่สามารถแจ้งลืม PIN ขณะสวมสิทธิ์');}
+        if(!self::canSetPin()) {http_response_code(403); throw new RuntimeException('เฉพาะ admin ที่สวมสิทธิ์เท่านั้นที่แจ้งลืม PIN ให้ผู้ใช้นี้ได้');}
         if(!sqlsrv_begin_transaction($db)) throw new RuntimeException('ส่งคำขอไม่สำเร็จ');
         try {
             $s=self::query($db,'SELECT reset_allowed FROM dbo.DOCS_USER_PIN WITH (UPDLOCK,HOLDLOCK) WHERE user_id=?',[ProfileContext::userId()]);
@@ -40,6 +40,7 @@ final class UserPin
             if(!$row || $row['reset_allowed']) throw new RuntimeException('คุณสามารถตั้ง PIN ได้อยู่แล้ว');
             $s=self::query($db,"SELECT request_id FROM dbo.DOCS_PIN_RESET_REQUEST WHERE user_id=? AND status='PENDING'",[ProfileContext::userId()]);
             $pending=sqlsrv_fetch_array($s,SQLSRV_FETCH_ASSOC); sqlsrv_free_stmt($s);
+            $requestId=$pending?(int)$pending['request_id']:0;
             if(!$pending) {
                 $s=self::query($db,'INSERT dbo.DOCS_PIN_RESET_REQUEST(user_id) OUTPUT INSERTED.request_id VALUES (?)',[ProfileContext::userId()]);
                 $requestId=(int)sqlsrv_fetch_array($s,SQLSRV_FETCH_ASSOC)['request_id']; sqlsrv_free_stmt($s);
@@ -47,6 +48,7 @@ final class UserPin
                 $s=self::query($db,"INSERT dbo.DOCS_NOTIFICATION(user_id,docs_id,notification_type,title,message,pin_request_id) SELECT CONVERT(nvarchar(100),dc_user_id),NULL,'PIN_RESET_REQUEST',N'มีคำขอปลดล็อก PIN',?,? FROM NMU_DATACENTER.dbo.dc_user WHERE i_type_user=2 AND i_enable=1 AND i_delete=2",[$name.' แจ้งลืม PIN กรุณาตรวจสอบและปลดล็อกให้ตั้งรหัสใหม่',$requestId]); sqlsrv_free_stmt($s);
             }
             if(!sqlsrv_commit($db)) throw new RuntimeException('ส่งคำขอไม่สำเร็จ');
+            if(ProfileContext::impersonating()) error_log('PIN reset requested while impersonating: admin='.(string)$_SESSION['impersonation_admin']['user_id'].' user='.ProfileContext::userId().' request='.$requestId.' created='.($pending?'0':'1'));
         } catch(Throwable $e) {sqlsrv_rollback($db); throw $e;}
     }
     public static function approveReset($db,int $requestId): void {

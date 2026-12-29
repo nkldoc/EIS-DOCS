@@ -27,7 +27,7 @@
   }));
   edit.addEventListener('click', () => {form.hidden = false; form.reset(); next.focus(); message.textContent = '';});
   forgot.addEventListener('click', async () => {
-    if(!window.confirm('แจ้งลืม PIN เพื่อขอให้ admin ปลดล็อกการตั้งรหัสใหม่?')) return;
+    if(!window.confirm(settingAsAdmin ? 'แจ้งลืม PIN แทนบัญชีที่กำลังสวมสิทธิ์ เพื่อขอให้ admin ปลดล็อกการตั้งรหัสใหม่?' : 'แจ้งลืม PIN เพื่อขอให้ admin ปลดล็อกการตั้งรหัสใหม่?')) return;
     forgot.disabled = true;
     try {render(await request({action:'request_reset'})); message.textContent = 'ส่งคำขอให้ admin แล้ว กรุณาเปิดโปรไฟล์ใหม่หลังได้รับการปลดล็อก';}
     catch(error) {message.textContent = error.message;}
