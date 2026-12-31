@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/PasswordHash.php';
+
 final class Auth
 {
     public static function check(): bool
@@ -42,7 +44,8 @@ final class Auth
         unset($_SESSION['docs_login_pending']);
         $user = self::findLogin($username);
         // Verify credentials before revealing an existing login or allowing a takeover.
-        if ($user === null || !safeCmp(strtolower((string)$user['c_password']), md5($password))) return false;
+        if ($user === null || !PasswordHash::verify($password, (string)$user['c_password'])) return false;
+        $user['c_password'] = self::upgradePassword((int)$user['dc_user_id'], $password, (string)$user['c_password']);
         if ((int)$user['i_type_user'] === 2) {
             $_SESSION['docs_login_pending'] = ['admin'=>true, 'username'=>$username, 'uid'=>(int)$user['dc_user_id'], 'proof'=>hash('sha256', (string)$user['c_password']), 'owner'=>'', 'nonce'=>bin2hex(random_bytes(32)), 'expires'=>time()+120];
             throw new RuntimeException('กรุณาระบุชื่อผู้ดูแลเพื่อใช้งานร่วมกับ Admin คนอื่น');
@@ -69,6 +72,18 @@ final class Auth
         try { $instance = SingleLogin::start('EIS-DOCS', (string)$user['dc_user_id'], null, $owner, $operator); }
         catch (DuplicateLoginException $e) { $_SESSION['docs_login_pending']['owner'] = $e->owner; $_SESSION['docs_login_pending']['nonce'] = bin2hex(random_bytes(32)); throw new RuntimeException($operator !== '' && $owner === null ? 'ชื่อผู้ดูแลนี้ใช้งานอยู่ กรุณายืนยันการแทนที่ หรือเปลี่ยนชื่อผู้ดูแล' : 'มีเซสชันใหม่เข้ามาระหว่างยืนยัน กรุณายืนยันอีกครั้ง'); }
         self::activate($user, $instance, $operator);
+    }
+
+    /** คืน c_password ที่เก็บอยู่จริงหลังแปลง เพราะ proof ของการยืนยัน login ซ้ำคำนวณจากค่านี้ */
+    private static function upgradePassword(int $userId, string $password, string $stored): string
+    {
+        if (!PasswordHash::isLegacy($stored)) return $stored;
+        $connection = Database::connect();
+        if (PasswordHash::needsUpgrade($connection, $stored)) {
+            $stored = PasswordHash::lookup($connection, 'NMU_DATACENTER.dbo.dc_user', 'dc_user_id', $userId, $password);
+        }
+        sqlsrv_close($connection);
+        return $stored;
     }
 
     private static function findLogin(string $username): ?array
